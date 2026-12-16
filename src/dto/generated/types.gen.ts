@@ -338,6 +338,7 @@ export type CollageProcessing = {
      * Texts and images (like logos or watermarks) to overlay on final collage. Elements are drawn in list order, later elements on top. Pos_x/Pos_y is the element's top-left corner in pixel starting 0/0 at top-left in image. Rotation is around the element's center. Files need to be located in working directory/userdata*
      */
     canvas_elements?: Array<TextElementConfig | ImageElementConfig>;
+    watermark?: Watermark;
 };
 
 /**
@@ -1056,6 +1057,12 @@ export type GroupHardwareInputOutput = {
      */
     keyboard_input_enabled: boolean;
     /**
+     * Keyboard Navigation Enabled
+     *
+     * Enable navigating the user interface (start page, gallery, slideshow, ...) with the arrow keys and confirming the selection with enter. Admin pages are not affected. Keys assigned to keyboard triggers take precedence.
+     */
+    keyboard_navigation_enabled: boolean;
+    /**
      * Gpio Enabled
      *
      * Enable Raspberry Pi GPIOzero integration.
@@ -1610,7 +1617,7 @@ export type PathListItem = {
 /**
  * PluginFilters
  */
-export type PluginFilters = 'original' | 'FilterPilgram2._1977' | 'FilterPilgram2.aden' | 'FilterPilgram2.amaro' | 'FilterPilgram2.ashby' | 'FilterPilgram2.brannan' | 'FilterPilgram2.brooklyn' | 'FilterPilgram2.charmes' | 'FilterPilgram2.clarendon' | 'FilterPilgram2.crema' | 'FilterPilgram2.dogpatch' | 'FilterPilgram2.earlybird' | 'FilterPilgram2.gingham' | 'FilterPilgram2.ginza' | 'FilterPilgram2.hefe' | 'FilterPilgram2.helena' | 'FilterPilgram2.hudson' | 'FilterPilgram2.inkwell' | 'FilterPilgram2.juno' | 'FilterPilgram2.kelvin' | 'FilterPilgram2.lark' | 'FilterPilgram2.lofi' | 'FilterPilgram2.ludwig' | 'FilterPilgram2.maven' | 'FilterPilgram2.mayfair' | 'FilterPilgram2.moon' | 'FilterPilgram2.nashville' | 'FilterPilgram2.perpetua' | 'FilterPilgram2.poprocket' | 'FilterPilgram2.reyes' | 'FilterPilgram2.rise' | 'FilterPilgram2.sierra' | 'FilterPilgram2.skyline' | 'FilterPilgram2.slumber' | 'FilterPilgram2.stinson' | 'FilterPilgram2.sutro' | 'FilterPilgram2.toaster' | 'FilterPilgram2.valencia' | 'FilterPilgram2.walden' | 'FilterPilgram2.willow' | 'FilterPilgram2.xpro2';
+export type PluginFilters = 'original' | 'FilterPilgram2._1977' | 'FilterPilgram2.aden' | 'FilterPilgram2.amaro' | 'FilterPilgram2.ashby' | 'FilterPilgram2.brannan' | 'FilterPilgram2.brooklyn' | 'FilterPilgram2.charmes' | 'FilterPilgram2.clarendon' | 'FilterPilgram2.crema' | 'FilterPilgram2.dogpatch' | 'FilterPilgram2.earlybird' | 'FilterPilgram2.gingham' | 'FilterPilgram2.ginza' | 'FilterPilgram2.hefe' | 'FilterPilgram2.helena' | 'FilterPilgram2.hudson' | 'FilterPilgram2.inkwell' | 'FilterPilgram2.juno' | 'FilterPilgram2.kelvin' | 'FilterPilgram2.lark' | 'FilterPilgram2.lofi' | 'FilterPilgram2.ludwig' | 'FilterPilgram2.maven' | 'FilterPilgram2.mayfair' | 'FilterPilgram2.moon' | 'FilterPilgram2.nashville' | 'FilterPilgram2.perpetua' | 'FilterPilgram2.poprocket' | 'FilterPilgram2.reyes' | 'FilterPilgram2.rise' | 'FilterPilgram2.sierra' | 'FilterPilgram2.skyline' | 'FilterPilgram2.slumber' | 'FilterPilgram2.stinson' | 'FilterPilgram2.sutro' | 'FilterPilgram2.toaster' | 'FilterPilgram2.valencia' | 'FilterPilgram2.walden' | 'FilterPilgram2.willow' | 'FilterPilgram2.xpro2' | 'FilterAiRestyler.vintage-1920s' | 'FilterAiRestyler.disposable-1996' | 'FilterAiRestyler.pixar-3d' | 'FilterAiRestyler.pixel-rpg' | 'FilterAiRestyler.gekiga' | 'FilterAiRestyler.anime' | 'FilterAiRestyler.astronaut' | 'FilterAiRestyler.lego' | 'FilterAiRestyler.cartoon' | 'FilterAiRestyler.chibi' | 'FilterAiRestyler.clay' | 'FilterAiRestyler.comic' | 'FilterAiRestyler.cyberpunk' | 'FilterAiRestyler.elven-fantasy' | 'FilterAiRestyler.fashion-doll' | 'FilterAiRestyler.impasto' | 'FilterAiRestyler.impressionist' | 'FilterAiRestyler.kaleidoscope' | 'FilterAiRestyler.kids' | 'FilterAiRestyler.marble' | 'FilterAiRestyler.medieval' | 'FilterAiRestyler.mountain' | 'FilterAiRestyler.neotokyo' | 'FilterAiRestyler.pencil-sketch' | 'FilterAiRestyler.pop-art' | 'FilterAiRestyler.renaissance' | 'FilterAiRestyler.retro' | 'FilterAiRestyler.scifi' | 'FilterAiRestyler.superhero' | 'FilterAiRestyler.vaporwave' | 'FilterAiRestyler.watercolor';
 
 /**
  * Process mediaitem before printing on paper
@@ -1841,6 +1848,7 @@ export type SingleImageProcessing = {
      * Texts and images (like logos or watermarks) to overlay on images after capture. Elements are drawn in list order, later elements on top. Pos_x/Pos_y is the element's top-left corner in pixel starting 0/0 at top-left in image. Rotation is around the element's center. Files need to be located in working directory/userdata*
      */
     elements: Array<TextElementConfig | ImageElementConfig>;
+    watermark: Watermark;
 };
 
 /**
@@ -2404,6 +2412,30 @@ export type VideoProcessing = {
      * Video framerate (frames per second).
      */
     video_framerate: number;
+};
+
+/**
+ * Watermark
+ */
+export type Watermark = {
+    /**
+     * Enable
+     *
+     * Enable watermark to be applied to the final processed image.
+     */
+    enable: boolean;
+    /**
+     * Image
+     *
+     * Image to overlay on the final result. Use a PNG with transparency; files need to be located in working directory/userdata*.
+     */
+    image: string | null;
+    /**
+     * Fill Method
+     *
+     * Scale and center the watermark while preserving its aspect ratio. Cover fills the image and may crop the watermark; contain shows the entire watermark.
+     */
+    fill_method: 'cover' | 'contain';
 };
 
 /**

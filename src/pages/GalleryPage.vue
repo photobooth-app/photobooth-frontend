@@ -1,8 +1,8 @@
 <template>
   <q-page id="gallery-page" padding>
-    <div v-if="!isGalleryEmpty" class="row justify-center q-gutter-sm">
-      <q-intersection v-for="item in mediacollectionStore.collection" :key="item.id" once class="preview-item">
-        <router-link :to="`${$route.path}/mediaviewer/${item.id}`">
+    <div v-if="!isGalleryEmpty" class="row justify-center q-gutter-sm" data-keyboard-navigation-default>
+      <q-intersection v-for="item in mediacollectionStore.collection" :key="item.id" once margin="600px 0px" class="preview-item">
+        <router-link :to="`${$route.path}/mediaviewer/${item.id}`" class="preview-item-link">
           <q-card class="q-ma-xs no-shadow">
             <MediaItemThumbnailViewer :item="item" />
           </q-card>
@@ -31,4 +31,24 @@ const isGalleryEmpty = computed(() => {
 .preview-item
   height: 400px
   width: 400px
+
+.preview-item-link
+  display: block
+  position: relative
+  border-radius: 4px
+
+// thumbnails are tightly packed, so draw the keyboard focus highlight as overlay on top of the thumbnail
+body.keyboard-navigation-enabled .preview-item-link:focus-visible
+  outline: none !important
+  box-shadow: none !important
+
+  &::after
+    content: ''
+    position: absolute
+    inset: 4px
+    z-index: 1
+    pointer-events: none
+    border: 6px solid #fff
+    border-radius: 4px
+    box-shadow: 0 0 0 4px #000, inset 0 0 0 4px #000
 </style>

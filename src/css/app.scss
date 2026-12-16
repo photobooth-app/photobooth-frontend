@@ -81,3 +81,13 @@ h6 {
     font-size: 1.1rem;
   }
 }
+
+// keyboard navigation: clearly visible highlight of the selected element (only when navigated by keyboard, not on touch/mouse).
+// white ring framed by dark rings so it is visible on light and dark backgrounds.
+body.keyboard-navigation-enabled :focus-visible {
+  outline: 4px solid #fff !important;
+  outline-offset: 3px;
+  box-shadow:
+    0 0 0 3px #000,
+    0 0 0 13px rgba(0, 0, 0, 0.6) !important;
+}
