@@ -41,6 +41,14 @@ function hasListApi(schema: JsonSchema): schema is JsonSchema & { list_api: stri
   return typeof (schema as any).list_api === 'string' && (schema as any).list_api.length > 0
 }
 
+// optional fields (e.g. `FilePath | None` in the backend) allow null, which means "no file selected".
+// AnyOfOptionalRenderer removes the null type from the schema and marks it as `nullable` instead.
+function schemaAllowsNull(schema: JsonSchema & { nullable?: boolean }): boolean {
+  if (schema.nullable === true) return true
+  if (schema.type === 'null' || (Array.isArray(schema.type) && schema.type.includes('null'))) return true
+  return [...(schema.anyOf ?? []), ...(schema.oneOf ?? [])].some(subschema => schemaAllowsNull(subschema))
+}
+
 export default defineComponent({
   name: 'StringAutosuggestControlRenderer',
   components: { ControlWrapper },
@@ -51,8 +59,14 @@ export default defineComponent({
   setup(props: RendererProps<ControlElement>) {
     const availableOptions = ref<string[]>([])
     const filteredOptions = ref<string[]>([])
-    const useControl = useQuasarControl(useJsonFormsControl(props), (value: any) => value, 300)
-    const schema = useControl.control.value.schema
+    const jsonFormsControl = useJsonFormsControl(props)
+    const schema = jsonFormsControl.control.value.schema
+    const nullable = schemaAllowsNull(schema)
+
+    // an empty input means "nothing selected": send null for optional fields instead of an empty string,
+    // because the backend validates "" as a path (pointing to the working directory) and rejects it
+    const adaptValue = (value: string | null | undefined) => (nullable && (value === '' || value === null || value === undefined) ? null : value)
+    const useControl = useQuasarControl(jsonFormsControl, adaptValue, 300)
 
     if (!hasListApi(schema)) {
       throw new Error('StringAutosuggestControlRenderer used without list_api')
