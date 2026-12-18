@@ -32,7 +32,8 @@ export default defineComponent({
 
     // console.info(control)
     // console.log(control.schema)
-    const editedSchema = { ...control.schema } as JsonSchema
+    // keep the information that null is allowed (removed with anyOf below), so the dispatched control can send null for an empty value
+    const editedSchema = { ...control.schema, nullable: true } as JsonSchema & { nullable: boolean }
     // console.log(editedSchema)
 
     const nonNullType = editedSchema.anyOf?.find(obj => obj.type !== 'null') as { type: string }
