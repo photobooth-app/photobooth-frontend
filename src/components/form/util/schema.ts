@@ -1,3 +1,4 @@
+import { fieldOptions } from './references'
 import { type ControlElement, type JsonSchema, Resolve, type UISchemaElement } from '@jsonforms/core'
 
 const PRIMITIVE_TYPES = ['string', 'number', 'integer']
@@ -9,12 +10,14 @@ const resolveRef = (schema: JsonSchema, rootSchema: JsonSchema): JsonSchema =>
 /** const properties (like discriminators of tagged unions) cannot be changed, so there is no point in showing an input for them */
 export const isConstProperty = (schema: JsonSchema | undefined): boolean => !!schema && schema.const !== undefined
 
-/** removes controls of const properties from a layout's elements */
+const hidden = (field?: JsonSchema) => isConstProperty(field) || fieldOptions(field)?.config_id
+
+/** Discriminators and generated IDs are managed by the editor. */
 export const withoutConstControls = (elements: UISchemaElement[], schema: JsonSchema): UISchemaElement[] =>
   elements.filter(element => {
     const scope = (element as ControlElement).scope
     const name = element.type === 'Control' && scope?.match(/^#\/properties\/([^/]+)$/)?.[1]
-    return !name || !isConstProperty(schema.properties?.[decodeURIComponent(name)])
+    return !name || !hidden(schema.properties?.[decodeURIComponent(name)])
   })
 
 /** the primitive part of a property, also for optional properties like `str | None` (anyOf string/null) */
@@ -26,7 +29,7 @@ const primitiveOf = (property: JsonSchema): JsonSchema | undefined => {
 /** first property that is a primitive and not const, used to label items */
 const firstLabelProperty = (schema: JsonSchema): { name: string; schema: JsonSchema } | undefined => {
   for (const [name, property] of Object.entries(schema.properties ?? {})) {
-    if (isConstProperty(property)) continue
+    if (hidden(property)) continue
     const primitive = primitiveOf(property)
     if (primitive) return { name, schema: primitive }
   }

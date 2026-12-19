@@ -21,6 +21,8 @@ import {
   schemaTypeIs,
 } from '@jsonforms/core'
 
+import ReferenceControlRenderer from './ReferenceControlRenderer.vue'
+import { fieldOptions } from '../util/references'
 import { default as BooleanToggleControlRenderer } from './BooleanToggleControlRenderer.vue'
 import { default as ColorControlRenderer } from './ColorControlRenderer.vue'
 import { default as EnumArrayControlRenderer } from './EnumArrayControlRenderer.vue'
@@ -107,6 +109,16 @@ export const StringControlRendererEntry: JsonFormsRendererRegistryEntry = {
 }
 
 export const controlRenderers = [
+  {
+    renderer: ReferenceControlRenderer,
+    tester: rankWith(
+      5,
+      and(
+        isStringControl,
+        schemaMatches(schema => !!fieldOptions(schema)?.reference)
+      )
+    ),
+  },
   BooleanToggleControlRendererEntry,
   ColorControlRendererEntry,
   EnumArrayControlRendererEntry,

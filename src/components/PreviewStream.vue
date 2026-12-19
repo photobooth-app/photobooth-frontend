@@ -19,8 +19,6 @@ function useStallDetector(ms: number) {
 }
 
 const props = defineProps<{
-  // from docs: An absent optional prop other than Boolean will have undefined value.
-  index_device: number
   enableMirrorEffectStream?: boolean
   enableBlurredBackgroundStream?: boolean
   blurredbackgroundHighFramerate?: boolean
@@ -30,11 +28,7 @@ const props = defineProps<{
 
 // fixes https://github.com/photobooth-app/photobooth-app/issues/613, relative ws URLs seem to be an addition in 2024,
 // so we generate the absolute URL to connect to
-// const websocketStreamUrl = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/aquisition/stream?index_device=${props.index_device}&index_subdevice=0`
-const websocketStreamUrl = computed(
-  () =>
-    `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/aquisition/stream?index_device=${props.index_device}&index_subdevice=0`
-)
+const websocketStreamUrl = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/aquisition/stream`
 
 const visibility = useDocumentVisibility()
 const streamRenderer = new Worker(new URL('@/util/streamRenderer.ts', import.meta.url), { type: 'module' })

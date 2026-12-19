@@ -1,4 +1,8 @@
 {
+  "Duplicate ID – assign a new ID to this entry": "Duplicate ID – assign a new ID to this entry",
+  "Missing selection": "Missing selection",
+  "{name} (disabled)": "{name} (disabled)",
+  "Select an enabled entry.": "Select an enabled entry.",
   "Could not load configuration.": "Could not load configuration.",
   "Could not load configuration list.": "Could not load configuration list.",
   "Configuration reset.": "Configuration reset.",

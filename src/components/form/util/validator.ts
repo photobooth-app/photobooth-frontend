@@ -1,6 +1,7 @@
 import type { JsonFormsChangeEvent } from '@jsonforms/vue'
 import { inject, type ComputedRef, type InjectionKey, type Ref } from 'vue'
 import { createAjv as createAjvCore } from '@jsonforms/core'
+import { referenceOptions, validReference, type FieldOptions } from './references'
 import get from 'lodash/get.js'
 import isEqual from 'lodash/isEqual.js'
 
@@ -9,6 +10,14 @@ export const createAjv = (options?: Parameters<typeof createAjvCore>[0]) => {
   const ajv = createAjvCore(options)
   ajv.addFormat('color', /^#([A-F0-9]{3,4}|[A-F0-9]{6}|[A-F0-9]{8})$/i)
   ajv.addFormat('file-path', true) // just added to formats but always validate true, it's checked on the server
+  ajv.addKeyword({
+    keyword: 'ui_schema_extra',
+    errors: false,
+    validate({ reference }: FieldOptions, value, _schema, context) {
+      if (!reference) return true
+      return validReference(referenceOptions(context?.parentData, reference), value)
+    },
+  })
   return ajv
 }
 

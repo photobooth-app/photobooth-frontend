@@ -338,6 +338,7 @@ export type CollageProcessing = {
      * Texts and images (like logos or watermarks) to overlay on final collage. Elements are drawn in list order, later elements on top. Pos_x/Pos_y is the element's top-left corner in pixel starting 0/0 at top-left in image. Rotation is around the element's center. Files need to be located in working directory/userdata*
      */
     canvas_elements?: Array<TextElementConfig | ImageElementConfig>;
+    watermark?: Watermark;
 };
 
 /**
@@ -517,6 +518,10 @@ export type GroupBackend = {
     } & GroupCameraGphoto2) | ({
         backend_type: 'Olympus';
     } & GroupCameraOlympus);
+    /**
+     * Id
+     */
+    id: string;
 };
 
 /**
@@ -992,27 +997,27 @@ export type GroupCameras = {
      */
     countdown_camera_capture_offset: number;
     /**
-     * Index Backend Stills
+     * Still images
      *
-     * Index of one backend below to capture stills.
+     * Choose the camera that captures photos, including individual shots for collages and animations.
      */
-    index_backend_stills: number;
+    backend_stills_id: string;
     /**
-     * Index Backend Video
+     * Video and live preview
      *
-     * Index of one backend below to capture live preview and video.
+     * Choose the camera that provides the live preview and records videos.
      */
-    index_backend_video: number;
+    backend_video_id: string;
     /**
-     * Index Backend Multicam
+     * Multicam
      *
-     * Index of one backend below used for multicamera images (wigglegrams).
+     * Choose the backend that captures multiple views for wigglegrams. If you do not use multicam, you can select the same camera as for still images.
      */
-    index_backend_multicam: number;
+    backend_multicam_id: string;
     /**
-     * List of Camera Backends
+     * Camera Backends
      *
-     * Configure the cameras here. Typical is only one camera, but it is also possible to use a DSLR for stills and another camera for the livestream.
+     * Configure the cameras here. A single camera can serve multiple roles.
      */
     group_backends: Array<GroupBackend>;
 };
@@ -1158,7 +1163,7 @@ export type GroupMisc = {
     /**
      * Secret
      *
-     * Secret to encrypt authentication data. If changed, login authorization is invalidated.
+     * Secret used to sign authentication tokens. If changed, login authorization is invalidated.
      */
     secret: string;
     /**
@@ -1610,7 +1615,7 @@ export type PathListItem = {
 /**
  * PluginFilters
  */
-export type PluginFilters = 'original' | 'FilterPilgram2._1977' | 'FilterPilgram2.aden' | 'FilterPilgram2.amaro' | 'FilterPilgram2.ashby' | 'FilterPilgram2.brannan' | 'FilterPilgram2.brooklyn' | 'FilterPilgram2.charmes' | 'FilterPilgram2.clarendon' | 'FilterPilgram2.crema' | 'FilterPilgram2.dogpatch' | 'FilterPilgram2.earlybird' | 'FilterPilgram2.gingham' | 'FilterPilgram2.ginza' | 'FilterPilgram2.hefe' | 'FilterPilgram2.helena' | 'FilterPilgram2.hudson' | 'FilterPilgram2.inkwell' | 'FilterPilgram2.juno' | 'FilterPilgram2.kelvin' | 'FilterPilgram2.lark' | 'FilterPilgram2.lofi' | 'FilterPilgram2.ludwig' | 'FilterPilgram2.maven' | 'FilterPilgram2.mayfair' | 'FilterPilgram2.moon' | 'FilterPilgram2.nashville' | 'FilterPilgram2.perpetua' | 'FilterPilgram2.poprocket' | 'FilterPilgram2.reyes' | 'FilterPilgram2.rise' | 'FilterPilgram2.sierra' | 'FilterPilgram2.skyline' | 'FilterPilgram2.slumber' | 'FilterPilgram2.stinson' | 'FilterPilgram2.sutro' | 'FilterPilgram2.toaster' | 'FilterPilgram2.valencia' | 'FilterPilgram2.walden' | 'FilterPilgram2.willow' | 'FilterPilgram2.xpro2';
+export type PluginFilters = 'original' | 'FilterPilgram2._1977' | 'FilterPilgram2.aden' | 'FilterPilgram2.amaro' | 'FilterPilgram2.ashby' | 'FilterPilgram2.brannan' | 'FilterPilgram2.brooklyn' | 'FilterPilgram2.charmes' | 'FilterPilgram2.clarendon' | 'FilterPilgram2.crema' | 'FilterPilgram2.dogpatch' | 'FilterPilgram2.earlybird' | 'FilterPilgram2.gingham' | 'FilterPilgram2.ginza' | 'FilterPilgram2.hefe' | 'FilterPilgram2.helena' | 'FilterPilgram2.hudson' | 'FilterPilgram2.inkwell' | 'FilterPilgram2.juno' | 'FilterPilgram2.kelvin' | 'FilterPilgram2.lark' | 'FilterPilgram2.lofi' | 'FilterPilgram2.ludwig' | 'FilterPilgram2.maven' | 'FilterPilgram2.mayfair' | 'FilterPilgram2.moon' | 'FilterPilgram2.nashville' | 'FilterPilgram2.perpetua' | 'FilterPilgram2.poprocket' | 'FilterPilgram2.reyes' | 'FilterPilgram2.rise' | 'FilterPilgram2.sierra' | 'FilterPilgram2.skyline' | 'FilterPilgram2.slumber' | 'FilterPilgram2.stinson' | 'FilterPilgram2.sutro' | 'FilterPilgram2.toaster' | 'FilterPilgram2.valencia' | 'FilterPilgram2.walden' | 'FilterPilgram2.willow' | 'FilterPilgram2.xpro2' | 'FilterAiRestyler.vintage-1920s' | 'FilterAiRestyler.disposable-1996' | 'FilterAiRestyler.pixar-3d' | 'FilterAiRestyler.pixel-rpg' | 'FilterAiRestyler.gekiga' | 'FilterAiRestyler.anime' | 'FilterAiRestyler.astronaut' | 'FilterAiRestyler.lego' | 'FilterAiRestyler.cartoon' | 'FilterAiRestyler.chibi' | 'FilterAiRestyler.clay' | 'FilterAiRestyler.comic' | 'FilterAiRestyler.cyberpunk' | 'FilterAiRestyler.elven-fantasy' | 'FilterAiRestyler.fashion-doll' | 'FilterAiRestyler.impasto' | 'FilterAiRestyler.impressionist' | 'FilterAiRestyler.kaleidoscope' | 'FilterAiRestyler.kids' | 'FilterAiRestyler.marble' | 'FilterAiRestyler.medieval' | 'FilterAiRestyler.mountain' | 'FilterAiRestyler.neotokyo' | 'FilterAiRestyler.pencil-sketch' | 'FilterAiRestyler.pop-art' | 'FilterAiRestyler.renaissance' | 'FilterAiRestyler.retro' | 'FilterAiRestyler.scifi' | 'FilterAiRestyler.superhero' | 'FilterAiRestyler.vaporwave' | 'FilterAiRestyler.watercolor';
 
 /**
  * Process mediaitem before printing on paper
@@ -1709,7 +1714,7 @@ export type ShareProcessing = {
     /**
      * Share Blocked Time
      *
-     * Block queue print until time is passed. Time in seconds.
+     * Wait time between shares in seconds. Use 0 to disable the wait.
      */
     share_blocked_time: number;
     /**
@@ -1841,6 +1846,7 @@ export type SingleImageProcessing = {
      * Texts and images (like logos or watermarks) to overlay on images after capture. Elements are drawn in list order, later elements on top. Pos_x/Pos_y is the element's top-left corner in pixel starting 0/0 at top-left in image. Rotation is around the element's center. Files need to be located in working directory/userdata*
      */
     elements: Array<TextElementConfig | ImageElementConfig>;
+    watermark: Watermark;
 };
 
 /**
@@ -2407,6 +2413,30 @@ export type VideoProcessing = {
 };
 
 /**
+ * Watermark
+ */
+export type Watermark = {
+    /**
+     * Enable
+     *
+     * Enable watermark to be applied to the final processed image.
+     */
+    enable: boolean;
+    /**
+     * Image
+     *
+     * Image to overlay on the final result. Use a PNG with transparency; files need to be located in working directory/userdata*.
+     */
+    image: string | null;
+    /**
+     * Fill Method
+     *
+     * Scale and center the watermark while preserving its aspect ratio. Cover fills the image and may crop the watermark; contain shows the entire watermark.
+     */
+    fill_method: 'cover' | 'contain';
+};
+
+/**
  * Each camera is hooked to a node.
  */
 export type WigglecamNodes = {
@@ -2467,9 +2497,9 @@ export type VideoStreamApiAquisitionStreamMjpgGetData = {
     path?: never;
     query?: {
         /**
-         * Index Device
+         * Backend Id
          */
-        index_device?: number | null;
+        backend_id?: string | null;
         /**
          * Index Subdevice
          */
@@ -2554,32 +2584,32 @@ export type ApiMulticamLoadfileGetApiAquisitionMulticamFilePathGetResponses = {
     200: unknown;
 };
 
-export type ApiCmdAquisitionCapturemodeGetApiAquisitionModeBackendIndexModeGetData = {
+export type ApiCmdAquisitionCapturemodeGetApiAquisitionModeBackendIdModeGetData = {
     body?: never;
     path: {
         /**
-         * Backend Index
+         * Backend Id
          */
-        backend_index: number;
+        backend_id: string;
         /**
          * Mode
          */
         mode: 'capture' | 'video' | 'standby';
     };
     query?: never;
-    url: '/api/aquisition/mode/{backend_index}/{mode}';
+    url: '/api/aquisition/mode/{backend_id}/{mode}';
 };
 
-export type ApiCmdAquisitionCapturemodeGetApiAquisitionModeBackendIndexModeGetErrors = {
+export type ApiCmdAquisitionCapturemodeGetApiAquisitionModeBackendIdModeGetErrors = {
     /**
      * Validation Error
      */
     422: HttpValidationError;
 };
 
-export type ApiCmdAquisitionCapturemodeGetApiAquisitionModeBackendIndexModeGetError = ApiCmdAquisitionCapturemodeGetApiAquisitionModeBackendIndexModeGetErrors[keyof ApiCmdAquisitionCapturemodeGetApiAquisitionModeBackendIndexModeGetErrors];
+export type ApiCmdAquisitionCapturemodeGetApiAquisitionModeBackendIdModeGetError = ApiCmdAquisitionCapturemodeGetApiAquisitionModeBackendIdModeGetErrors[keyof ApiCmdAquisitionCapturemodeGetApiAquisitionModeBackendIdModeGetErrors];
 
-export type ApiCmdAquisitionCapturemodeGetApiAquisitionModeBackendIndexModeGetResponses = {
+export type ApiCmdAquisitionCapturemodeGetApiAquisitionModeBackendIdModeGetResponses = {
     /**
      * Successful Response
      */

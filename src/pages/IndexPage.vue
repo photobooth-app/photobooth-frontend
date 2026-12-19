@@ -2,7 +2,6 @@
   <q-page id="index-page" class="q-pa-none full-height">
     <preview-stream
       v-if="showPreviewThrottled"
-      :index_device="configurationStore.configuration.cameras.index_backend_video"
       :frame-overlay="frameOverlay"
       :fixed-size="fixedSize"
       :enable-blurred-background-stream="configurationStore.configuration.uisettings.livestream_blurredbackground"

@@ -164,7 +164,9 @@ provide('styles', myStyles)
 function onChange(event: JsonFormsChangeEvent) {
   if (serverErrors.value.length) serverErrors.value = unchangedServerErrors(serverErrors.value, configuration.value, event.data)
   configuration.value = event.data
-  validationErrors.value = event.errors ?? []
+  validationErrors.value = (event.errors ?? []).map(error =>
+    error.keyword === 'ui_schema_extra' ? { ...error, message: t('Select an enabled entry.') } : error
+  )
 }
 
 async function getJson(url: string) {
