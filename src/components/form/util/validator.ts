@@ -1,3 +1,4 @@
+import { gpioIssue } from './gpio'
 import type { JsonFormsChangeEvent } from '@jsonforms/vue'
 import { inject, type ComputedRef, type InjectionKey, type Ref } from 'vue'
 import { createAjv as createAjvCore } from '@jsonforms/core'
@@ -15,7 +16,40 @@ export const createAjv = (options?: Parameters<typeof createAjvCore>[0]) => {
     errors: false,
     validate({ reference }: FieldOptions, value, _schema, context) {
       if (!reference) return true
-      return validReference(referenceOptions(context?.parentData, reference), value)
+      return validReference(referenceOptions(context?.parentData, reference, context?.rootData), value)
+    },
+  })
+  ajv.addKeyword({
+    keyword: 'requiresLongpress',
+    errors: false,
+    validate(targets: string[], value, _schema, context) {
+      const row = context?.parentData
+      return !row?.enabled || !targets.includes(row.action_id) || value === 'longpress'
+    },
+  })
+  // A field can declare the tuple that must be unique among enabled sibling rows.
+  ajv.addKeyword({
+    keyword: 'uniqueEnabled',
+    errors: false,
+    validate(fields: string[], _value, _schema, context) {
+      if (!context?.parentData?.enabled) return true
+      const path = context.instancePath.split('/').slice(1, -1)
+      const index = Number(path.pop())
+      const rows = get(context.rootData, path)
+      if (!Array.isArray(rows)) return true
+      return !rows.slice(0, index).some(row => row.enabled && fields.every(field => row[field] === context.parentData[field]))
+    },
+  })
+  ajv.addKeyword({
+    keyword: 'gpioBinding',
+    errors: true,
+    compile(rules) {
+      function validate(_value: unknown, context?: { rootData: unknown; instancePath: string }) {
+        const message = context && gpioIssue(rules, context.rootData, context.instancePath)
+        Object.assign(validate, { errors: message ? [{ keyword: 'gpioBinding', params: {}, message }] : [] })
+        return !message
+      }
+      return validate
     },
   })
   return ajv

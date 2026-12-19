@@ -1,6 +1,6 @@
 import { defineStore, acceptHMRUpdate } from 'pinia'
 import { setCssVar, Dark } from 'quasar'
-import type { AppConfig } from '@/dto/generated'
+import type { AppConfig, ShareConfigurationSet } from '@/dto/generated'
 
 const STATES = {
   //https://stackoverflow.com/a/75060220
@@ -43,6 +43,17 @@ export const useConfigurationStore = defineStore('configuration-store', {
     },
   },
   getters: {
+    actionTargets(state) {
+      // Ignore ambiguous IDs in imported configurations until they are repaired.
+      const targets = new Map<string, 'capture' | ShareConfigurationSet | null>()
+      for (const actions of Object.values(state.configuration.actions ?? {})) {
+        for (const action of actions) targets.set(action.id, targets.has(action.id) ? null : 'capture')
+      }
+      for (const action of state.configuration.share?.actions ?? []) {
+        targets.set(action.id, targets.has(action.id) ? null : action)
+      }
+      return targets
+    },
     isLoaded(): boolean {
       return this.storeState === STATES.DONE
     },

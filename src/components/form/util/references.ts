@@ -1,7 +1,9 @@
 import { Resolve, type JsonSchema } from '@jsonforms/core'
 
 interface Reference {
-  source: string
+  fixed?: Record<string, Record<string, string>>
+  source?: string
+  sources?: Record<string, string>
   value: string
   label: string
   secondary_label?: string
@@ -10,6 +12,7 @@ interface Reference {
 
 export interface FieldOptions {
   config_id?: boolean
+  id_sources?: string[]
   reference?: Reference
 }
 
@@ -30,20 +33,30 @@ export function uniqueLabels(labels: string[], ids: string[]) {
   })
 }
 
-// The source is relative to the object containing the reference, including inside array rows.
-export function referenceOptions(parent: unknown, ref: Reference) {
-  const rows = Resolve.data(parent, ref.source)
-  if (!Array.isArray(rows)) return []
-  const options = rows.map(row => {
-    const value = row[ref.value] as string
-    const label = [row[ref.label], ref.secondary_label && Resolve.data(row, ref.secondary_label)].filter(Boolean).join(' · ')
-    return { value, label, disable: !!ref.enabled && !row[ref.enabled] }
+// A single source is relative to the parent. Named groups use paths from the form root.
+export function referenceOptions(parent: unknown, ref: Reference, root: unknown) {
+  const sources = ref.sources ? Object.entries(ref.sources) : [[ref.source!, '']]
+  const options = sources.flatMap(([path, group]) => {
+    const rows = Resolve.data(ref.sources ? root : parent, path)
+    if (!Array.isArray(rows)) return []
+    const labels = uniqueLabels(
+      rows.map(row => [row[ref.label], ref.secondary_label && Resolve.data(row, ref.secondary_label)].filter(Boolean).join(' · ')),
+      rows.map(row => row[ref.value])
+    )
+    return rows.map((row, index) => ({
+      value: row[ref.value] as string,
+      group,
+      optionLabel: labels[index],
+      heading: index === 0 ? group : '',
+      disable: !!ref.enabled && !row[ref.enabled],
+    }))
   })
-  const labels = uniqueLabels(
-    options.map(option => option.label),
-    options.map(option => option.value)
-  )
-  return options.map((option, index) => ({ ...option, label: labels[index] }))
+  for (const [group, entries] of Object.entries(ref.fixed ?? {})) {
+    Object.entries(entries).forEach(([value, optionLabel], index) => {
+      options.push({ value, group, optionLabel, heading: index === 0 ? group : '', disable: false })
+    })
+  }
+  return options.map(option => ({ ...option, label: [option.group, option.optionLabel].filter(Boolean).join(' · ') }))
 }
 
 export function validReference(options: ReturnType<typeof referenceOptions>, value: unknown) {

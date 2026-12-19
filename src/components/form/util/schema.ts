@@ -29,7 +29,7 @@ const primitiveOf = (property: JsonSchema): JsonSchema | undefined => {
 /** first property that is a primitive and not const, used to label items */
 const firstLabelProperty = (schema: JsonSchema): { name: string; schema: JsonSchema } | undefined => {
   for (const [name, property] of Object.entries(schema.properties ?? {})) {
-    if (hidden(property)) continue
+    if (hidden(property) || fieldOptions(property)?.reference) continue
     const primitive = primitiveOf(property)
     if (primitive) return { name, schema: primitive }
   }

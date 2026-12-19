@@ -59,9 +59,9 @@
 <script lang="ts">
 import { Actions, getControlPath, composePaths, createDefaultValue, type ControlElement, Resolve, type JsonSchema } from '@jsonforms/core'
 import { defineComponent } from 'vue'
-import { DispatchRenderer, rendererProps, useDispatch, useJsonFormsArrayControl, type RendererProps } from '@jsonforms/vue'
+import { DispatchRenderer, rendererProps, useDispatch, useJsonForms, useJsonFormsArrayControl, type RendererProps } from '@jsonforms/vue'
 import { useConfigFeedback, useQuasarArrayControl } from '../util'
-import { fieldOptions, newConfigId, uniqueLabels } from '../util/references'
+import { fieldOptions, newConfigId, referenceOptions, uniqueLabels } from '../util/references'
 import ArrayListElement from './ArrayListElement.vue'
 
 export default defineComponent({
@@ -74,7 +74,7 @@ export default defineComponent({
     ...rendererProps<ControlElement>(),
   },
   setup(props: RendererProps<ControlElement>) {
-    return { dispatch: useDispatch(), ...useQuasarArrayControl(useJsonFormsArrayControl(props)), ...useConfigFeedback() }
+    return { form: useJsonForms(), dispatch: useDispatch(), ...useQuasarArrayControl(useJsonFormsArrayControl(props)), ...useConfigFeedback() }
   },
   computed: {
     idField(): string | undefined {
@@ -85,7 +85,29 @@ export default defineComponent({
       const key = this.idField
       return key ? (this.control.data ?? []).map((row: Record<string, string>) => row[key]) : []
     },
+    scopedIds(): string[] {
+      const key = this.idField
+      if (!key) return []
+      const sources = fieldOptions(this.control.schema.properties?.[key])?.id_sources
+      if (!sources) return this.itemIds
+      return sources.flatMap(path => {
+        const rows = Resolve.data(this.form.core?.data, path)
+        return Array.isArray(rows) ? rows.map(row => row[key]) : []
+      })
+    },
     itemLabels(): string[] {
+      const fields = this.control.schema.properties ?? {}
+      const key = Object.keys(fields).find(name => fieldOptions(fields[name])?.reference?.sources)
+      if (key) {
+        const ref = fieldOptions(fields[key])!.reference!
+        const options = referenceOptions(undefined, ref, this.form.core?.data)
+        return (this.control.data ?? []).map((row: Record<string, unknown>, index: number) => {
+          const selected = options.find(option => option.value === row[key])
+          const label = [this.childLabelForIndex(index), row.trigger_on].filter(Boolean).join(' · ')
+          const name = [label, selected?.label ?? this.$t('Missing selection')].filter(Boolean).join(' → ')
+          return row.enabled === false ? this.$t('{name} (disabled)', { name }) : name
+        })
+      }
       const labels = (this.control.data ?? []).map((_: unknown, index: number) => this.childLabelForIndex(index))
       return this.idField ? uniqueLabels(labels, this.itemIds) : labels
     },
@@ -118,15 +140,15 @@ export default defineComponent({
   methods: {
     composePaths,
     duplicateId(index: number) {
-      return this.idField && this.itemIds.indexOf(this.itemIds[index]) !== this.itemIds.lastIndexOf(this.itemIds[index])
+      return this.idField && this.scopedIds.indexOf(this.itemIds[index]) !== this.scopedIds.lastIndexOf(this.itemIds[index])
     },
     repairId(index: number) {
       if (!this.duplicateId(index)) return
       const path = `${this.control.path}.${index}.${this.idField}`
-      this.dispatch(Actions.update(path, () => newConfigId(new Set(this.itemIds))))
+      this.dispatch(Actions.update(path, () => newConfigId(new Set(this.scopedIds))))
     },
     appendItem(item: any) {
-      if (this.idField) item = { ...item, [this.idField]: newConfigId(new Set(this.itemIds)) }
+      if (this.idField) item = { ...item, [this.idField]: newConfigId(new Set(this.scopedIds)) }
       this.addItem(this.control.path, item)()
     },
     addButtonClick() {

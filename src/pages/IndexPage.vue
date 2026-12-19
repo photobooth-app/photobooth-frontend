@@ -118,13 +118,12 @@ import { useMainStore } from '@/stores/main-store'
 import { useStateStore } from '@/stores/state-store'
 import { useConfigurationStore } from '@/stores/configuration-store'
 import CountdownTimer from '@/components/CountdownTimer.vue'
-import type { TriggerSchema } from '@/types/trigger-schema'
 import { default as FrontpageTriggerButtons } from '@/components/FrontpageTriggerButtons.vue'
 import { default as PreviewStream } from '@/components/PreviewStream.vue'
 import _ from 'lodash'
 import MediaItemApprovalViewer from '@/components/MediaItemApprovalViewer.vue'
 import MediaItemPreviewViewer from '@/components/MediaItemPreviewViewer.vue'
-import type { UiFrameOverlay } from '@/dto/generated'
+import type { UiFrameOverlay, UiTrigger } from '@/dto/generated'
 import type { Size2D } from '@/util/streamRenderer.ts'
 const mainStore = useMainStore()
 const stateStore = useStateStore()
@@ -142,27 +141,9 @@ watchDebounced(
   },
   { debounce: 500 }
 )
-const triggerButtons = computed(() => {
-  const result: TriggerSchema[] = []
-
-  Object.entries(configurationStore.configuration.actions).forEach(([key, actions]) => {
-    actions.forEach((action, index: number) => {
-      const trigger: TriggerSchema = {
-        action: `actions/${key}`,
-        config_index: index,
-        show_button: action.trigger.ui_trigger.show_button,
-        title: action.trigger.ui_trigger.title,
-        icon: action.trigger.ui_trigger.icon,
-        use_custom_color: action.trigger.ui_trigger.use_custom_color,
-        custom_color: action.trigger.ui_trigger.custom_color,
-      }
-
-      result.push(trigger)
-    })
-  })
-
-  return result
-})
+const triggerButtons = computed(() =>
+  configurationStore.configuration.triggers.buttons.filter(button => configurationStore.actionTargets.get(button.action_id) === 'capture')
+)
 
 const adminButtonInvisible = computed(() => {
   return configurationStore.configuration.uisettings.admin_button_invisible
@@ -220,9 +201,9 @@ const onBtnAdminClick = () => {
     router.push('/admin')
   }
 }
-const invokeAction = (trigger: TriggerSchema) => {
+const invokeAction = (trigger: UiTrigger) => {
   mainStore.lastAction = trigger // save last action so it can be started from itempresenter directly again.
-  remoteProcedureCall(`/api/${trigger.action}/${trigger.config_index}`)
+  remoteProcedureCall(`/api/actions/${trigger.action_id}`)
 }
 const stopRecordingVideo = () => {
   remoteProcedureCall('/api/processing/next')

@@ -1,6 +1,5 @@
 import { defineStore, acceptHMRUpdate } from 'pinia'
-import type { SseEventIntervalInformationRecord, SseEventOnetimeInformationRecord } from '@/dto/generated'
-import type { TriggerSchema } from '@/types/trigger-schema'
+import type { SseEventIntervalInformationRecord, SseEventOnetimeInformationRecord, UiTrigger } from '@/dto/generated'
 
 function defaultOnetimeInformation(): SseEventOnetimeInformationRecord {
   return {
@@ -41,7 +40,7 @@ export const useMainStore = defineStore('main-store', {
     information_onetime: defaultOnetimeInformation(),
     information_interval: defaultIntervalInformation(),
 
-    lastAction: null as TriggerSchema | null,
+    lastAction: null as UiTrigger | null,
 
     //   /* plugins stats */
     //   plugins: {},

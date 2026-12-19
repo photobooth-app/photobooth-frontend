@@ -164,9 +164,13 @@ provide('styles', myStyles)
 function onChange(event: JsonFormsChangeEvent) {
   if (serverErrors.value.length) serverErrors.value = unchangedServerErrors(serverErrors.value, configuration.value, event.data)
   configuration.value = event.data
-  validationErrors.value = (event.errors ?? []).map(error =>
-    error.keyword === 'ui_schema_extra' ? { ...error, message: t('Select an enabled entry.') } : error
-  )
+  validationErrors.value = (event.errors ?? []).map(error => {
+    if (error.keyword === 'ui_schema_extra') return { ...error, message: t('Select an enabled entry.') }
+    if (error.keyword === 'requiresLongpress') return { ...error, message: t('System controls require longpress.') }
+    if (error.keyword === 'gpioBinding' && error.message) return { ...error, message: t(error.message) }
+    if (error.keyword === 'uniqueEnabled') return { ...error, message: t('This input is already assigned to an enabled trigger.') }
+    return error
+  })
 }
 
 async function getJson(url: string) {

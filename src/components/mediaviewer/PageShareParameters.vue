@@ -89,7 +89,7 @@ const formData = reactive<Record<string, any>>({})
 import type { ShareProcessingParameters } from '@/dto/generated'
 
 const props = defineProps<{
-  config_index: number
+  action_id: string
   parameters_dialog_caption: string
   parameters_dialog_action_icon: string
   parameters_dialog_action_label: string
@@ -97,7 +97,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  triggerShareActionWithParameters: [config_index: number, input_data: object]
+  triggerShareActionWithParameters: [action_id: string, input_data: object]
 }>()
 
 onBeforeMount(() => {
@@ -111,7 +111,7 @@ const onSubmit = () => {
   // const formData = Object.fromEntries(form)
   // console.error(formData)
 
-  emit('triggerShareActionWithParameters', props.config_index, formData)
+  emit('triggerShareActionWithParameters', props.action_id, formData)
 }
 </script>
 

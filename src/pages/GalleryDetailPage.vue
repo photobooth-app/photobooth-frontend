@@ -85,19 +85,12 @@
 
           <q-dialog v-model="showDialogShareActionWithParameters">
             <PageShareParameters
-              :parameters="configurationStore.configuration.share.actions[shareActionWithParametersConfigIndex].processing.parameters ?? []"
-              :parameters_dialog_caption="
-                configurationStore.configuration.share.actions[shareActionWithParametersConfigIndex].processing.parameters_dialog_caption ??
-                'Make your choice!'
-              "
-              :parameters_dialog_action_icon="
-                configurationStore.configuration.share.actions[shareActionWithParametersConfigIndex].processing.parameters_dialog_action_icon ??
-                'print'
-              "
-              :parameters_dialog_action_label="
-                configurationStore.configuration.share.actions[shareActionWithParametersConfigIndex].processing.parameters_dialog_action_label ?? 'GO'
-              "
-              :config_index="shareActionWithParametersConfigIndex"
+              v-if="selectedShare"
+              :parameters="selectedShare.processing.parameters ?? []"
+              :parameters_dialog_caption="selectedShare.processing.parameters_dialog_caption ?? 'Make your choice!'"
+              :parameters_dialog_action_icon="selectedShare.processing.parameters_dialog_action_icon ?? 'print'"
+              :parameters_dialog_action_label="selectedShare.processing.parameters_dialog_action_label ?? 'GO'"
+              :action_id="selectedShareId"
               @trigger-share-action-with-parameters="doShareActionWithParameters"
             >
             </PageShareParameters>
@@ -117,7 +110,7 @@ import { useI18n } from 'vue-i18n'
 </script>
 
 <script setup lang="ts">
-import type { TriggerSchema } from '@/types/trigger-schema'
+import type { UiTrigger } from '@/dto/generated'
 import { useMainStore } from '@/stores/main-store'
 import { useConfigurationStore } from '@/stores/configuration-store'
 import { useMediacollectionStore } from '@/stores/mediacollection-store'
@@ -150,7 +143,8 @@ const pendingFilters = ref<string[]>([])
 const processingItemIds = computed(() => pendingFilters.value)
 let unmounted = false
 const showDialogShareActionWithParameters = ref(false)
-const shareActionWithParametersConfigIndex = ref(0)
+const selectedShareId = ref('')
+const selectedShare = computed(() => configurationStore.configuration.share.actions.find(action => action.id === selectedShareId.value))
 const available_filter = ref([])
 const qrShareUrls = ref([])
 const props = defineProps<{
@@ -176,18 +170,10 @@ const onCarouselTransition = (newMediaitemId: string | number) => {
 }
 const currentMediaitem = computed(() => (selectedMediaitemId.value ? getMediaitemById(selectedMediaitemId.value) : null))
 
-const lastActionTriggerButton = computed<TriggerSchema | null>(() => {
-  return mainStore.lastAction
-    ? {
-        title: t('Take one more!'),
-        show_button: true,
-        icon: mainStore.lastAction.icon,
-        use_custom_color: mainStore.lastAction.use_custom_color,
-        custom_color: mainStore.lastAction.custom_color,
-        action: mainStore.lastAction.action,
-        config_index: mainStore.lastAction.config_index,
-      }
-    : null
+const lastActionTriggerButton = computed<UiTrigger | null>(() => {
+  const last = mainStore.lastAction
+  if (!last || configurationStore.actionTargets.get(last.action_id) !== 'capture') return null
+  return { ...last, title: t('Take one more!'), enabled: true }
 })
 watchDebounced(
   currentMediaitem,
@@ -216,24 +202,13 @@ const showFilter = computed(() => {
   if (!currentMediaitem.value) return false
   return configurationStore.configuration.uisettings.gallery_show_filter && filterEnabled(currentMediaitem.value.media_type)
 })
-const shareButtons = computed(() => {
-  const result: ShareSchema[] = []
-
-  const share_config = configurationStore.configuration.share.actions
-  share_config.forEach((action, index: number) => {
-    const trigger: ShareSchema = {
-      config_index: index,
-      handles_images_only: action.handles_images_only ?? false,
-      show_button: action.trigger.ui_trigger.show_button,
-      title: action.trigger.ui_trigger.title,
-      icon: action.trigger.ui_trigger.icon,
-    }
-
-    result.push(trigger)
+const shareButtons = computed<ShareSchema[]>(() =>
+  configurationStore.configuration.triggers.buttons.flatMap(button => {
+    const target = configurationStore.actionTargets.get(button.action_id)
+    if (!target || target === 'capture' || !button.enabled) return []
+    return [{ ...button, handles_images_only: target.handles_images_only ?? false }]
   })
-
-  return result
-})
+)
 const getMediaitemById = (id: string) => {
   return mediacollectionStore.collection.find(mediaitem => mediaitem.id == id)
 }
@@ -284,25 +259,21 @@ const doDeleteItem = (id: string) => {
   mediacollectionStore.deleteItem(id)
   router.back()
 }
-const doShareAction = (config_index: number) => {
-  console.log('doShareAction', selectedMediaitemId.value, config_index)
-
-  const askUserForInput = configurationStore.configuration.share.actions[config_index].processing.ask_user_for_parameter_input
-  if (askUserForInput) {
-    // advanced share, user input is requested, so show a dialog for the config_index that was already chosen by button click
-    shareActionWithParametersConfigIndex.value = config_index
+const doShareAction = (action_id: string) => {
+  const target = configurationStore.actionTargets.get(action_id)
+  if (!target || target === 'capture') return
+  if (target.processing.ask_user_for_parameter_input) {
+    selectedShareId.value = action_id
     showDialogShareActionWithParameters.value = true
   } else {
     // there are no parameters from user required here -> go on and use default values without further questions
-    remoteProcedureCall(`/api/share/actions/${selectedMediaitemId.value}/${config_index}`, 'POST')
+    remoteProcedureCall(`/api/share/actions/${selectedMediaitemId.value}/${action_id}`, 'POST')
   }
 }
-const doShareActionWithParameters = async (config_index: number, input_data: unknown) => {
+const doShareActionWithParameters = async (action_id: string, input_data: unknown) => {
   showDialogShareActionWithParameters.value = false
-  console.warn(selectedMediaitemId.value, config_index, input_data)
-  console.log(JSON.stringify(input_data))
   try {
-    const response = await _fetch(`/api/share/actions/${selectedMediaitemId.value}/${config_index}`, {
+    const response = await _fetch(`/api/share/actions/${selectedMediaitemId.value}/${action_id}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(input_data),
@@ -321,7 +292,7 @@ const doShareActionWithParameters = async (config_index: number, input_data: unk
     })
   }
 }
-const invokeAction = (trigger: TriggerSchema) => {
-  remoteProcedureCall(`/api/${trigger.action}/${trigger.config_index}`)
+const invokeAction = (trigger: UiTrigger) => {
+  remoteProcedureCall(`/api/actions/${trigger.action_id}`)
 }
 </script>

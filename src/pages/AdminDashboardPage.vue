@@ -315,24 +315,31 @@
         <q-card-section style="flex-grow: 1">
           <q-list>
             <q-item-label header>{{ $t('Stats counter') }}</q-item-label>
-            <q-item v-if="Object.keys(store.information_interval.stats_counter).length == 0">{{
-              $t('Currently there is no item to display.')
-            }}</q-item>
-
-            <q-item v-for="(entry, index) in store.information_interval.stats_counter" :key="index">
-              <q-item-section>
-                <q-item-label caption>{{ entry.action }} </q-item-label>
-
-                <q-item-label>
-                  <!--eslint-disable-next-line @intlify/vue-i18n/no-raw-text-->
-                  <q-tooltip> last used at: {{ entry.last_used_at }} </q-tooltip>
-                  <q-item-label> {{ entry.count }} </q-item-label>
-                </q-item-label>
-              </q-item-section>
-              <q-item-section side>
-                <q-btn flat color="green" icon="sym_o_history" @click="displayResetStatsConfirm(entry.action)" />
-              </q-item-section>
-            </q-item>
+            <q-item v-if="!usageGroups.length">{{ $t('Currently there is no item to display.') }}</q-item>
+            <template v-for="group in usageGroups" :key="group.type">
+              <q-separator />
+              <q-item dense class="text-weight-bold">
+                <q-item-section class="text-capitalize">{{ group.type }}</q-item-section>
+                <q-item-section side class="text-weight-bold">{{ group.total }}</q-item-section>
+              </q-item>
+              <q-item v-for="entry in group.entries" :key="entry.action_id">
+                <q-item-section>
+                  <q-item-label>{{ entry.label }}</q-item-label>
+                  <q-item-label caption>{{ new Date(entry.last_used_at).toLocaleString() }}</q-item-label>
+                </q-item-section>
+                <q-item-section side>
+                  <q-btn
+                    flat
+                    round
+                    color="green"
+                    icon="sym_o_history"
+                    :aria-label="$t('Reset usage for {name}', { name: entry.label })"
+                    @click="displayResetStatsConfirm(entry.action_id)"
+                  />
+                </q-item-section>
+                <q-item-section side>{{ entry.count }}</q-item-section>
+              </q-item>
+            </template>
           </q-list>
         </q-card-section>
         <q-separator />
@@ -345,13 +352,11 @@
         <q-card-section style="flex-grow: 1">
           <q-list>
             <q-item-label header>{{ $t('Limits counter') }}</q-item-label>
-            <q-item v-if="Object.keys(store.information_interval.limits_counter).length == 0">{{
-              $t('Currently there is no item to display.')
-            }}</q-item>
+            <q-item v-if="!limitEntries.length">{{ $t('Currently there is no item to display.') }}</q-item>
 
-            <q-item v-for="(entry, index) in store.information_interval.limits_counter" :key="index">
+            <q-item v-for="entry in limitEntries" :key="entry.action_id">
               <q-item-section>
-                <q-item-label caption>{{ entry.action }} </q-item-label>
+                <q-item-label caption>{{ entry.label }} </q-item-label>
 
                 <q-item-label>
                   <!--eslint-disable-next-line @intlify/vue-i18n/no-raw-text-->
@@ -360,7 +365,7 @@
                 </q-item-label>
               </q-item-section>
               <q-item-section side>
-                <q-btn flat color="green" icon="sym_o_history" @click="displayResetLimitsConfirm(entry.action)" />
+                <q-btn flat color="green" icon="sym_o_history" @click="displayResetLimitsConfirm(entry.action_id)" />
               </q-item-section>
             </q-item>
           </q-list>
@@ -539,6 +544,8 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { uniqueLabels } from '@/components/form/util/references'
+import type { UsageStatsPublic } from '@/dto/generated'
 import { useMediacollectionStore } from '@/stores/mediacollection-store'
 import { useMainStore } from '@/stores/main-store'
 import { remoteProcedureCall } from '@/util/fetch_api.js'
@@ -549,7 +556,30 @@ import DashboardGenericStatsCard from '@/components/DashboardGenericStatsCard.vu
 const { locale } = useI18n({ useScope: 'global' })
 const store = useMainStore()
 const mediacollectionStore = useMediacollectionStore()
-const selected_field = ref('')
+function labeledCounters<T extends { action: string; action_id: string }>(rows: T[]) {
+  const labels = uniqueLabels(
+    rows.map(row => row.action),
+    rows.map(row => row.action_id)
+  )
+  return rows.map((row, index) => ({ ...row, label: labels[index] }))
+}
+const limitEntries = computed(() => labeledCounters(store.information_interval.limits_counter))
+const usageGroups = computed(() => {
+  const groups = new Map<string, UsageStatsPublic[]>()
+  for (const entry of store.information_interval.stats_counter) {
+    const rows = groups.get(entry.action_type) ?? []
+    rows.push(entry)
+    groups.set(entry.action_type, rows)
+  }
+  return Array.from(groups, ([type, rows]) => {
+    return {
+      type,
+      total: rows.reduce((total, row) => total + row.count, 0),
+      entries: labeledCounters(rows),
+    }
+  }).sort((a, b) => a.type.localeCompare(b.type))
+})
+const selectedActionId = ref('')
 const confirm_reset_limits_counter = ref(false)
 const confirm_reset_stats_counter = ref(false)
 const confirm_reboot_host = ref(false)
@@ -562,21 +592,21 @@ const confirm_delete_all = ref(false)
 const confirm_clear_recycle_directory = ref(false)
 const builddate = new Date(import.meta.env.BUILD_DATE).toLocaleString()
 
-const displayResetLimitsConfirm = (field: string) => {
-  selected_field.value = field
+const displayResetLimitsConfirm = (actionId: string) => {
+  selectedActionId.value = actionId
   confirm_reset_limits_counter.value = true
 }
 
-const displayResetStatsConfirm = (field: string) => {
-  selected_field.value = field
+const displayResetStatsConfirm = (actionId: string) => {
+  selectedActionId.value = actionId
   confirm_reset_stats_counter.value = true
 }
 const actionResetStatsConfirmed = () => {
-  remoteProcedureCall('/api/admin/information/cntr/reset/' + selected_field.value)
+  remoteProcedureCall('/api/admin/information/cntr/reset/' + selectedActionId.value)
   confirm_reset_stats_counter.value = false
 }
 const actionResetLimitsConfirmed = () => {
-  remoteProcedureCall('/api/admin/share/cntr/reset/' + selected_field.value)
+  remoteProcedureCall('/api/admin/share/cntr/reset/' + selectedActionId.value)
   confirm_reset_limits_counter.value = false
 }
 

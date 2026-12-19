@@ -84,8 +84,7 @@ import { computed, ref } from 'vue'
 import { openURL } from 'quasar'
 import { default as ShareTriggerButtons, type ShareSchema } from '../ShareTriggerButtons.vue'
 import { default as FrontpageTriggerButtons } from '../FrontpageTriggerButtons.vue'
-import type { TriggerSchema } from '@/types/trigger-schema'
-import type { MediaitemPublic } from '@/dto/generated'
+import type { MediaitemPublic, UiTrigger } from '@/dto/generated'
 import { isPrintableImage } from '@/util/media_is_type'
 
 const confirmDeleteDialog = ref(false)
@@ -100,19 +99,19 @@ const props = defineProps<{
   showShare: boolean
   shareButtons: ShareSchema[]
   enableFilter: boolean
-  lastActionTriggerButton: TriggerSchema | null
+  lastActionTriggerButton: UiTrigger | null
 }>()
 
 const emit = defineEmits<{
-  triggerShareAction: [config_index: number]
+  triggerShareAction: [action_id: string]
   triggerToggleDisplayFilter: []
   triggerDeleteMediaitem: [id: string]
-  triggerAction: [trigger: TriggerSchema]
+  triggerAction: [trigger: UiTrigger]
   closeEvent: [] // from quasar
 }>()
 
-function invokeShareAction(config_index: number) {
-  emit('triggerShareAction', config_index)
+function invokeShareAction(action_id: string) {
+  emit('triggerShareAction', action_id)
 }
 
 function invokeToggleDisplayFilter() {
@@ -123,7 +122,7 @@ function invokeDeleteMediaitem(id: string) {
   emit('triggerDeleteMediaitem', id)
 }
 
-function invokeAction(trigger: TriggerSchema) {
+function invokeAction(trigger: UiTrigger) {
   emit('triggerAction', trigger)
 }
 
