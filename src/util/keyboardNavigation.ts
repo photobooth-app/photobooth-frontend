@@ -10,7 +10,7 @@
 // listening on `document` and calling `event.preventDefault()`: listeners on `document` run
 // before the global listener registered on `window`, which ignores already handled events.
 
-import { onBeforeUnmount, onMounted } from 'vue'
+import { inject, onBeforeUnmount, onMounted, provide, type InjectionKey } from 'vue'
 import { useConfigurationStore } from '@/stores/configuration-store'
 
 export type NavigationDirection = 'up' | 'down' | 'left' | 'right'
@@ -22,8 +22,21 @@ export const ARROW_KEY_DIRECTIONS: Record<string, NavigationDirection> = {
   ArrowRight: 'right',
 }
 
-// css class on <body> while keyboard navigation is active, used to style the focus highlight
-const BODY_CLASS = 'keyboard-navigation-enabled'
+// css class on <body> after a key was handled by the keyboard navigation, removed again on touch/mouse input.
+// used to style the focus highlight, so touch users do not get it (browsers always apply :focus-visible to text inputs).
+const BODY_CLASS = 'keyboard-navigation-active'
+
+export function setKeyboardNavigationActive(active: boolean) {
+  document.body.classList.toggle(BODY_CLASS, active)
+}
+
+// provided by the layouts that register the keyboard navigation (main and standalone layout)
+export interface KeyboardNavigationContext {
+  // whether keyboard triggers (take a photo, print, ...) are listened to in this layout (only in the main layout)
+  triggersActive: boolean
+}
+
+const KEYBOARD_NAVIGATION_CONTEXT: InjectionKey<KeyboardNavigationContext> = Symbol('keyboard-navigation-context')
 
 // Mark a container with this attribute to have its first element focused if nothing is focused yet.
 // Optionally the attribute's value is a css selector to choose a specific element within the container.
@@ -35,8 +48,9 @@ const FOCUSABLE_SELECTOR = 'a[href], button, input, select, textarea, [tabindex]
 // topmost overlays (dialogs, menus) are rendered as portals at the end of <body>, the last one wins.
 const OVERLAY_SELECTOR = '.q-dialog .q-dialog__inner, .q-menu'
 
-// time to wait for lazy loaded content to render after scrolling programmatically
-const LAZY_RENDER_DELAY_MS = 150
+// lazy loaded content needs some time to render after scrolling programmatically: check every interval until rendered or timeout.
+const LAZY_RENDER_POLL_INTERVAL_MS = 50
+const LAZY_RENDER_TIMEOUT_MS = 2_000
 
 const NON_TEXT_INPUT_TYPES = ['button', 'checkbox', 'radio', 'submit', 'reset', 'range', 'color', 'file', 'image']
 
@@ -63,23 +77,61 @@ function editableAllowsNavigation(el: HTMLElement, key: string): boolean {
   return key === 'ArrowUp' || key === 'ArrowDown' // single line, up/down have no meaning for the caret
 }
 
-function isVisible(el: HTMLElement): boolean {
-  if (el.getClientRects().length === 0) return false
+// Walks up the ancestors and returns the result of the first node `test` decides for (true/false), or `fallback`.
+// Results are cached per node, so checking many elements with shared ancestors (e.g. hundreds of gallery thumbnails)
+// reads every ancestor's style only once.
+function createAncestorCheck(test: (style: CSSStyleDeclaration) => boolean | undefined, fallback: boolean) {
+  const cache = new Map<Element, boolean>()
 
-  // also covers elements that are made invisible on purpose like the hidden admin button
-  for (let node: HTMLElement | null = el; node; node = node.parentElement) {
-    const style = window.getComputedStyle(node)
-    if (style.visibility === 'hidden' || style.display === 'none' || parseFloat(style.opacity) === 0) return false
+  return (el: Element): boolean => {
+    const path: Element[] = []
+    let result = fallback
+
+    for (let node: Element | null = el; node; node = node.parentElement) {
+      const cached = cache.get(node)
+      if (cached !== undefined) {
+        result = cached
+        break
+      }
+      path.push(node)
+      const decided = test(window.getComputedStyle(node))
+      if (decided !== undefined) {
+        result = decided
+        break
+      }
+    }
+
+    for (const node of path) cache.set(node, result)
+    return result
   }
-
-  return true
 }
 
-function isNavigable(el: HTMLElement): boolean {
-  if (el.tabIndex < 0) return false
-  if (el.hasAttribute('disabled') || el.getAttribute('aria-disabled') === 'true') return false
-  if (el.closest('[aria-hidden="true"], [inert]')) return false
-  return isVisible(el)
+const supportsCheckVisibility = typeof Element !== 'undefined' && 'checkVisibility' in Element.prototype
+
+function createVisibilityCheck(): (el: HTMLElement) => boolean {
+  // fallback for browsers without checkVisibility: one style read per ancestor and call
+  const isHiddenByAncestor = createAncestorCheck(
+    style => (style.visibility === 'hidden' || style.display === 'none' || parseFloat(style.opacity) === 0 ? true : undefined),
+    false
+  )
+
+  return (el: HTMLElement) => {
+    if (el.getClientRects().length === 0) return false
+    // also covers elements that are made invisible on purpose like the hidden admin button
+    if (supportsCheckVisibility) return el.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+    return !isHiddenByAncestor(el)
+  }
+}
+
+function createNavigableCheck(): (el: HTMLElement) => boolean {
+  const isVisible = createVisibilityCheck()
+
+  return (el: HTMLElement) => {
+    if (el.tabIndex < 0) return false
+    if (el.hasAttribute('disabled') || el.getAttribute('aria-disabled') === 'true') return false
+    if (el.closest('[aria-hidden="true"], [inert]')) return false
+    return isVisible(el)
+  }
 }
 
 export function getNavigationScope(): HTMLElement {
@@ -90,7 +142,8 @@ export function getNavigationScope(): HTMLElement {
 }
 
 export function getNavigableElements(scope: HTMLElement = getNavigationScope()): HTMLElement[] {
-  return Array.from(scope.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(isNavigable)
+  const isNavigable = createNavigableCheck()
+  return Array.from(scope.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(el => isNavigable(el))
 }
 
 interface Rect {
@@ -103,12 +156,8 @@ interface Rect {
 // ---------- reading order (left/right)
 
 // elements in fixed/sticky containers (back button, toolbars, ...) stay on screen while the page scrolls
-function isInFixedContainer(el: HTMLElement): boolean {
-  for (let node: HTMLElement | null = el; node; node = node.parentElement) {
-    const position = window.getComputedStyle(node).position
-    if (position === 'fixed' || position === 'sticky') return true
-  }
-  return false
+function createFixedContainerCheck(): (el: HTMLElement) => boolean {
+  return createAncestorCheck(style => (style.position === 'fixed' || style.position === 'sticky' ? true : undefined), false)
 }
 
 interface PositionedElement {
@@ -139,6 +188,7 @@ export function sortReadingOrder<T extends { rect: Rect }>(items: T[]): T[] {
 export function getReadingOrder(candidates: HTMLElement[]): HTMLElement[] {
   const fixed: PositionedElement[] = []
   const flow: PositionedElement[] = []
+  const isInFixedContainer = createFixedContainerCheck()
 
   for (const el of candidates) {
     const r = el.getBoundingClientRect()
@@ -257,18 +307,58 @@ function focusElement(el: HTMLElement) {
   el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' })
 }
 
-// elements that trigger a click natively when Enter is pressed (QBtn renders a <button> or <a>)
-function activatesNativelyOnEnter(el: HTMLElement): boolean {
-  return el instanceof HTMLButtonElement || (el instanceof HTMLAnchorElement && el.hasAttribute('href')) || el instanceof HTMLInputElement
+// Quasar components that handle Enter themselves (on keyup), a synthetic click would activate them twice
+const HANDLES_ENTER_ITSELF_SELECTOR = '.q-item, .q-chip, [role="option"]'
+
+// elements that trigger a click on Enter by themselves (natively, QBtn renders a <button> or <a>, or by their Quasar component)
+function handlesEnterItself(el: HTMLElement): boolean {
+  if (el instanceof HTMLButtonElement || (el instanceof HTMLAnchorElement && el.hasAttribute('href')) || el instanceof HTMLInputElement) return true
+  return el.matches(HANDLES_ENTER_ITSELF_SELECTOR)
 }
 
-export function useKeyboardNavigationEnabled() {
+// pending wait for a lazy item to render, cancelled by the next key press so a late render does not steal the focus
+let lazyFocusTimerId: number | undefined
+
+function cancelFocusWhenRendered() {
+  window.clearTimeout(lazyFocusTimerId)
+  lazyFocusTimerId = undefined
+}
+
+// wait until the lazy placeholder rendered its content, then focus the first element in it
+function focusWhenRendered(placeholder: HTMLElement) {
+  const start = performance.now()
+
+  const tryFocus = () => {
+    const rendered = getNavigableElements(placeholder)[0]
+    if (rendered) {
+      lazyFocusTimerId = undefined
+      focusElement(rendered)
+    } else if (placeholder.isConnected && performance.now() - start < LAZY_RENDER_TIMEOUT_MS) {
+      lazyFocusTimerId = window.setTimeout(tryFocus, LAZY_RENDER_POLL_INTERVAL_MS)
+    } else {
+      lazyFocusTimerId = undefined
+    }
+  }
+
+  lazyFocusTimerId = window.setTimeout(tryFocus, LAZY_RENDER_POLL_INTERVAL_MS)
+}
+
+// Returns the context of the layout registering the keyboard navigation, or null if not within such a layout (e.g. admin).
+export function useKeyboardNavigationContext(): KeyboardNavigationContext | null {
+  return inject(KEYBOARD_NAVIGATION_CONTEXT, null)
+}
+
+// `context` is only passed by the layout itself (it cannot inject what it provides), pages get it injected.
+export function useKeyboardNavigationEnabled(context: KeyboardNavigationContext | null = useKeyboardNavigationContext()) {
   const configurationStore = useConfigurationStore()
 
   const isEnabled = () => configurationStore.configuration.hardwareinputoutput?.keyboard_navigation_enabled === true
 
   // keys assigned to keyboard triggers (take a photo, print, ...) take precedence over navigation
   const isKeyUsedByTrigger = (key: string): boolean => {
+    // triggers are only listened to in the main layout, elsewhere (standalone) the keys are free for navigation
+    if (!context?.triggersActive) return false
+
     const config = configurationStore.configuration
     if (!config.hardwareinputoutput?.keyboard_input_enabled) return false
 
@@ -294,16 +384,18 @@ export function useKeyboardNavigationEnabled() {
 }
 
 // register in the layouts of the non-admin UI
-export function useKeyboardNavigation() {
-  const { isEnabled, shallHandle } = useKeyboardNavigationEnabled()
+export function useKeyboardNavigation(context: KeyboardNavigationContext) {
+  provide(KEYBOARD_NAVIGATION_CONTEXT, context)
+  const { shallHandle } = useKeyboardNavigationEnabled(context)
 
   const keyDownHandler = (e: KeyboardEvent) => {
-    document.body.classList.toggle(BODY_CLASS, isEnabled())
-
     if (!shallHandle(e)) return
 
     const direction = ARROW_KEY_DIRECTIONS[e.key]
     if (!direction && e.key !== 'Enter') return
+
+    setKeyboardNavigationActive(true)
+    cancelFocusWhenRendered()
 
     const scope = getNavigationScope()
     const candidates = getNavigableElements(scope)
@@ -312,11 +404,11 @@ export function useKeyboardNavigation() {
 
     if (e.key === 'Enter') {
       if (activeIsCandidate) {
-        if (!activatesNativelyOnEnter(active)) {
+        if (!handlesEnterItself(active)) {
           e.preventDefault()
           active.click()
         }
-        // buttons, links and form inputs handle Enter themselves
+        // buttons, links, form inputs and some Quasar components handle Enter themselves
         return
       }
 
@@ -349,10 +441,7 @@ export function useKeyboardNavigation() {
       if (target && placeholders.includes(target)) {
         // reveal the item so it gets rendered, then select it
         target.scrollIntoView({ block: 'nearest', behavior: 'instant' })
-        window.setTimeout(() => {
-          const rendered = getNavigableElements(target)[0]
-          if (rendered) focusElement(rendered)
-        }, LAZY_RENDER_DELAY_MS)
+        focusWhenRendered(target)
       } else if (target) {
         focusElement(target)
       }
@@ -367,13 +456,18 @@ export function useKeyboardNavigation() {
     }
   }
 
+  // touch or mouse input: hide the keyboard focus highlight until the keyboard is used again
+  const pointerDownHandler = () => setKeyboardNavigationActive(false)
+
   onMounted(() => {
     window.addEventListener('keydown', keyDownHandler)
-    document.body.classList.toggle(BODY_CLASS, isEnabled())
+    window.addEventListener('pointerdown', pointerDownHandler, { capture: true, passive: true })
   })
 
   onBeforeUnmount(() => {
     window.removeEventListener('keydown', keyDownHandler)
-    document.body.classList.remove(BODY_CLASS)
+    window.removeEventListener('pointerdown', pointerDownHandler, { capture: true })
+    cancelFocusWhenRendered()
+    setKeyboardNavigationActive(false)
   })
 }

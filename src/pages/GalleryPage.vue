@@ -1,7 +1,7 @@
 <template>
   <q-page id="gallery-page" padding>
     <div v-if="!isGalleryEmpty" class="row justify-center q-gutter-sm" data-keyboard-navigation-default>
-      <q-intersection v-for="item in mediacollectionStore.collection" :key="item.id" once margin="600px 0px" class="preview-item">
+      <q-intersection v-for="item in mediacollectionStore.collection" :key="item.id" once :margin="intersectionMargin" class="preview-item">
         <router-link :to="`${$route.path}/mediaviewer/${item.id}`" class="preview-item-link">
           <q-card class="q-ma-xs no-shadow">
             <MediaItemThumbnailViewer :item="item" />
@@ -18,9 +18,16 @@ import { computed } from 'vue'
 import { useConfigurationStore } from '@/stores/configuration-store'
 import { useMediacollectionStore } from '@/stores/mediacollection-store'
 import { default as MediaItemThumbnailViewer } from '@/components/MediaItemThumbnailViewer.vue'
+import { useKeyboardNavigationContext, useKeyboardNavigationEnabled } from '@/util/keyboardNavigation'
 
 const configurationStore = useConfigurationStore()
 const mediacollectionStore = useMediacollectionStore()
+const keyboardNavigationContext = useKeyboardNavigationContext()
+const { isEnabled: isKeyboardNavigationEnabled } = useKeyboardNavigationEnabled(keyboardNavigationContext)
+
+// with keyboard navigation, render thumbnails ahead so stepping through them does not wait for each one.
+// without it (touch only), keep the default to not add load on slow devices.
+const intersectionMargin = computed(() => (keyboardNavigationContext && isKeyboardNavigationEnabled() ? '600px 0px' : undefined))
 
 const isGalleryEmpty = computed(() => {
   return mediacollectionStore.collection_number_of_items == 0
@@ -38,7 +45,7 @@ const isGalleryEmpty = computed(() => {
   border-radius: 4px
 
 // thumbnails are tightly packed, so draw the keyboard focus highlight as overlay on top of the thumbnail
-body.keyboard-navigation-enabled .preview-item-link:focus-visible
+body.keyboard-navigation-active .preview-item-link:focus-visible
   outline: none !important
   box-shadow: none !important
 

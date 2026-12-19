@@ -46,8 +46,9 @@ const route = useRoute()
 const configurationStore = useConfigurationStore()
 const mediacollectionStore = useMediacollectionStore()
 
-// navigate the ui by arrow keys and enter (active only in main and standalone layout, not admin)
-useKeyboardNavigation()
+// navigate the ui by arrow keys and enter (active only in main and standalone layout, not admin).
+// keyboard triggers are listened to in this layout (keyUpHandler), so their keys take precedence over navigation.
+useKeyboardNavigation({ triggersActive: true })
 
 // '/' is main page, used to display/not display the return button. path is always at least '/', never empty
 const isSubPage = computed(() => route.matched.length > 1 && route.matched[0].path != route.matched[1].path)

@@ -15,8 +15,9 @@ import { useRoute } from 'vue-router'
 import ReturnButton from '@/components/ReturnButton.vue'
 import { useKeyboardNavigation } from '@/util/keyboardNavigation'
 
-// navigate the ui by arrow keys and enter (active only in main and standalone layout, not admin)
-useKeyboardNavigation()
+// navigate the ui by arrow keys and enter (active only in main and standalone layout, not admin).
+// keyboard triggers are not listened to in standalone mode, so all keys are available for navigation.
+useKeyboardNavigation({ triggersActive: false })
 
 const route = useRoute()
 const isSubPage = computed(() => route.matched.length > 1 && route.matched[0].path != route.matched[1].path)

@@ -1,5 +1,6 @@
 <template>
-  <q-layout view="hhh Lpr ffr" @click="headercountdowntimer = false">
+  <!-- any interaction cancels the auto close countdown: tap/click, or keyboard navigation (focusin, keydown) -->
+  <q-layout view="hhh Lpr ffr" @click="headercountdowntimer = false" @focusin="headercountdowntimer = false" @keydown="headercountdowntimer = false">
     <div v-if="currentMediaitem" class="fixed-full">
       <!-- v-if above is guard to hide all content that would fail if no currentMediaitem is avail -->
       <q-header class="bg-primary text-white">
