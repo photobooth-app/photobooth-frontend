@@ -41,7 +41,7 @@
     "oxlint-tsgolint": "^7.1.2000",
     "typescript": "^6.0.3",
     "vite-plugin-checker": "^1.1.0",
-    "vue-tsc": "3.3.13"
+    "vue-tsc": "3.4.2"
   },
   "engines": {
     "node": ">= 26 || ^24 || ^22.22.3",
