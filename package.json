@@ -18,27 +18,27 @@
   },
   "dependencies": {
     "@jsonforms/core": "^3.8.0",
-    "@jsonforms/vue": "^3.8.0",
+    "@jsonforms/vue": "^3.9.0",
     "@quasar/extras": "^2.1.0",
     "@vueuse/core": "^15.0.0",
     "@vueuse/integrations": "^15.1.0",
-    "pinia": "^4.1.0",
+    "pinia": "^4.1.1",
     "qrcode.vue": "^3.11.1",
-    "quasar": "^2.35.6",
-    "vue": "^3.5.46",
-    "vue-i18n": "^11.4.23",
-    "vue-router": "^5.5.1"
+    "quasar": "^2.36.0",
+    "vue": "^3.5.48",
+    "vue-i18n": "^11.5.2",
+    "vue-router": "^5.7.6"
   },
   "devDependencies": {
     "@hey-api/openapi-ts": "0.99.0",
-    "@intlify/unplugin-vue-i18n": "^11.2.8",
+    "@intlify/unplugin-vue-i18n": "^11.2.9",
     "@quasar/app-vite": "^3.10.4",
-    "@types/lodash": "^4.17.27",
-    "autoprefixer": "^10.7.0",
-    "globals": "^17.14.0",
+    "@types/lodash": "^4.17.28",
+    "autoprefixer": "^10.7.1",
+    "globals": "^17.15.0",
     "oxfmt": "^0.79.0",
-    "oxlint": "^1.95.0",
-    "oxlint-tsgolint": "^7.0.2008",
+    "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.1.2000",
     "typescript": "^6.0.3",
     "vite-plugin-checker": "^1.1.0",
     "vue-tsc": "3.3.13"
@@ -49,8 +49,8 @@
     "yarn": ">= 1.21.1"
   },
   "allowScripts": {
-    "esbuild@0.25.12": true,
-    "@parcel/watcher@2.6.0": true
+    "@parcel/watcher@2.6.0": true,
+    "esbuild@0.28.2": true
   },
   "productName": "Photobooth-App"
 }
