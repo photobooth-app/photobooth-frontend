@@ -28,6 +28,14 @@
         :label="itemLabels[index]"
         :styles="styles"
       >
+        <template v-if="itemIds[index]" #after-label>
+          <span class="row no-wrap items-center text-caption text-grey-7 q-pl-xs" @click.stop @keydown.stop @keyup.stop>
+            <code class="config-id">{{ itemIds[index] }}</code>
+            <q-btn flat round dense size="sm" icon="sym_o_content_copy" :aria-label="$t('Copy ID')" @click="copyId(itemIds[index])">
+              <q-tooltip>{{ $t('Copy this ID for API URLs and external services') }}</q-tooltip>
+            </q-btn>
+          </span>
+        </template>
         <dispatch-renderer
           :schema="control.schema"
           :uischema="childUiSchema"
@@ -59,9 +67,10 @@
 <script lang="ts">
 import { Actions, getControlPath, composePaths, createDefaultValue, type ControlElement, Resolve, type JsonSchema } from '@jsonforms/core'
 import { defineComponent } from 'vue'
+import { copyToClipboard, Notify } from 'quasar'
 import { DispatchRenderer, rendererProps, useDispatch, useJsonForms, useJsonFormsArrayControl, type RendererProps } from '@jsonforms/vue'
 import { useConfigFeedback, useQuasarArrayControl } from '../util'
-import { fieldOptions, newConfigId, referenceOptions, uniqueLabels } from '../util/references'
+import { fieldOptions, newConfigId, referenceOptions } from '../util/references'
 import ArrayListElement from './ArrayListElement.vue'
 
 export default defineComponent({
@@ -108,8 +117,7 @@ export default defineComponent({
           return row.enabled === false ? this.$t('{name} (disabled)', { name }) : name
         })
       }
-      const labels = (this.control.data ?? []).map((_: unknown, index: number) => this.childLabelForIndex(index))
-      return this.idField ? uniqueLabels(labels, this.itemIds) : labels
+      return (this.control.data ?? []).map((_: unknown, index: number) => this.childLabelForIndex(index))
     },
     listError() {
       return this.issues.find(error => getControlPath(error) === this.control.path)?.message
@@ -139,6 +147,14 @@ export default defineComponent({
   },
   methods: {
     composePaths,
+    async copyId(id: string) {
+      try {
+        await copyToClipboard(id)
+        Notify.create({ message: this.$t('ID copied'), color: 'positive', timeout: 1200 })
+      } catch {
+        Notify.create({ message: this.$t('Could not copy the ID. Select it and copy it manually.'), color: 'negative' })
+      }
+    },
     duplicateId(index: number) {
       return this.idField && this.scopedIds.indexOf(this.itemIds[index]) !== this.scopedIds.lastIndexOf(this.itemIds[index])
     },
@@ -162,3 +178,9 @@ export default defineComponent({
   },
 })
 </script>
+
+<style scoped>
+.config-id {
+  user-select: all;
+}
+</style>

@@ -2,7 +2,11 @@
   <q-expansion-item v-model="expanded" expand-separator>
     <template #header>
       <q-item-section>
-        <div>{{ label }} <q-icon v-if="hasErrors" name="sym_o_error" color="negative" /></div>
+        <div class="row items-center q-gutter-x-xs">
+          <span v-if="label">{{ label }}</span>
+          <slot name="after-label" />
+          <q-icon v-if="hasErrors" name="sym_o_error" color="negative" />
+        </div>
         <div class="">{{ description }}</div>
       </q-item-section>
 
