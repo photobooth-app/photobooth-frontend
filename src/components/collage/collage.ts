@@ -1,3 +1,4 @@
+import { createDefaultValue, type JsonSchema } from '@jsonforms/core'
 import type { InjectionKey } from 'vue'
 import type {
   CollageMergeDefinition as ApiCollageMergeDefinition,
@@ -22,18 +23,17 @@ export const OPEN_COLLAGE_EDITOR: InjectionKey<() => void> = Symbol('openCollage
 
 export type SampleSource = 'placeholder' | 'gallery'
 
-/** default values of a new merge definition, same as the backend model */
-export const newMergeDefinition = (): CollageMergeDefinition => ({
-  description: '',
-  pos_x: 50,
-  pos_y: 50,
-  pos_z: 0,
-  width: 600,
-  height: 600,
-  rotate: 0,
-  predefined_image: null,
-  image_filter: 'original',
-})
+/** Use the same defaults as Add and tab switching in the regular form. */
+export function collageDefaults(schema: JsonSchema) {
+  const merge = schema.properties!.merge_definition.items as JsonSchema
+  const elements = schema.properties!.canvas_elements.items as JsonSchema
+  const variant = (type: string) => elements.oneOf!.find(entry => entry.properties?.type.const === type)!
+  return {
+    newMergeDefinition: (): CollageMergeDefinition => createDefaultValue(merge, schema),
+    newText: (): TextElementConfig => createDefaultValue(variant('text'), schema),
+    newImageElement: (): ImageElementConfig => createDefaultValue(variant('image'), schema),
+  }
+}
 
 /** files in the config are relative to the backend working directory (userdata/...), the backend serves them at /userdata/... */
 export const userfileUrl = (path: string | null | undefined): string | null => {
@@ -69,32 +69,6 @@ export const sanitizeDefinition = (def: CollageMergeDefinition): CollageMergeDef
   width: Math.max(1, Math.round(def.width)),
   height: Math.max(1, Math.round(def.height)),
   rotate: Math.round(def.rotate),
-})
-
-export const DEFAULT_FONT = 'userdata/demoassets/fonts/Roboto-Bold.ttf'
-
-/** default values of a new text, same as the backend model */
-export const newText = (): TextElementConfig => ({
-  type: 'text',
-  text: '',
-  pos_x: 50,
-  pos_y: 50,
-  rotate: 0,
-  font_size: 40,
-  font: DEFAULT_FONT,
-  color: '#cd1c18',
-})
-
-/** default values of a new image element, same as the backend model */
-export const newImageElement = (): ImageElementConfig => ({
-  type: 'image',
-  image: null,
-  pos_x: 50,
-  pos_y: 50,
-  width: 200,
-  height: 200,
-  rotate: 0,
-  opacity: 1,
 })
 
 /** the backend expects whole, non negative numbers for positions and sizes */

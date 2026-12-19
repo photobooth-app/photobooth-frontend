@@ -450,6 +450,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import cloneDeep from 'lodash/cloneDeep'
 import { useLocalStorage } from '@vueuse/core'
 import { useI18n } from 'vue-i18n'
+import type { JsonSchema } from '@jsonforms/core'
 import { useMediacollectionStore } from '@/stores/mediacollection-store'
 import CollageCanvas from './CollageCanvas.vue'
 import ColorInput from './ColorInput.vue'
@@ -462,9 +463,7 @@ import {
   type ImageElementConfig,
   type TextElementConfig,
   isImageElement,
-  newImageElement,
-  newMergeDefinition,
-  newText,
+  collageDefaults,
   sanitizeDefinition,
   sanitizeElement,
 } from './collage'
@@ -502,7 +501,8 @@ const IMAGE_ELEMENT_FIELDS: { key: ImageElementNumberKey; label: string; suffix?
   { key: 'rotate', label: 'Rotation', suffix: '°' },
 ]
 
-const { config } = defineProps<{ config: CollageProcessing }>()
+const { config, schema } = defineProps<{ config: CollageProcessing; schema: JsonSchema }>()
+const { newImageElement, newMergeDefinition, newText } = collageDefaults(schema)
 const emit = defineEmits<{ apply: [config: CollageProcessing]; cancel: [] }>()
 
 const { t } = useI18n()

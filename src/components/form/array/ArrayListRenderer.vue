@@ -1,11 +1,13 @@
 <template>
-  <div :class="styles.arrayList.label">{{ control.label }}</div>
+  <div :class="styles.arrayList.label" :data-config-path="control.path">{{ control.label }}</div>
+  <div v-if="listError" class="text-negative">{{ listError }}</div>
   <div :class="styles.arrayList.description">{{ control.description }}</div>
 
   <q-card v-if="control.visible" flat :class="styles.arrayList.root">
     <!-- eslint-disable-next-line vue/no-unused-vars -->
     <div v-for="(_element, index) in control.data as Array<any>" :key="`${control.path}-${index}`" :class="styles.arrayList.itemWrapper">
       <array-list-element
+        :path="composePaths(control.path, String(index))"
         :move-up="moveUp?.(control.path, index)"
         :move-up-enabled="control.enabled && index > 0"
         :move-down="moveDown?.(control.path, index)"
@@ -46,10 +48,10 @@
 </template>
 
 <script lang="ts">
-import { composePaths, createDefaultValue, type ControlElement, Resolve, type JsonSchema } from '@jsonforms/core'
+import { getControlPath, composePaths, createDefaultValue, type ControlElement, Resolve, type JsonSchema } from '@jsonforms/core'
 import { defineComponent } from 'vue'
 import { DispatchRenderer, rendererProps, useJsonFormsArrayControl, type RendererProps } from '@jsonforms/vue'
-import { useQuasarArrayControl } from '../util'
+import { useConfigFeedback, useQuasarArrayControl } from '../util'
 import ArrayListElement from './ArrayListElement.vue'
 
 export default defineComponent({
@@ -62,9 +64,12 @@ export default defineComponent({
     ...rendererProps<ControlElement>(),
   },
   setup(props: RendererProps<ControlElement>) {
-    return useQuasarArrayControl(useJsonFormsArrayControl(props))
+    return { ...useQuasarArrayControl(useJsonFormsArrayControl(props)), ...useConfigFeedback() }
   },
   computed: {
+    listError() {
+      return this.issues.find(error => getControlPath(error) === this.control.path)?.message
+    },
     noData(): boolean {
       return !this.control.data || this.control.data.length === 0
     },
@@ -90,13 +95,12 @@ export default defineComponent({
   },
   methods: {
     composePaths,
-    createDefaultValue,
     addButtonClick() {
       this.addItem(this.control.path, createDefaultValue(this.control.schema, this.control.rootSchema))()
     },
     copy(index: number) {
       const copy = JSON.parse(JSON.stringify(this.control.data[index]))
-      copy.name = copy.name + ' - copy'
+      if (typeof copy?.name === 'string') copy.name += ' - copy'
       this.addItem(this.control.path, copy)()
     },
   },

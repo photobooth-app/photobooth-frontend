@@ -14,6 +14,7 @@
     >
       <q-tab
         :name="oneOfIndex"
+        :disable="!control.enabled"
         :label="oneOfRenderInfo.label"
         v-for="(oneOfRenderInfo, oneOfIndex) in oneOfRenderInfos"
         :key="`${control.path}-${oneOfIndex}`"
@@ -56,9 +57,9 @@
 import { type CombinatorSubSchemaRenderInfo, type ControlElement, createCombinatorRenderInfos, createDefaultValue } from '@jsonforms/core'
 import { DispatchRenderer, rendererProps, type RendererProps, useJsonFormsOneOfControl } from '@jsonforms/vue'
 import isEmpty from 'lodash/isEmpty'
-import { defineComponent, ref } from 'vue'
+import { computed, defineComponent, ref, watch } from 'vue'
 import { CombinatorProperties } from './components'
-import { useQuasarControl } from '../util'
+import { matchingVariantIndex, useQuasarControl } from '../util'
 
 export default defineComponent({
   name: 'OneOfTabRenderer',
@@ -71,12 +72,23 @@ export default defineComponent({
   },
   setup(props: RendererProps<ControlElement>) {
     const input = useJsonFormsOneOfControl(props)
-    const control = input.control.value
-
-    const selectedIndex = ref(control.indexOfFittingSchema || 0)
+    // A missing/invalid field should not switch an existing tagged object to the first tab.
+    const activeVariant = computed(() => {
+      const { schema, data, rootSchema, indexOfFittingSchema } = input.control.value
+      const index = matchingVariantIndex(schema, data, rootSchema)
+      return index >= 0 ? index : indexOfFittingSchema
+    })
+    const selectedIndex = ref(Math.max(0, activeVariant.value ?? 0))
     const selectIndex = ref(selectedIndex.value)
     const newSelectedIndex = ref(0)
     const dialog = ref(false)
+
+    // Array rows are reused on reorder. Keep the tab in sync with the current item.
+    watch(activeVariant, index => {
+      if (index !== undefined && index >= 0) {
+        selectIndex.value = selectedIndex.value = index
+      }
+    })
 
     return {
       ...useQuasarControl(input),
@@ -109,10 +121,6 @@ export default defineComponent({
         this.openNewTab(this.newSelectedIndex)
       } else {
         this.dialog = true
-        this.$nextTick(() => {
-          // cast to 'any' instead of 'Vue' because of Typescript problems (excessive stack depth when comparing types) during rollup build
-          // ;((this.$refs.confirm as any).$el as HTMLElement).focus()
-        })
       }
     },
     confirm(): void {
@@ -123,6 +131,7 @@ export default defineComponent({
       this.dialog = false
     },
     openNewTab(newIndex: number): void {
+      if (!this.control.enabled) return
       this.handleChange(this.control.path, createDefaultValue(this.oneOfRenderInfos[newIndex].schema, this.control.rootSchema))
       this.selectIndex = newIndex
       this.selectedIndex = newIndex

@@ -1,7 +1,7 @@
 <template>
   <div v-if="control.visible">
     <dispatch-renderer
-      :schema="NonNullType.schema"
+      :schema="fieldSchema"
       :uischema="anyOfRenderInfos.uischema"
       :path="control.path"
       :renderers="control.renderers"
@@ -13,7 +13,6 @@
 </template>
 
 <script lang="ts">
-//https://jsonforms.discourse.group/t/altering-schema-during-dispatching/2172
 import type { CombinatorSubSchemaRenderInfo, JsonSchema } from '@jsonforms/core'
 import { createCombinatorRenderInfos, type ControlElement } from '@jsonforms/core'
 import { DispatchRenderer, rendererProps, type RendererProps, useJsonFormsAnyOfControl } from '@jsonforms/vue'
@@ -21,38 +20,22 @@ import { defineComponent } from 'vue'
 import { useQuasarControl } from '../util'
 
 export default defineComponent({
-  name: 'AnyOfOptionalRenderer',
+  name: 'NullableRenderer',
   components: { DispatchRenderer },
   props: {
     ...rendererProps<ControlElement>(),
   },
   setup(props: RendererProps<ControlElement>) {
-    const input = useJsonFormsAnyOfControl(props)
-    const control = input.control.value
-
-    // console.info(control)
-    // console.log(control.schema)
-    const editedSchema = { ...control.schema } as JsonSchema
-    // console.log(editedSchema)
-
-    const nonNullType = editedSchema.anyOf?.find(obj => obj.type !== 'null') as { type: string }
-    delete editedSchema.anyOf
-    // console.warn(nonNullType)
-    // console.error(editedSchema)
-    // console.error({ ...input.control.value, schema: { ...editedSchema, ...nonNullType } })
-
-    return {
-      ...useQuasarControl(input),
-      editedSchema,
-      nonNullType,
-    }
+    return useQuasarControl(useJsonFormsAnyOfControl(props))
   },
   computed: {
-    NonNullType() {
-      return {
-        ...this.control,
-        schema: { ...this.editedSchema, ...this.nonNullType },
-      }
+    // Preserve nullability for the inner control. JSON Forms validates the original anyOf.
+    fieldSchema(): JsonSchema {
+      const { anyOf, ...field } = this.control.schema
+      const value = anyOf!.find(schema => schema.type !== 'null')!
+      const schema = { ...field, ...value } as JsonSchema
+      if (typeof value.type === 'string') schema.type = [value.type, 'null']
+      return schema
     },
 
     anyOfRenderInfos(): CombinatorSubSchemaRenderInfo {
@@ -64,7 +47,7 @@ export default defineComponent({
         this.control.path,
         this.control.uischemas
       )
-      return result.filter(info => info.uischema)[0]
+      return result.find(info => info.uischema && info.schema.type !== 'null')!
     },
   },
 })

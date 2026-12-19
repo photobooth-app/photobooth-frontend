@@ -1,5 +1,5 @@
 <template>
-  <div v-if="visible" :id="id" :class="styles.control.root">
+  <div v-if="visible" :id="id" :data-config-path="path" :class="styles.control.root">
     <div class="control-wrapper row">
       <div class="col">
         <div class="control-label-wrapper">
@@ -36,6 +36,7 @@ import type { Options } from '../util'
 export default defineComponent({
   name: 'ControlWrapper',
   props: {
+    path: String,
     id: {
       required: true,
       type: String,

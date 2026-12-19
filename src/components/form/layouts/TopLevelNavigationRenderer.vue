@@ -53,7 +53,7 @@
 import { type Layout, type Categorization, type Category, isVisible, type Scoped } from '@jsonforms/core'
 import { defineComponent, ref } from 'vue'
 import { DispatchRenderer, rendererProps, useJsonFormsLayout, type RendererProps } from '@jsonforms/vue'
-import { useQuasarLayout, useAjv } from '../util'
+import { useConfigFeedback, useQuasarLayout, useAjv } from '../util'
 
 export default defineComponent({
   name: 'TopLevelNavigationRenderer',
@@ -71,10 +71,19 @@ export default defineComponent({
     return {
       ...useQuasarLayout(useJsonFormsLayout(props)),
 
+      ...useConfigFeedback(),
       activeCategory,
       ajv,
       drawer,
     }
+  },
+  watch: {
+    target(value) {
+      if (!value) return
+      const scope = '#/properties/' + value.path.split('.')[0]
+      const index = this.visibleCategories.findIndex(category => 'scope' in category && category.scope === scope)
+      if (index >= 0) this.activeCategory = index
+    },
   },
   computed: {
     visibleCategories(): (Category | Categorization)[] {

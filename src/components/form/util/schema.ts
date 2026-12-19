@@ -34,10 +34,11 @@ const firstLabelProperty = (schema: JsonSchema): { name: string; schema: JsonSch
 }
 
 /** variant of a oneOf/anyOf schema matching the data, determined by the variants' const properties (discriminator) */
-const matchingVariant = (schema: JsonSchema, data: unknown, rootSchema: JsonSchema): JsonSchema | undefined => {
-  const variants = (schema.oneOf ?? schema.anyOf ?? []).map(variant => resolveRef(variant, rootSchema))
+export const matchingVariantIndex = (schema: JsonSchema, data: unknown, rootSchema: JsonSchema): number => {
+  const variants = schema.oneOf ?? schema.anyOf ?? []
   const record = (data ?? {}) as Record<string, unknown>
-  return variants.find(variant => {
+  return variants.findIndex(entry => {
+    const variant = resolveRef(entry, rootSchema)
     const consts = Object.entries(variant.properties ?? {}).filter(([, property]) => isConstProperty(property))
     return consts.length > 0 && consts.every(([name, property]) => record[name] === property.const)
   })
@@ -62,8 +63,9 @@ export const arrayItemLabel = (itemsSchema: JsonSchema, data: unknown, rootSchem
     return property && formatLabelValue((data as Record<string, unknown> | undefined)?.[property.name], property.schema)
   }
 
-  const variant = matchingVariant(items, data, rootSchema)
-  if (!variant) return undefined
+  const index = matchingVariantIndex(items, data, rootSchema)
+  if (index < 0) return undefined
+  const variant = resolveRef((items.oneOf ?? items.anyOf!)[index], rootSchema)
   const property = firstLabelProperty(variant)
   const value = property ? formatLabelValue((data as Record<string, unknown>)[property.name], property.schema) : ''
   const title = variant.title ?? ''

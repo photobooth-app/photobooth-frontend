@@ -3,6 +3,7 @@
     <q-select
       :id="control.id + '-input'"
       :model-value="control.data"
+      :clearable="nullable"
       :class="styles.control.select"
       :disable="!control.enabled"
       :options="control.options"
@@ -33,7 +34,7 @@ export default defineComponent({
     ...rendererProps<ControlElement>(),
   },
   setup(props: RendererProps<ControlElement>) {
-    return useQuasarControl(useJsonFormsEnumControl(props), target => target.value)
+    return useQuasarControl(useJsonFormsEnumControl(props), target => (target === null ? null : target.value))
   },
 })
 </script>

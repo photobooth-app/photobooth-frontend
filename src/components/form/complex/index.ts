@@ -17,7 +17,7 @@ import {
 
 import { default as AllOfRenderer } from './AllOfRenderer.vue'
 import { default as AnyOfRenderer } from './AnyOfRenderer.vue'
-import { default as AnyOfOptionalRenderer } from './AnyOfOptionalRenderer.vue'
+import { default as NullableRenderer } from './NullableRenderer.vue'
 // import { default as ArrayControlRenderer } from "./ArrayControlRenderer.vue";
 import { default as EnumArrayRenderer } from './EnumArrayRenderer.vue'
 import { default as ObjectRenderer } from './ObjectRenderer.vue'
@@ -41,17 +41,17 @@ const hasOneOfItems = (schema: JsonSchema): boolean =>
 
 const hasEnumItems = (schema: JsonSchema): boolean => schema.type === 'string' && schema.enum !== undefined
 
-const isOptional: Tester = (uischema, schema, context) => {
+const isNullable: Tester = (uischema, schema, context) => {
   if (!isAnyOfControl(uischema, schema, context)) return false
-  const controlUISchmea = uischema as ControlElement
-  const resolved = resolveSchema(schema, controlUISchmea.scope, context.rootSchema)
+  const controlUISchema = uischema as ControlElement
+  const resolved = resolveSchema(schema, controlUISchema.scope, context.rootSchema)
   if (!resolved?.anyOf || resolved.anyOf.length !== 2) return false
   return resolved.anyOf.some((obj: JsonSchema) => obj.type === 'null')
 }
 
-const AnyOfOptionalRendererEntry: JsonFormsRendererRegistryEntry = {
-  renderer: AnyOfOptionalRenderer,
-  tester: rankWith(3.1, isOptional),
+const NullableRendererEntry: JsonFormsRendererRegistryEntry = {
+  renderer: NullableRenderer,
+  tester: rankWith(3.1, isNullable),
 }
 
 export const AnyOfRendererEntry: JsonFormsRendererRegistryEntry = {
@@ -101,7 +101,7 @@ export const oneOfTabRendererEntry: JsonFormsRendererRegistryEntry = {
 }
 export const complexRenderers = [
   AllOfRendererEntry,
-  AnyOfOptionalRendererEntry,
+  NullableRendererEntry,
   AnyOfRendererEntry,
   // arrayControlRendererEntry,
   EnumArrayRendererEntry,

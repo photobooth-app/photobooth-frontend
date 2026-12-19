@@ -14,7 +14,7 @@
     />
 
     <q-dialog v-model="showEditor" maximized persistent transition-show="fade" transition-hide="fade">
-      <collage-editor v-if="showEditor" :config="control.data" @cancel="showEditor = false" @apply="apply" />
+      <collage-editor v-if="showEditor" :config="control.data" :schema="control.schema" @cancel="showEditor = false" @apply="apply" />
     </q-dialog>
   </div>
 </template>

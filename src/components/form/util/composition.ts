@@ -1,10 +1,9 @@
 import { useStyles } from '../styles'
 import { computed, ref, type ComputedRef, inject, provide } from 'vue'
 import cloneDeep from 'lodash/cloneDeep'
-import debounce from 'lodash/debounce'
 import merge from 'lodash/merge'
 
-import { composePaths, computeLabel, isDescriptionHidden, Resolve, findUISchema, type JsonFormsSubStates, extractAjv } from '@jsonforms/core'
+import { hasType, composePaths, computeLabel, isDescriptionHidden, Resolve, findUISchema, type JsonFormsSubStates, extractAjv } from '@jsonforms/core'
 import type { Options } from './options'
 import { arrayItemLabel } from './schema'
 
@@ -46,8 +45,8 @@ export const useQuasarBasicControl = <I extends { control: any }>(input: I) => {
   const computedLabel = useComputedLabel(input, appliedOptions)
 
   const controlWrapper = computed(() => {
-    const { id, description, errors, label, visible, required } = input.control.value
-    return { id, description, errors, label, visible, required }
+    const { id, path, description, errors, label, visible, required } = input.control.value
+    return { id, path, description, errors, label, visible, required }
   })
 
   const styles = useStyles(input.control.value.uischema)
@@ -64,27 +63,20 @@ export const useQuasarBasicControl = <I extends { control: any }>(input: I) => {
   }
 }
 
-/**
- * Adds adds onchange
- */
+/** Commit edits immediately. Delaying handleChange can lose the last edit on save or reorder. */
 export const useQuasarControl = <I extends { control: any; handleChange: any }>(
   input: I,
-  adaptValue: (target: any) => any = v => v,
-  debounceWait?: number
+  adaptValue: (value: any, nullable: boolean) => any = value => value
 ) => {
-  const changeEmitter = typeof debounceWait === 'number' ? debounce(input.handleChange, debounceWait) : input.handleChange
-
+  const basic = useQuasarBasicControl(input)
+  const nullable = computed(() => hasType(input.control.value.schema, 'null'))
   const onChange = (value: any) => {
-    changeEmitter(input.control.value.path, adaptValue(value))
+    const { data, path } = input.control.value
+    const next = adaptValue(value, nullable.value)
+    if (next !== data) input.handleChange(path, next)
   }
 
-  const quasarBasicControl = useQuasarBasicControl(input)
-
-  return {
-    ...input,
-    ...quasarBasicControl,
-    onChange,
-  }
+  return { ...basic, onChange, nullable }
 }
 
 /**

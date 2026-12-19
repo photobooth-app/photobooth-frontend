@@ -35,13 +35,7 @@ export default defineComponent({
     ...rendererProps<ControlElement>(),
   },
   setup(props: RendererProps<ControlElement>) {
-    return useQuasarControl(
-      useJsonFormsControl(props),
-      value => {
-        return Number(value)
-      },
-      300
-    )
+    return useQuasarControl(useJsonFormsControl(props), value => Number(value))
   },
 })
 </script>
