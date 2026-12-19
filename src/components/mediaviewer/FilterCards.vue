@@ -2,7 +2,15 @@
   <div v-if="availableFilter.length > 0" class="flex flex-center q-gutter-sm full-width">
     <q-card v-for="filter in availableFilter" :key="filter" class="q-mb-sm no-shadow" style="min-width: 200px; max-width: 300px; width: 100%">
       <q-card-section class="q-pa-none">
-        <q-img class="rounded-borders" loading="lazy" :src="`/api/filter/${id}?filter=${filter}`" @click="applyFilterClick(filter)">
+        <q-img
+          class="rounded-borders"
+          loading="lazy"
+          tabindex="0"
+          role="button"
+          :aria-label="filterLabel(filter)"
+          :src="`/api/filter/${id}?filter=${filter}`"
+          @click="applyFilterClick(filter)"
+        >
           <div class="absolute-bottom text-caption text-center" style="padding: 4px; pointer-events: none">
             {{ filterLabel(filter) }}
           </div>

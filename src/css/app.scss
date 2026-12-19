@@ -81,3 +81,14 @@ h6 {
     font-size: 1.1rem;
   }
 }
+
+// keyboard navigation: clearly visible highlight of the selected element (only after a key was handled by the
+// navigation, the class is removed on touch/mouse input, so touch users do not see it on autofocused text inputs).
+// white ring framed by dark rings so it is visible on light and dark backgrounds.
+body.keyboard-navigation-active :focus-visible {
+  outline: 4px solid #fff !important;
+  outline-offset: 3px;
+  box-shadow:
+    0 0 0 3px #000,
+    0 0 0 13px rgba(0, 0, 0, 0.6) !important;
+}

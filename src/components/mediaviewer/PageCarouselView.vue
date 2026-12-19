@@ -1,6 +1,8 @@
 <template>
+  <!-- keyboard navigation: select the "next" arrow first, so enter shows the next item -->
   <q-carousel
     v-model="currentMediaitemId"
+    data-keyboard-navigation-default=".q-carousel__next-arrow"
     v-touch-swipe.mouse.down="handleSwipeDown"
     class=" "
     style="width: 100%; height: 100%"
