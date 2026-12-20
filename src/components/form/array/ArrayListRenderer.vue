@@ -4,8 +4,7 @@
   <div :class="styles.arrayList.description">{{ control.description }}</div>
 
   <q-card v-if="control.visible" flat :class="styles.arrayList.root">
-    <!-- eslint-disable-next-line vue/no-unused-vars -->
-    <div v-for="(_element, index) in control.data as Array<any>" :key="`${control.path}-${index}`" :class="styles.arrayList.itemWrapper">
+    <div v-for="(element, index) in control.data as Array<any>" :key="`${control.path}-${index}`" :class="styles.arrayList.itemWrapper">
       <q-btn
         v-if="duplicateId(index)"
         flat
@@ -28,6 +27,14 @@
         :label="itemLabels[index]"
         :styles="styles"
       >
+        <template v-if="editorSchema && element?.processing" #actions>
+          <editor-button
+            :schema="editorSchema"
+            :config="element.processing"
+            :disabled="!control.enabled || control.readonly"
+            @apply="applyLayout(index, $event)"
+          />
+        </template>
         <template v-if="itemIds[index]" #after-label>
           <span class="row no-wrap items-center text-caption text-grey-7 q-pl-xs" @click.stop @keydown.stop @keyup.stop>
             <code class="config-id">{{ itemIds[index] }}</code>
@@ -71,12 +78,15 @@ import { copyToClipboard, Notify } from 'quasar'
 import { DispatchRenderer, rendererProps, useDispatch, useJsonForms, useJsonFormsArrayControl, type RendererProps } from '@jsonforms/vue'
 import { useConfigFeedback, useQuasarArrayControl } from '../util'
 import { fieldOptions, newConfigId, referenceOptions } from '../util/references'
+import EditorButton from '../../editor/EditorButton.vue'
+import type { Processing } from '../../editor/layout'
 import ArrayListElement from './ArrayListElement.vue'
 
 export default defineComponent({
   name: 'ArrayListRenderer',
   components: {
     ArrayListElement,
+    EditorButton,
     DispatchRenderer,
   },
   props: {
@@ -86,6 +96,17 @@ export default defineComponent({
     return { form: useJsonForms(), dispatch: useDispatch(), ...useQuasarArrayControl(useJsonFormsArrayControl(props)), ...useConfigFeedback() }
   },
   computed: {
+    editorSchema(): JsonSchema | undefined {
+      if (!this.control.schema.properties?.processing) return undefined
+      const schema = Resolve.schema(this.control.schema, '#/properties/processing', this.control.rootSchema)
+      const fields = schema?.properties
+      if (
+        (fields?.merge_definition && fields.canvas_width && fields.canvas_elements) ||
+        (fields?.img_frame && fields.elements && fields.elements_enable)
+      )
+        return schema
+      return undefined
+    },
     idField(): string | undefined {
       const fields = this.control.schema.properties ?? {}
       return Object.keys(fields).find(key => fieldOptions(fields[key])?.config_id)
@@ -157,6 +178,10 @@ export default defineComponent({
     },
     duplicateId(index: number) {
       return this.idField && this.scopedIds.indexOf(this.itemIds[index]) !== this.scopedIds.lastIndexOf(this.itemIds[index])
+    },
+    applyLayout(index: number, config: Processing) {
+      this.dispatch(Actions.update(`${this.control.path}.${index}.processing`, () => config))
+      Notify.create({ message: this.$t('Layout applied. Save the configuration to keep it.'), color: 'info', icon: 'sym_o_info' })
     },
     repairId(index: number) {
       if (!this.duplicateId(index)) return

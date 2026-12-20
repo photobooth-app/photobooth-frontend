@@ -1,6 +1,6 @@
 import { createDefaultValue, type JsonSchema } from '@jsonforms/core'
-import type { InjectionKey } from 'vue'
 import type {
+  SingleImageProcessing,
   CollageMergeDefinition as ApiCollageMergeDefinition,
   CollageProcessing as ApiCollageProcessing,
   ImageElementConfig as ApiImageElementConfig,
@@ -16,17 +16,12 @@ export type CanvasElement = TextElementConfig | ImageElementConfig
 
 export const isImageElement = (element: CanvasElement): element is ImageElementConfig => element.type === 'image'
 
-/** ui schema element type of the editor button inside the collage form */
-export const COLLAGE_EDITOR_BUTTON = 'CollageEditorButton'
-/** provided by the collage form renderer, opens its editor */
-export const OPEN_COLLAGE_EDITOR: InjectionKey<() => void> = Symbol('openCollageEditor')
-
 export type SampleSource = 'placeholder' | 'gallery'
 
 /** Use the same defaults as Add and tab switching in the regular form. */
-export function collageDefaults(schema: JsonSchema) {
-  const merge = schema.properties!.merge_definition.items as JsonSchema
-  const elements = schema.properties!.canvas_elements.items as JsonSchema
+export function layoutDefaults(schema: JsonSchema) {
+  const merge = schema.properties!.merge_definition?.items as JsonSchema
+  const elements = (schema.properties!.canvas_elements ?? schema.properties!.elements).items as JsonSchema
   const variant = (type: string) => elements.oneOf!.find(entry => entry.properties?.type.const === type)!
   return {
     newMergeDefinition: (): CollageMergeDefinition => createDefaultValue(merge, schema),
@@ -91,5 +86,52 @@ export const sanitizeElement = (element: CanvasElement): CanvasElement => {
     pos_y: Math.max(0, Math.round(element.pos_y)),
     rotate: Math.round(element.rotate),
     font_size: Math.max(1, Math.round(element.font_size)),
+  }
+}
+
+export type Processing = CollageProcessing | SingleImageProcessing
+export type LayoutDraft = CollageProcessing & Required<Pick<CollageProcessing, 'canvas_width' | 'canvas_height' | 'canvas_elements'>>
+
+// Single photos have no persisted size or capture slots. Map only fields owned by the editor.
+export function readLayout(config: Processing): LayoutDraft {
+  if ('merge_definition' in config)
+    return {
+      ...config,
+      canvas_width: config.canvas_width ?? 1920,
+      canvas_height: config.canvas_height ?? 1280,
+      canvas_elements: config.canvas_elements ?? [],
+    }
+  return {
+    canvas_width: 1920,
+    canvas_height: 1280,
+    merge_definition: [],
+    canvas_fill_background_enable: config.fill_background_enable,
+    canvas_fill_background_color: config.fill_background_color,
+    canvas_img_background_enable: config.img_background_enable,
+    canvas_img_background_file: config.img_background_file,
+    canvas_img_front_enable: config.img_frame.enable,
+    canvas_img_front_file: config.img_frame.image,
+    canvas_elements_enable: config.elements_enable,
+    canvas_elements: config.elements ?? [],
+  }
+}
+
+export function writeLayout(config: Processing, draft: LayoutDraft): Processing {
+  const elements = draft.canvas_elements.map(sanitizeElement)
+  if ('merge_definition' in config)
+    return {
+      ...draft,
+      merge_definition: draft.merge_definition.map(sanitizeDefinition),
+      canvas_elements: elements,
+    }
+  return {
+    ...config,
+    fill_background_enable: !!draft.canvas_fill_background_enable,
+    fill_background_color: draft.canvas_fill_background_color ?? config.fill_background_color,
+    img_background_enable: !!draft.canvas_img_background_enable,
+    img_background_file: draft.canvas_img_background_file ?? null,
+    img_frame: { ...config.img_frame, enable: !!draft.canvas_img_front_enable, image: draft.canvas_img_front_file ?? null },
+    elements_enable: !!draft.canvas_elements_enable,
+    elements,
   }
 }

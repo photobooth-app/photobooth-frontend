@@ -12,6 +12,7 @@
 
       <q-item-section side>
         <div class="q-pa-xs q-gutter-xs">
+          <slot name="actions" />
           <q-btn size="sm" icon="sym_o_move_up" flat :disabled="!moveUpEnabled" :class="styles.arrayList.itemMoveUp" @click="moveUpClicked" />
           <q-btn size="sm" icon="sym_o_move_down" flat :disabled="!moveDownEnabled" :class="styles.arrayList.itemMoveDown" @click="moveDownClicked" />
           <q-btn size="sm" icon="sym_o_content_copy" flat :disabled="!copyEnabled" :class="styles.arrayList.itemCopy" @click="copyClicked" />
