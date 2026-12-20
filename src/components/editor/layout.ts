@@ -16,8 +16,6 @@ export type CanvasElement = TextElementConfig | ImageElementConfig
 
 export const isImageElement = (element: CanvasElement): element is ImageElementConfig => element.type === 'image'
 
-export type SampleSource = 'placeholder' | 'gallery'
-
 /** Use the same defaults as Add and tab switching in the regular form. */
 export function layoutDefaults(schema: JsonSchema) {
   const merge = schema.properties!.merge_definition?.items as JsonSchema
@@ -47,7 +45,6 @@ export const placeholderImage = (captureNumber: number): string => {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1000" viewBox="0 0 1500 1000">
 <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${color}"/><stop offset="1" stop-color="#212121"/></linearGradient></defs>
 <rect width="1500" height="1000" fill="url(#g)"/>
-<g fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="6"><rect x="250" y="0" width="1000" height="1000"/><line x1="750" y1="0" x2="750" y2="1000"/><line x1="0" y1="500" x2="1500" y2="500"/></g>
 <circle cx="750" cy="390" r="150" fill="#ffffff" fill-opacity="0.85"/>
 <path d="M480 1000c0-170 120-300 270-300s270 130 270 300z" fill="#ffffff" fill-opacity="0.85"/>
 <text x="750" y="440" font-family="sans-serif" font-size="150" font-weight="700" text-anchor="middle" fill="${color}">${captureNumber}</text>
@@ -90,21 +87,43 @@ export const sanitizeElement = (element: CanvasElement): CanvasElement => {
 }
 
 export type Processing = CollageProcessing | SingleImageProcessing
-export type LayoutDraft = CollageProcessing & Required<Pick<CollageProcessing, 'canvas_width' | 'canvas_height' | 'canvas_elements'>>
+export type LayoutDraft = CollageProcessing &
+  Partial<Pick<SingleImageProcessing, 'image_filter'>> & { frameMirror?: boolean } & Required<
+    Pick<CollageProcessing, 'canvas_width' | 'canvas_height' | 'canvas_elements' | 'watermark'>
+  >
+
+// Match Pillow Image.thumbnail: choose the integer dimensions closest to the source aspect ratio.
+export function fullStillSize(width: number, height: number, limit: number) {
+  if (Math.max(width, height) <= limit) return { width, height }
+  const aspect = width / height
+  const portrait = height >= width
+  const short = portrait ? limit * aspect : limit / aspect
+  const lower = Math.floor(short)
+  const upper = Math.ceil(short)
+  const error = (n: number) => Math.abs(aspect - (portrait ? n / limit : limit / n))
+  const side = Math.max(1, error(lower) <= error(upper) ? lower : upper)
+  return portrait ? { width: side, height: limit } : { width: limit, height: side }
+}
 
 // Single photos have no persisted size or capture slots. Map only fields owned by the editor.
-export function readLayout(config: Processing): LayoutDraft {
+export function readLayout(config: Processing, fullStillLength: number): LayoutDraft {
+  const watermark = config.watermark ?? { enable: false, image: null, fill_method: 'cover' as const }
   if ('merge_definition' in config)
     return {
       ...config,
+      watermark,
       canvas_width: config.canvas_width ?? 1920,
       canvas_height: config.canvas_height ?? 1280,
       canvas_elements: config.canvas_elements ?? [],
     }
   return {
-    canvas_width: 1920,
-    canvas_height: 1280,
+    canvas_width: fullStillLength,
+    canvas_height: Math.round((fullStillLength * 2) / 3),
     merge_definition: [],
+    watermark,
+    image_filter: config.image_filter,
+    capture_remove_background: config.remove_background,
+    frameMirror: config.img_frame.mirror_effect,
     canvas_fill_background_enable: config.fill_background_enable,
     canvas_fill_background_color: config.fill_background_color,
     canvas_img_background_enable: config.img_background_enable,
@@ -126,11 +145,19 @@ export function writeLayout(config: Processing, draft: LayoutDraft): Processing 
     }
   return {
     ...config,
+    image_filter: draft.image_filter ?? config.image_filter,
+    remove_background: draft.capture_remove_background ?? config.remove_background,
+    watermark: draft.watermark,
     fill_background_enable: !!draft.canvas_fill_background_enable,
     fill_background_color: draft.canvas_fill_background_color ?? config.fill_background_color,
     img_background_enable: !!draft.canvas_img_background_enable,
     img_background_file: draft.canvas_img_background_file ?? null,
-    img_frame: { ...config.img_frame, enable: !!draft.canvas_img_front_enable, image: draft.canvas_img_front_file ?? null },
+    img_frame: {
+      ...config.img_frame,
+      mirror_effect: draft.frameMirror ?? config.img_frame.mirror_effect,
+      enable: !!draft.canvas_img_front_enable,
+      image: draft.canvas_img_front_file ?? null,
+    },
     elements_enable: !!draft.canvas_elements_enable,
     elements,
   }

@@ -3,7 +3,7 @@
     <KStage :config="{ width: hostWidth, height: hostHeight }" @mousedown="clear" @touchstart="clear">
       <KLayer>
         <KGroup :config="viewport">
-          <KGroup :config="{ clipX: 0, clipY: 0, clipWidth: width, clipHeight: height }">
+          <KGroup :config="{ clipFunc: clipArtwork }">
             <KRect
               :config="{
                 width,
@@ -14,7 +14,7 @@
             />
             <PreviewImage v-if="background" :src="background" :width="width" :height="height" />
             <KGroup v-if="single" :config="opening ?? {}">
-              <PreviewImage :src="sampleImages[0] ?? placeholderImage(1)" :width="opening?.width ?? width" :height="opening?.height ?? height" />
+              <PreviewImage :src="sampleImage ?? placeholderImage(1)" :width="opening?.width ?? width" :height="opening?.height ?? height" />
             </KGroup>
             <template v-for="item in items" :key="item.id">
               <PreviewImage v-if="item.kind === 'frame'" :src="item.src" :width="width" :height="height" />
@@ -33,39 +33,46 @@
                   onMousedown: () => select(item),
                   onTouchstart: () => select(item),
                   onDragmove: (event: CanvasEvent) => drag(event, item),
+                  onTransform: trackOutline,
                   onDragend: (event: CanvasEvent) => commit(event, item),
                   onTransformend: (event: CanvasEvent) => commit(event, item),
                 }"
               >
-                <KRect
-                  :config="{
-                    width: item.w,
-                    height: item.h,
-                    fill: 'transparent',
-                    stroke: editable && (showOutlines || (!item.src && !item.text)) ? '#009bea' : undefined,
-                    strokeScaleEnabled: false,
-                    strokeWidth: 1,
-                    dash: [5, 4],
-                  }"
-                />
+                <KRect :config="{ width: item.w, height: item.h, fill: 'transparent' }" />
                 <KGroup v-if="item.src" :config="{ opacity: item.opacity }">
                   <PreviewImage :src="item.src" :width="item.w" :height="item.h" :contain="item.kind === 'element'" />
                 </KGroup>
                 <KText v-if="item.text" :config="{ ...item.text, listening: false }" />
-                <KText
-                  v-if="editable && showOutlines && item.kind === 'slot'"
-                  :config="{
-                    text: String(item.index + 1) + (item.data.predefined_image ? ' ★' : ''),
-                    fontSize: 14 / scale,
-                    padding: 5 / scale,
-                    fill: 'white',
-                    shadowColor: 'black',
-                    shadowBlur: 3,
-                    listening: false,
-                  }"
-                />
               </KGroup>
             </template>
+            <PreviewImage
+              v-if="watermark"
+              :key="watermark + config.watermark.fill_method"
+              :src="watermark"
+              :width="width"
+              :height="height"
+              :contain="config.watermark.fill_method === 'contain'"
+            />
+          </KGroup>
+          <!-- Editor aids stay above all artwork and outside the canvas clip. -->
+          <KGroup v-if="editable" :config="{ listening: false }">
+            <KGroup v-for="item in outlines" :key="item.id" :config="outlineTransform(item)">
+              <KRect :config="{ width: item.w, height: item.h, stroke: '#009bea', strokeScaleEnabled: false, strokeWidth: 1, dash: [5, 4] }" />
+              <KText
+                v-if="showOutlines && item.kind === 'slot'"
+                :config="{
+                  text: String(item.index + 1) + (item.data.predefined_image ? ' ★' : ''),
+                  fontSize: 14 / scale,
+                  padding: 5 / scale,
+                  fill: 'white',
+                  stroke: 'rgba(0,0,0,0.75)',
+                  strokeWidth: 2,
+                  strokeScaleEnabled: false,
+                  fillAfterStrokeEnabled: true,
+                  listening: false,
+                }"
+              />
+            </KGroup>
             <KLine
               v-for="(points, i) in guides"
               :key="i"
@@ -134,9 +141,10 @@ const {
   height,
   single,
   opening,
-  sampleImages,
+  sampleImage,
   editable,
   showOutlines,
+  showWatermark,
   showFront,
   showElements,
   snap,
@@ -151,9 +159,10 @@ const {
   height: number
   single: boolean
   opening: ReturnType<typeof frameOpening>
-  sampleImages: string[]
+  sampleImage?: string | undefined
   editable: boolean
   showOutlines: boolean
+  showWatermark: boolean
   showFront: boolean
   showElements: boolean
   snap: boolean
@@ -177,6 +186,17 @@ const viewport = computed(() => ({
   scaleX: scale.value,
   scaleY: scale.value,
 }))
+// Crop the artwork, but let Konva hit-test the entire workspace, including off-canvas outlines.
+function clipArtwork(context: Konva.Context, group: Konva.Container) {
+  if (context.getCanvas() === group.getLayer()?.getHitCanvas()) {
+    context.save()
+    context.reset()
+    context.rect(0, 0, hostWidth.value, hostHeight.value)
+    context.restore()
+  } else {
+    context.rect(0, 0, width, height)
+  }
+}
 type CanvasEvent = Konva.KonvaEventObject<globalThis.Event>
 let startOffset = offset.value
 function beginPan() {
@@ -190,6 +210,7 @@ function resetHandle(event: CanvasEvent) {
   event.target.position({ x: 0, y: 0 })
 }
 defineExpose({ reset: () => (offset.value = { x: 0, y: 0 }) })
+const watermark = computed(() => showWatermark && config.watermark.enable && userfileUrl(config.watermark.image))
 const background = computed(() => config.canvas_img_background_enable && userfileUrl(config.canvas_img_background_file))
 const families = usePreviewFonts(() => config)
 const measure = document.createElement('canvas').getContext('2d')!
@@ -212,7 +233,7 @@ const items = computed(() => {
   let capture = 0
   const slots = config.merge_definition
     .map((data, index) => {
-      const src = userfileUrl(data.predefined_image) ?? sample(++capture)
+      const src = userfileUrl(data.predefined_image) ?? sampleImage ?? placeholderImage(++capture)
       return {
         kind: 'slot' as const,
         id: 'slot' + index,
@@ -252,10 +273,27 @@ const items = computed(() => {
       : []
   return [...slots, ...(frame ? [{ kind: 'frame' as const, id: 'frame', src: frame }] : []), ...elements]
 })
-function sample(number: number) {
-  return sampleImages.length ? sampleImages[(number - 1) % sampleImages.length]! : placeholderImage(number)
-}
 type Item = Exclude<(typeof items.value)[number], { kind: 'frame' }>
+const outlines = computed(() =>
+  items.value.filter((item): item is Item => item.kind !== 'frame' && !hiddenLayers.has(item.data) && (showOutlines || (!item.src && !item.text)))
+)
+// Konva moves the artwork directly until commit. Mirror its transform without creating undo entries.
+const moving = ref<{ id: string; x: number; y: number; rotation: number; scaleX: number; scaleY: number }>()
+function trackOutline({ target }: CanvasEvent) {
+  moving.value = { id: target.id(), ...target.position(), rotation: target.rotation(), scaleX: target.scaleX(), scaleY: target.scaleY() }
+}
+function outlineTransform(item: Item) {
+  const live = moving.value?.id === item.id ? moving.value : undefined
+  return {
+    x: live?.x ?? item.x,
+    y: live?.y ?? item.y,
+    offsetX: item.w / 2,
+    offsetY: item.h / 2,
+    rotation: live?.rotation ?? -item.data.rotate,
+    scaleX: live?.scaleX ?? 1,
+    scaleY: live?.scaleY ?? 1,
+  }
+}
 const transformer = ref<VueKonvaRef<Konva.Transformer> | null>(null)
 const corners = ['top-left', 'top-right', 'bottom-left', 'bottom-right']
 const anchors = [...corners, 'middle-left', 'middle-right', 'top-center', 'bottom-center']
@@ -290,7 +328,10 @@ const guides = ref<number[][]>([])
 function drag(event: CanvasEvent, item: Item) {
   const node = event.target
   guides.value = []
-  if (!snap || item.data.rotate) return
+  if (snap && !item.data.rotate) snapToGuides(node, item)
+  trackOutline(event)
+}
+function snapToGuides(node: Konva.Node, item: Item) {
   for (const axis of ['x', 'y'] as const) {
     const horizontal = axis === 'x'
     const size = horizontal ? 'w' : 'h'
@@ -317,6 +358,7 @@ function drag(event: CanvasEvent, item: Item) {
   }
 }
 function commit(event: CanvasEvent, item: Item) {
+  moving.value = undefined
   guides.value = []
   const node = event.target
   const width = Math.max(1, Math.round(item.w * node.scaleX()))
