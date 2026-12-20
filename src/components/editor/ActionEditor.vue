@@ -61,7 +61,7 @@
         </div>
         <q-separator />
         <div class="action-editor__footer row no-wrap items-center justify-center q-gutter-x-xs q-py-xs">
-          <q-btn flat dense no-caps icon="sym_o_layers" :label="$t('Layers')">
+          <q-btn flat dense no-caps icon="sym_o_layers" :aria-label="$t('Layers')" :label="$t('Layers')">
             <q-menu>
               <q-list dense style="width: 320px">
                 <q-item-label header>{{ $t('Drag within a layer group to reorder') }}</q-item-label>
@@ -107,24 +107,36 @@
               </q-list>
             </q-menu>
           </q-btn>
-          <q-btn flat dense no-caps :aria-label="[$t('Sample images'), sourceLabel].join(', ')">
-            <q-icon name="sym_o_photo_library" />
+          <q-btn flat dense no-caps :disable="capturing" :aria-label="[$t('Sample images'), sourceLabel].join(', ')">
+            <q-icon :name="cameraActive ? 'sym_o_photo_camera' : 'sym_o_photo_library'" />
             <span class="action-editor__source q-ml-xs">{{ sourceLabel }}</span>
             <q-icon class="action-editor__source" name="sym_o_arrow_drop_down" />
             <q-tooltip>{{ $t('Sample images') }} · {{ sourceLabel }}</q-tooltip>
             <q-menu anchor="top middle" self="bottom middle">
               <q-list dense style="max-width: 260px">
-                <q-item v-close-popup clickable :active="!sampleImages.length" @click="sampleSource = 'placeholder'">
+                <q-item v-close-popup clickable :active="!cameraActive && !sampleImages.length" @click="selectSource('placeholder')">
                   <q-item-section>{{ $t('Placeholders') }}</q-item-section>
                 </q-item>
-                <q-item v-close-popup clickable :active="!!sampleImages.length" :disable="!galleryImages.length" @click="sampleSource = 'gallery'">
+                <q-item
+                  v-close-popup
+                  clickable
+                  :active="!cameraActive && !!sampleImages.length"
+                  :disable="!galleryImages.length"
+                  @click="selectSource('gallery')"
+                >
                   <q-item-section>
                     <q-item-label>{{ $t('From gallery') }}</q-item-label>
                     <q-item-label v-if="!galleryImages.length" caption>{{ $t('Take some photos to use them as sample images.') }}</q-item-label>
                   </q-item-section>
                 </q-item>
+                <q-item v-close-popup clickable :active="cameraActive" :disable="cameraActive" @click="capture">
+                  <q-item-section>{{ $t('Camera') }}</q-item-section>
+                </q-item>
               </q-list>
             </q-menu>
+          </q-btn>
+          <q-btn v-if="cameraActive" flat dense icon="sym_o_refresh" :loading="capturing" :aria-label="$t('Take another photo')" @click="capture">
+            <q-tooltip>{{ $t('Take another photo') }}</q-tooltip>
           </q-btn>
           <span class="text-caption gt-xs">{{ width }} × {{ height }}</span>
           <q-btn dense flat icon="sym_o_remove" :aria-label="$t('Zoom out')" :disable="zoom <= 0.25" @click="zoom = Math.max(0.25, zoom / 1.25)" />
@@ -133,7 +145,7 @@
           <q-btn dense flat icon="sym_o_pan_tool" :color="pan ? 'primary' : undefined" :aria-pressed="pan" :aria-label="$t('Pan')" @click="pan = !pan"
             ><q-tooltip>{{ $t('Pan') }}</q-tooltip></q-btn
           >
-          <q-btn dense flat no-caps icon="sym_o_fit_screen" :label="$t('Fit')" @click="fit" />
+          <q-btn dense flat no-caps icon="sym_o_fit_screen" :aria-label="$t('Fit')" :label="$t('Fit')" @click="fit" />
         </div>
       </div>
 
@@ -259,7 +271,7 @@
           <q-tab-panel name="canvas" class="q-pa-sm q-gutter-y-sm">
             <div>
               <div class="text-subtitle2">{{ single ? $t('Preview size') : $t('Size') }}</div>
-              <div v-if="single" class="text-caption">{{
+              <div v-if="single && !photo" class="text-caption">{{
                 $t('The frame sets the output size. Without a frame, enter your camera resolution for an accurate preview.')
               }}</div>
               <div v-if="frameUrl && (status === 'error' || (loadedFrame && !opening))" class="text-negative">{{
@@ -273,7 +285,7 @@
                   type="number"
                   :label="$t('Width')"
                   suffix="px"
-                  :disable="!!loadedFrame"
+                  :disable="!!sizeSource"
                   :model-value="width"
                   @update:model-value="v => (draft.canvas_width = toInt(v, 1))"
                 />
@@ -284,7 +296,7 @@
                   type="number"
                   :label="$t('Height')"
                   suffix="px"
-                  :disable="!!loadedFrame"
+                  :disable="!!sizeSource"
                   :model-value="height"
                   @update:model-value="v => (draft.canvas_height = toInt(v, 1))"
                 />
@@ -514,6 +526,7 @@
 <script setup lang="ts">
 import { reactive, computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import cloneDeep from 'lodash/cloneDeep'
+import { useCameraSample } from './useCameraSample'
 import { frameOpening } from './preview'
 import { useImage } from 'vue-konva'
 import { useRefHistory, useLocalStorage } from '@vueuse/core'
@@ -594,8 +607,10 @@ const frameUrl = computed(() => (single && draft.value.canvas_img_front_enable ?
 const [frame, status] = useImage(frameUrl)
 const loadedFrame = computed(() => (frameUrl.value && status.value === 'loaded' ? frame.value : null))
 const opening = computed(() => (loadedFrame.value ? frameOpening(loadedFrame.value) : null))
-const width = computed(() => loadedFrame.value?.naturalWidth ?? draft.value.canvas_width)
-const height = computed(() => loadedFrame.value?.naturalHeight ?? draft.value.canvas_height)
+const { photo, cameraActive, capturing, capture, clearPhoto } = useCameraSample()
+const sizeSource = computed(() => (single ? (loadedFrame.value ?? photo.value) : null))
+const width = computed(() => sizeSource.value?.naturalWidth ?? draft.value.canvas_width)
+const height = computed(() => sizeSource.value?.naturalHeight ?? draft.value.canvas_height)
 const selected = ref<number | null>(draft.value.merge_definition.length ? 0 : null)
 const selectedElement = ref<number | null>(null)
 const tab = ref<'images' | 'canvas' | 'elements'>(single ? 'elements' : 'images')
@@ -615,9 +630,19 @@ const sampleSource = useLocalStorage<SampleSource>('collageEditorSampleSource', 
 const galleryImages = computed(() =>
   mediacollectionStore.collection.filter(item => item.media_type === 'image').map(item => `/media/preview/${item.id}?${item.revision}`)
 )
-const sampleImages = computed(() => (sampleSource.value === 'gallery' ? galleryImages.value : []))
-
-const sourceLabel = computed(() => (sampleImages.value.length ? t('From gallery') : t('Placeholders')))
+// Persist only passive sources. Opening the editor must never trigger the shutter.
+function selectSource(source: SampleSource) {
+  clearPhoto()
+  sampleSource.value = source
+}
+const sampleImages = computed(() => {
+  if (photo.value) return [photo.value.src]
+  return sampleSource.value === 'gallery' ? galleryImages.value : []
+})
+const sourceLabel = computed(() => {
+  if (cameraActive.value) return t('Camera')
+  return sampleImages.value.length ? t('From gallery') : t('Placeholders')
+})
 
 // ---------- images ----------
 
@@ -895,12 +920,18 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   }
 
   &__footer {
-    container-type: inline-size;
+    container: editor-footer / inline-size;
     white-space: nowrap;
   }
 
-  @container (max-width: 540px) {
+  @container editor-footer (max-width: 575px) {
     &__source {
+      display: none;
+    }
+  }
+
+  @container editor-footer (max-width: 390px) {
+    .q-btn .block {
       display: none;
     }
   }

@@ -1,4 +1,7 @@
 {
+  "Camera": "Camera",
+  "Take another photo": "Take another photo",
+  "Could not capture a sample photo. Please try again.": "Could not capture a sample photo. Please try again.",
   "Drag within a layer group to reorder": "Drag within a layer group to reorder",
   "Lock movement on canvas": "Lock movement on canvas",
   "Toggle preview visibility": "Toggle preview visibility",
