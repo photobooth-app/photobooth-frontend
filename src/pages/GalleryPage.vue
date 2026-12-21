@@ -24,9 +24,7 @@ const mediacollectionStore = useMediacollectionStore()
 
 // with keyboard navigation, render thumbnails ahead so stepping through them does not wait for each one.
 // without it (touch only), keep the default to not add load on slow devices.
-const intersectionMargin = computed(() =>
-  configurationStore.configuration.hardwareinputoutput?.keyboard_navigation_enabled ? '600px 0px' : undefined
-)
+const intersectionMargin = computed(() => (configurationStore.configuration.uisettings.keyboard_navigation_enabled ? '600px 0px' : undefined))
 
 const isGalleryEmpty = computed(() => {
   return mediacollectionStore.collection_number_of_items == 0
