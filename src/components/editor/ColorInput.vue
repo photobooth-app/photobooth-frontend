@@ -1,7 +1,7 @@
 <template>
-  <q-input v-model="model" dense outlined :label="label" :disable="disable">
+  <q-input v-model="model" dense filled :label="label" :disable="disable">
     <template #prepend>
-      <span class="color-input__swatch" :style="{ background: model ?? 'transparent' }" />
+      <q-icon name="sym_o_fullscreen_portrait" :style="{ color: model ?? 'transparent' }" />
     </template>
     <template #append>
       <q-icon name="sym_o_colorize" class="cursor-pointer">
@@ -18,13 +18,3 @@
 const model = defineModel<string | null | undefined>()
 defineProps<{ label?: string; disable?: boolean }>()
 </script>
-
-<style lang="scss">
-.color-input__swatch {
-  display: inline-block;
-  width: 20px;
-  height: 20px;
-  border-radius: 4px;
-  border: 1px solid rgba(0, 0, 0, 0.3);
-}
-</style>

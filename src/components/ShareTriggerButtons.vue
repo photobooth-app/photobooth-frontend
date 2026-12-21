@@ -1,15 +1,16 @@
 <template>
   <div v-for="(trigger, index) in triggers" :key="index">
     <q-btn
-      v-if="trigger.show_button && !(isEmpty(trigger.title) && isEmpty(trigger.icon))"
+      v-if="trigger.enabled && !(isEmpty(trigger.title) && isEmpty(trigger.icon))"
       stack
       rounded
       no-caps
-      color="primary"
-      :disabled="getShareAvailable(trigger.handles_images_only)"
+      :color="trigger.use_custom_color ? 'custom' : 'primary'"
+      :style="{ '--bg-custom': trigger.use_custom_color ? trigger.custom_color : null }"
+      :disable="getShareAvailable(trigger.handles_images_only)"
       class="q-mr-sm action-button action-button-share col-auto glass-effect"
       :class="['share-button-' + index]"
-      @click="triggerButtonClick(trigger.config_index)"
+      @click="triggerButtonClick(trigger.action_id)"
     >
       <q-icon v-if="!isEmpty(trigger.icon)" :name="`sym_o_${trigger.icon}`" />
       <div>{{ trigger.title }}</div>
@@ -18,6 +19,7 @@
 </template>
 
 <script setup lang="ts">
+import type { UiTrigger } from '@/dto/generated'
 import { isEmpty } from 'lodash'
 
 const props = defineProps<{
@@ -25,12 +27,8 @@ const props = defineProps<{
   currentItemIsImage: boolean
 }>()
 
-export interface ShareSchema {
-  show_button: boolean
-  title: string
-  icon?: string // icon is optional
+export interface ShareSchema extends UiTrigger {
   handles_images_only: boolean
-  config_index: number
 }
 
 function getShareAvailable(handles_images_only: boolean) {
@@ -38,11 +36,11 @@ function getShareAvailable(handles_images_only: boolean) {
 }
 
 const emit = defineEmits<{
-  triggerAction: [config_index: number]
+  triggerAction: [action_id: string]
 }>()
 
-function triggerButtonClick(config_index: number) {
-  console.log(`trigger share config_index ${config_index}`)
-  emit('triggerAction', config_index)
+function triggerButtonClick(action_id: string) {
+  console.log(`trigger share action_id ${action_id}`)
+  emit('triggerAction', action_id)
 }
 </script>

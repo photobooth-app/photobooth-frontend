@@ -1,3 +1,4 @@
+import { fieldOptions } from './references'
 import { type ControlElement, type JsonSchema, Resolve, type UISchemaElement } from '@jsonforms/core'
 
 const PRIMITIVE_TYPES = ['string', 'number', 'integer']
@@ -9,12 +10,14 @@ const resolveRef = (schema: JsonSchema, rootSchema: JsonSchema): JsonSchema =>
 /** const properties (like discriminators of tagged unions) cannot be changed, so there is no point in showing an input for them */
 export const isConstProperty = (schema: JsonSchema | undefined): boolean => !!schema && schema.const !== undefined
 
-/** removes controls of const properties from a layout's elements */
+const hidden = (field?: JsonSchema) => isConstProperty(field) || fieldOptions(field)?.config_id
+
+/** Discriminators and generated IDs are managed by the editor. */
 export const withoutConstControls = (elements: UISchemaElement[], schema: JsonSchema): UISchemaElement[] =>
   elements.filter(element => {
     const scope = (element as ControlElement).scope
     const name = element.type === 'Control' && scope?.match(/^#\/properties\/([^/]+)$/)?.[1]
-    return !name || !isConstProperty(schema.properties?.[decodeURIComponent(name)])
+    return !name || !hidden(schema.properties?.[decodeURIComponent(name)])
   })
 
 /** the primitive part of a property, also for optional properties like `str | None` (anyOf string/null) */
@@ -26,7 +29,7 @@ const primitiveOf = (property: JsonSchema): JsonSchema | undefined => {
 /** first property that is a primitive and not const, used to label items */
 const firstLabelProperty = (schema: JsonSchema): { name: string; schema: JsonSchema } | undefined => {
   for (const [name, property] of Object.entries(schema.properties ?? {})) {
-    if (isConstProperty(property)) continue
+    if (hidden(property) || fieldOptions(property)?.reference) continue
     const primitive = primitiveOf(property)
     if (primitive) return { name, schema: primitive }
   }
@@ -34,10 +37,11 @@ const firstLabelProperty = (schema: JsonSchema): { name: string; schema: JsonSch
 }
 
 /** variant of a oneOf/anyOf schema matching the data, determined by the variants' const properties (discriminator) */
-const matchingVariant = (schema: JsonSchema, data: unknown, rootSchema: JsonSchema): JsonSchema | undefined => {
-  const variants = (schema.oneOf ?? schema.anyOf ?? []).map(variant => resolveRef(variant, rootSchema))
+export const matchingVariantIndex = (schema: JsonSchema, data: unknown, rootSchema: JsonSchema): number => {
+  const variants = schema.oneOf ?? schema.anyOf ?? []
   const record = (data ?? {}) as Record<string, unknown>
-  return variants.find(variant => {
+  return variants.findIndex(entry => {
+    const variant = resolveRef(entry, rootSchema)
     const consts = Object.entries(variant.properties ?? {}).filter(([, property]) => isConstProperty(property))
     return consts.length > 0 && consts.every(([name, property]) => record[name] === property.const)
   })
@@ -62,8 +66,9 @@ export const arrayItemLabel = (itemsSchema: JsonSchema, data: unknown, rootSchem
     return property && formatLabelValue((data as Record<string, unknown> | undefined)?.[property.name], property.schema)
   }
 
-  const variant = matchingVariant(items, data, rootSchema)
-  if (!variant) return undefined
+  const index = matchingVariantIndex(items, data, rootSchema)
+  if (index < 0) return undefined
+  const variant = resolveRef((items.oneOf ?? items.anyOf!)[index], rootSchema)
   const property = firstLabelProperty(variant)
   const value = property ? formatLabelValue((data as Record<string, unknown>)[property.name], property.schema) : ''
   const title = variant.title ?? ''

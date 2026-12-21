@@ -97,7 +97,7 @@
                   <q-img
                     style="width: 200px"
                     fit="contain"
-                    :src="`/api/aquisition/stream.mjpg?index_device=${configurationStore.configuration.cameras.index_backend_multicam}&index_subdevice=${idx}`"
+                    :src="`/api/aquisition/stream.mjpg?backend_id=${configurationStore.configuration.cameras.backend_multicam_id}&index_subdevice=${idx}`"
                   />
                 </td>
                 <td class="text-left">{{ node.description }}</td>
@@ -136,7 +136,7 @@
                   <q-card style="width: 250px; height: 100%" class="q-pa-sm" flat>
                     <q-img
                       fit="contain"
-                      :src="`/api/aquisition/stream.mjpg?index_device=${configurationStore.configuration.cameras.index_backend_multicam}&index_subdevice=${node_idx}`"
+                      :src="`/api/aquisition/stream.mjpg?backend_id=${configurationStore.configuration.cameras.backend_multicam_id}&index_subdevice=${node_idx}`"
                     />
 
                     <q-card-actions align="right">
@@ -322,22 +322,8 @@ async function captureCreateWigglegram() {
   }
 }
 const multicamNodes = computed<WigglecamNodes[]>(() => {
-  const group_backends = configurationStore.configuration.cameras.group_backends
-  const index_backend_multicam = configurationStore.configuration.cameras.index_backend_multicam
-  if (group_backends == null || index_backend_multicam == null) {
-    console.error('cannot get multicam backend from config')
-    return []
-  }
-
-  const backend = group_backends[index_backend_multicam].backend_config
-  console.log(backend)
-
-  if (backend.backend_type === 'Wigglecam') {
-    // Now TypeScript knows this branch has `devices`
-    return backend.devices
-  }
-
-  console.error('selected backend is not a Wigglecam')
-  return []
+  const cameras = configurationStore.configuration.cameras
+  const backend = cameras?.group_backends?.find(entry => entry.enabled && entry.id === cameras.backend_multicam_id)?.backend_config
+  return backend?.backend_type === 'Wigglecam' ? backend.devices : []
 })
 </script>

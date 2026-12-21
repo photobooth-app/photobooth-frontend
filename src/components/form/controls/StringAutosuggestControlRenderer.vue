@@ -3,22 +3,23 @@
     <q-select
       :id="control.id + '-input'"
       :model-value="control.data"
+      :clearable="nullable"
       filled
       :class="styles.control.input"
       :disable="!control.enabled"
       :autofocus="appliedOptions.focus"
       :error-message="control.errors"
       :error="control.errors != ''"
-      @input-value="onChange"
+      @input="onTextInput"
+      @compositionend="onTextInput"
+      @update:model-value="onChange"
       @focus="isFocused = true"
-      @blur="((isFocused = false), (availableOptions = []))"
+      @blur="onBlur"
       use-input
       hide-selected
       fill-input
-      input-debounce="100"
       :options="filteredOptions"
       @filter="filterFn"
-      @filter-abort="abortFilterFn"
     >
       <template v-slot:no-option>
         <q-item>
@@ -47,53 +48,50 @@ export default defineComponent({
   props: {
     ...rendererProps<ControlElement>(),
   },
-  computed: {},
   setup(props: RendererProps<ControlElement>) {
-    const availableOptions = ref<string[]>([])
+    let options: Promise<string[]> | undefined
     const filteredOptions = ref<string[]>([])
-    const useControl = useQuasarControl(useJsonFormsControl(props), (value: any) => value, 300)
+    const useControl = useQuasarControl(useJsonFormsControl(props), (value, nullable) => (nullable && (value == null || value === '') ? null : value))
     const schema = useControl.control.value.schema
 
     if (!hasListApi(schema)) {
       throw new Error('StringAutosuggestControlRenderer used without list_api')
     }
 
+    const loadOptions = async (url: string): Promise<string[]> => {
+      const response = await _fetch(url)
+      if (!response.ok) throw new Error(response.statusText)
+      return response.json()
+    }
+
     return {
       ...useControl,
       filteredOptions,
-      availableOptions,
 
-      async filterFn(val: string, update: (fn: () => void) => void) {
-        // on first filter load the avail options. on blur the var is reset to null so its fetched again
-        if (availableOptions.value.length === 0) {
-          // for now just send a "" to request that means it would list all items. filtering is done locally.
-          // should be acceptable since there are only a few 10s items, maybe 100 and no need to trigger a search on every char typed
-
-          await _fetch(`${schema.list_api}?q=`, {})
-            .then(res => {
-              return res.json()
-            })
-            .then((json: string[]) => {
-              availableOptions.value = json
-            })
-            .catch(err => {
-              console.log(err)
-            })
-            .finally(() => {})
-        }
-
-        update(() => {
-          if (val === '') {
-            filteredOptions.value = availableOptions.value
-          } else {
-            const needle = val.toLowerCase()
-            filteredOptions.value = availableOptions.value.filter(v => v.toLowerCase().indexOf(needle) > -1)
-          }
-        })
+      // QSelect's input-value also fires for keyboard previews. Only native edits,
+      // explicit selection and clearing may change the configuration.
+      onTextInput(event: InputEvent | CompositionEvent) {
+        if (event instanceof InputEvent && event.isComposing) return
+        if (event.target instanceof HTMLInputElement) useControl.onChange(event.target.value)
       },
-
-      abortFilterFn() {
-        // console.log('delayed filter aborted')
+      onBlur() {
+        useControl.isFocused.value = false
+        options = undefined
+      },
+      async filterFn(val: string, update: (fn: () => void) => void, abort: () => void) {
+        try {
+          // Share the in-flight request while the user types, even for empty lists.
+          options ??= loadOptions(`${schema.list_api}?q=`)
+          const list = await options
+          const needle = val.toLowerCase()
+          update(() => {
+            filteredOptions.value = list.filter(value => value.toLowerCase().includes(needle))
+          })
+        } catch (error) {
+          options = undefined
+          console.warn(error)
+          abort()
+        }
       },
     }
   },

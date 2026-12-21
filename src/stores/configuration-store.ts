@@ -1,6 +1,6 @@
 import { defineStore, acceptHMRUpdate } from 'pinia'
 import { setCssVar, Dark } from 'quasar'
-import type { AppConfig } from '@/dto/generated'
+import type { AppConfig, ShareConfigurationSet } from '@/dto/generated'
 
 const STATES = {
   //https://stackoverflow.com/a/75060220
@@ -12,14 +12,17 @@ const STATES = {
 
 export const useConfigurationStore = defineStore('configuration-store', {
   state: () => ({
-    // all config settings. used by app as well as to configure in admin and update to server.
-    // configuration: {} as AppConfig,
+    // Only public configuration belongs in the shared store.
     configuration: {} as AppConfig,
 
     storeState: STATES.INIT,
   }),
   actions: {
-    postConfigchanged() {
+    async refreshPublicConfig() {
+      const response = await fetch('/api/config')
+      if (!response.ok) throw new Error(`${response.status} ${response.statusText}`)
+      this.configuration = await response.json()
+
       // apply theme settings
       setCssVar('primary', this.configuration.uisettings.PRIMARY_COLOR)
       setCssVar('secondary', this.configuration.uisettings.SECONDARY_COLOR)
@@ -28,33 +31,29 @@ export const useConfigurationStore = defineStore('configuration-store', {
     },
 
     async initStore(forceReload = false) {
-      console.log('loading configuration store')
-      if (this.isLoaded && forceReload == false) {
-        console.log('settings loaded once already, skipping')
-        return
-      }
-
+      if (this.isLoaded && !forceReload) return
       this.storeState = STATES.WIP
-
-      await fetch('/api/config')
-        .then(response => response.json())
-        .then(data => {
-          console.log(data)
-
-          this.configuration = data
-
-          this.postConfigchanged()
-
-          this.storeState = STATES.DONE
-        })
-        .catch(e => {
-          console.log('get config failed', e)
-          console.log(e)
-          this.storeState = STATES.ERROR
-        })
+      try {
+        await this.refreshPublicConfig()
+        this.storeState = STATES.DONE
+      } catch (error) {
+        console.error('Failed to load configuration', error)
+        this.storeState = STATES.ERROR
+      }
     },
   },
   getters: {
+    actionTargets(state) {
+      // Ignore ambiguous IDs in imported configurations until they are repaired.
+      const targets = new Map<string, 'capture' | ShareConfigurationSet | null>()
+      for (const actions of Object.values(state.configuration.actions ?? {})) {
+        for (const action of actions) targets.set(action.id, targets.has(action.id) ? null : 'capture')
+      }
+      for (const action of state.configuration.share?.actions ?? []) {
+        targets.set(action.id, targets.has(action.id) ? null : action)
+      }
+      return targets
+    },
     isLoaded(): boolean {
       return this.storeState === STATES.DONE
     },

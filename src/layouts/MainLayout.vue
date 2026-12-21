@@ -69,47 +69,18 @@ stateStore.$subscribe((mutation, state) => {
 })
 
 const keyUpHandler = (e: KeyboardEvent) => {
-  if (!configurationStore.configuration.hardwareinputoutput.keyboard_input_enabled) {
+  if (!configurationStore.configuration.triggers.keyboard_input_enabled) {
     console.log('keyboard input is disabled, to use keyboard input enable it in the configuration and reload the page.')
     return
   }
 
-  configurationStore.configuration.actions.image.forEach((action_config, index: number) => {
-    if (action_config.trigger.keyboard_trigger.keycode == e.key) {
-      remoteProcedureCall(`/api/actions/image/${index}`)
-      return
-    }
-  })
-  configurationStore.configuration.actions.collage.forEach((action_config, index: number) => {
-    if (action_config.trigger.keyboard_trigger.keycode == e.key) {
-      remoteProcedureCall(`/api/actions/collage/${index}`)
-      return
-    }
-  })
-  configurationStore.configuration.actions.animation.forEach((action_config, index: number) => {
-    if (action_config.trigger.keyboard_trigger.keycode == e.key) {
-      remoteProcedureCall(`/api/actions/animation/${index}`)
-      return
-    }
-  })
-  configurationStore.configuration.actions.video.forEach((action_config, index: number) => {
-    if (action_config.trigger.keyboard_trigger.keycode == e.key) {
-      remoteProcedureCall(`/api/actions/video/${index}`)
-      return
-    }
-  })
-  configurationStore.configuration.actions.multicamera.forEach((action_config, index: number) => {
-    if (action_config.trigger.keyboard_trigger.keycode == e.key) {
-      remoteProcedureCall(`/api/actions/multicamera/${index}`)
-      return
-    }
-  })
-  configurationStore.configuration.share.actions.forEach((action_config, index: number) => {
-    if (action_config.trigger.keyboard_trigger.keycode == e.key) {
-      remoteProcedureCall(`/api/share/actions/latest/${index}`, 'POST')
-      return
-    }
-  })
+  if (e.isComposing || (e.target instanceof HTMLElement && (e.target.isContentEditable || e.target.matches('input, textarea, select')))) return
+  const bindings = configurationStore.configuration.triggers.keyboard.filter(binding => binding.enabled && binding.keycode === e.key)
+  if (bindings.length !== 1) return
+  const id = bindings[0].action_id
+  const target = configurationStore.actionTargets.get(id)
+  if (target === 'capture') remoteProcedureCall(`/api/actions/${id}`)
+  else if (target) remoteProcedureCall(`/api/share/actions/latest/${id}`, 'POST')
 }
 
 // keyboard handler on main layout (so not on standalone (but random slideshow) and admin layout)

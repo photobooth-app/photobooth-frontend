@@ -9,6 +9,7 @@
       :autofocus="appliedOptions.focus"
       :error-message="control.errors"
       :error="control.errors != ''"
+      @update:model-value="onChange"
       @focus="isFocused = true"
       @blur="isFocused = false"
       bordered
@@ -41,7 +42,7 @@ export default defineComponent({
     ...rendererProps<ControlElement>(),
   },
   setup(props: RendererProps<ControlElement>) {
-    return useQuasarControl(useJsonFormsControl(props), (value: string) => value, 300)
+    return useQuasarControl(useJsonFormsControl(props))
   },
   methods: {},
 })

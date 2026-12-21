@@ -13,12 +13,15 @@ export type AnimationConfigurationSet = {
     /**
      * Name
      *
-     * Name to identify, only used for display in admin center.
+     * Name shown when assigning triggers. Renaming keeps existing bindings.
      */
     name?: string;
     jobcontrol: MultiImageJobControl;
     processing: AnimationProcessing;
-    trigger: Trigger;
+    /**
+     * Id
+     */
+    id: string;
 };
 
 /**
@@ -80,10 +83,10 @@ export type AppConfig = {
     common: GroupCommon;
     actions: GroupActions;
     share: GroupShare;
+    triggers: GroupTriggers;
     mediaprocessing: GroupMediaprocessing;
     uisettings: GroupUiSettings;
     cameras: GroupCameras;
-    hardwareinputoutput: GroupHardwareInputOutput;
     misc: GroupMisc;
 };
 
@@ -173,12 +176,15 @@ export type CollageConfigurationSet = {
     /**
      * Name
      *
-     * Name to identify, only used for display in admin center.
+     * Name shown when assigning triggers. Renaming keeps existing bindings.
      */
     name?: string;
     jobcontrol: MultiImageJobControl;
     processing: CollageProcessing;
-    trigger: Trigger;
+    /**
+     * Id
+     */
+    id: string;
 };
 
 /**
@@ -425,23 +431,29 @@ export type Gphoto2Parameters = {
 };
 
 /**
- * GPIO triggers configuration
- *
- * Configure trigger the user can interact with. Sources are GPIO and keyboard.
+ * GPIO binding
  */
 export type GpioTrigger = {
     /**
+     * Enabled
+     */
+    enabled?: boolean;
+    /**
+     * Action
+     */
+    action_id: string;
+    /**
      * Pin
      *
-     * GPIO the button is connected to.
+     * BCM pin number on the Raspberry Pi 40-pin header (0–27).
      */
-    pin: string;
+    pin?: string;
     /**
      * Trigger On
      *
-     * Trigger action when button pressed (contact closed), released (contact open after closed) or longpress (hold for 0.6 seconds).
+     * With longpress on the same pin, a short press fires on release and a hold fires only longpress.
      */
-    trigger_on: 'pressed' | 'released' | 'longpress';
+    trigger_on?: 'pressed' | 'released' | 'longpress';
 };
 
 /**
@@ -518,6 +530,10 @@ export type GroupBackend = {
     } & GroupCameraGphoto2) | ({
         backend_type: 'Olympus';
     } & GroupCameraOlympus);
+    /**
+     * Id
+     */
+    id: string;
 };
 
 /**
@@ -993,27 +1009,27 @@ export type GroupCameras = {
      */
     countdown_camera_capture_offset: number;
     /**
-     * Index Backend Stills
+     * Still images
      *
-     * Index of one backend below to capture stills.
+     * Choose the camera that captures photos, including individual shots for collages and animations.
      */
-    index_backend_stills: number;
+    backend_stills_id: string;
     /**
-     * Index Backend Video
+     * Video and live preview
      *
-     * Index of one backend below to capture live preview and video.
+     * Choose the camera that provides the live preview and records videos.
      */
-    index_backend_video: number;
+    backend_video_id: string;
     /**
-     * Index Backend Multicam
+     * Multicam
      *
-     * Index of one backend below used for multicamera images (wigglegrams).
+     * Choose the backend that captures multiple views for wigglegrams. If you do not use multicam, you can select the same camera as for still images.
      */
-    index_backend_multicam: number;
+    backend_multicam_id: string;
     /**
-     * List of Camera Backends
+     * Camera Backends
      *
-     * Configure the cameras here. Typical is only one camera, but it is also possible to use a DSLR for stills and another camera for the livestream.
+     * Configure the cameras here. A single camera can serve multiple roles.
      */
     group_backends: Array<GroupBackend>;
 };
@@ -1165,7 +1181,7 @@ export type GroupMisc = {
     /**
      * Secret
      *
-     * Secret to encrypt authentication data. If changed, login authorization is invalidated.
+     * Secret used to sign authentication tokens. If changed, login authorization is invalidated.
      */
     secret: string;
     /**
@@ -1212,6 +1228,42 @@ export type GroupShare = {
      * Share or print mediaitems.
      */
     actions: Array<ShareConfigurationSet>;
+};
+
+/**
+ * GroupTriggers
+ */
+export type GroupTriggers = {
+    /**
+     * UI buttons
+     *
+     * Capture buttons appear on the home screen and share buttons in the gallery, in list order.
+     */
+    buttons: Array<UiTrigger>;
+    /**
+     * Enable keyboard shortcuts
+     *
+     * Listen for key releases in connected browsers.
+     */
+    keyboard_input_enabled: boolean;
+    /**
+     * Keyboard shortcuts
+     *
+     * Share shortcuts use the latest media item and default parameters without a dialog.
+     */
+    keyboard: Array<KeyboardTrigger>;
+    /**
+     * Enable GPIO bindings
+     *
+     * Enable Raspberry Pi GPIO input through GPIO Zero.
+     */
+    gpio_enabled: boolean;
+    /**
+     * GPIO bindings
+     *
+     * Share uses the latest item with defaults. Job controls may share capture inputs. System controls require a dedicated pin and a two-second longpress.
+     */
+    gpio: Array<GpioTrigger>;
 };
 
 /**
@@ -1459,17 +1511,23 @@ export type ImageElementConfig = {
 };
 
 /**
- * Keyboard triggers configuration
- *
- * Configure trigger the user can interact with. Sources are GPIO and keyboard.
+ * Keyboard shortcut
  */
 export type KeyboardTrigger = {
     /**
-     * Keycode
-     *
-     * Define keyboard keys to trigger actions.
+     * Enabled
      */
-    keycode: string;
+    enabled?: boolean;
+    /**
+     * Action
+     */
+    action_id: string;
+    /**
+     * Key
+     *
+     * Case-sensitive browser key value, e.g. i, Enter or a single space.
+     */
+    keycode?: string;
 };
 
 /**
@@ -1549,12 +1607,15 @@ export type MulticameraConfigurationSet = {
     /**
      * Name
      *
-     * Name to identify, only used for display in admin center.
+     * Name shown when assigning triggers. Renaming keeps existing bindings.
      */
     name?: string;
     jobcontrol: MulticameraJobControl;
     processing: MulticameraProcessing;
-    trigger: Trigger;
+    /**
+     * Id
+     */
+    id: string;
 };
 
 /**
@@ -1628,7 +1689,7 @@ export type ShareConfigurationSet = {
     /**
      * Name
      *
-     * Name to identify, only used for display in admin center.
+     * Name shown when assigning triggers and used for {action_config_name} in share commands.
      */
     name?: string;
     /**
@@ -1638,13 +1699,20 @@ export type ShareConfigurationSet = {
      */
     handles_images_only?: boolean;
     processing: ShareProcessing;
-    trigger: Trigger;
+    /**
+     * Id
+     */
+    id: string;
 };
 
 /**
  * ShareLimitsPublic
  */
 export type ShareLimitsPublic = {
+    /**
+     * Action Id
+     */
+    action_id: string;
     /**
      * Action
      */
@@ -1716,7 +1784,7 @@ export type ShareProcessing = {
     /**
      * Share Blocked Time
      *
-     * Block queue print until time is passed. Time in seconds.
+     * Wait time between shares in seconds. Use 0 to disable the wait.
      */
     share_blocked_time: number;
     /**
@@ -1776,12 +1844,15 @@ export type SingleImageConfigurationSet = {
     /**
      * Name
      *
-     * Name to identify, only used for display in admin center.
+     * Name shown when assigning triggers. Renaming keeps existing bindings.
      */
     name?: string;
     jobcontrol: SingleImageJobControl;
     processing: SingleImageProcessing;
-    trigger: Trigger;
+    /**
+     * Id
+     */
+    id: string;
 };
 
 /**
@@ -2171,17 +2242,6 @@ export type Token = {
 };
 
 /**
- * Trigger configuration
- *
- * Configure trigger the user can interact with. Sources are GPIO and keyboard.
- */
-export type Trigger = {
-    ui_trigger: UiTrigger;
-    keyboard_trigger: KeyboardTrigger;
-    gpio_trigger: GpioTrigger;
-};
-
-/**
  * UiCaptureDefinition
  */
 export type UiCaptureDefinition = {
@@ -2254,47 +2314,55 @@ export type UiJobModel = {
 };
 
 /**
- * UI button configuration
- *
- * UI trigger configuration.
+ * UI button
  */
 export type UiTrigger = {
     /**
-     * Show Button
-     *
-     * Show the button to trigger the process.
+     * Enabled
      */
-    show_button: boolean;
+    enabled?: boolean;
+    /**
+     * Action
+     */
+    action_id: string;
     /**
      * Title
      *
      * Label used for the button.
      */
-    title: string;
+    title?: string;
     /**
      * Icon
      *
-     * Icon used for the button (any icon from material icons, see documentation).
+     * Material icon name for the button.
      */
-    icon: string;
+    icon?: string;
     /**
      * Use Custom Color
      *
      * Use custom color for button.
      */
-    use_custom_color: boolean;
+    use_custom_color?: boolean;
     /**
      * Custom Color
      *
      * Custom color for the button.
      */
-    custom_color: string;
+    custom_color?: string;
 };
 
 /**
  * UsageStatsPublic
  */
 export type UsageStatsPublic = {
+    /**
+     * Action Id
+     */
+    action_id: string;
+    /**
+     * Action Type
+     */
+    action_type: string;
     /**
      * Action
      */
@@ -2360,12 +2428,15 @@ export type VideoConfigurationSet = {
     /**
      * Name
      *
-     * Name to identify, only used for display in admin center.
+     * Name shown when assigning triggers. Renaming keeps existing bindings.
      */
     name?: string;
     jobcontrol: VideoJobControl;
     processing: VideoProcessing;
-    trigger: Trigger;
+    /**
+     * Id
+     */
+    id: string;
 };
 
 /**
@@ -2462,32 +2533,28 @@ export type WigglecamNodes = {
     base_port: number;
 };
 
-export type ApiTriggerModelApiActionsActionTypeIndexGetData = {
+export type ApiTriggerModelApiActionsActionIdGetData = {
     body?: never;
     path: {
         /**
-         * Action Type
+         * Action Id
          */
-        action_type: 'image' | 'collage' | 'animation' | 'video' | 'multicamera';
-        /**
-         * Index
-         */
-        index: number;
+        action_id: string;
     };
     query?: never;
-    url: '/api/actions/{action_type}/{index}';
+    url: '/api/actions/{action_id}';
 };
 
-export type ApiTriggerModelApiActionsActionTypeIndexGetErrors = {
+export type ApiTriggerModelApiActionsActionIdGetErrors = {
     /**
      * Validation Error
      */
     422: HttpValidationError;
 };
 
-export type ApiTriggerModelApiActionsActionTypeIndexGetError = ApiTriggerModelApiActionsActionTypeIndexGetErrors[keyof ApiTriggerModelApiActionsActionTypeIndexGetErrors];
+export type ApiTriggerModelApiActionsActionIdGetError = ApiTriggerModelApiActionsActionIdGetErrors[keyof ApiTriggerModelApiActionsActionIdGetErrors];
 
-export type ApiTriggerModelApiActionsActionTypeIndexGetResponses = {
+export type ApiTriggerModelApiActionsActionIdGetResponses = {
     /**
      * Successful Response
      */
@@ -2499,9 +2566,9 @@ export type VideoStreamApiAquisitionStreamMjpgGetData = {
     path?: never;
     query?: {
         /**
-         * Index Device
+         * Backend Id
          */
-        index_device?: number | null;
+        backend_id?: string | null;
         /**
          * Index Subdevice
          */
@@ -2586,32 +2653,32 @@ export type ApiMulticamLoadfileGetApiAquisitionMulticamFilePathGetResponses = {
     200: unknown;
 };
 
-export type ApiCmdAquisitionCapturemodeGetApiAquisitionModeBackendIndexModeGetData = {
+export type ApiCmdAquisitionCapturemodeGetApiAquisitionModeBackendIdModeGetData = {
     body?: never;
     path: {
         /**
-         * Backend Index
+         * Backend Id
          */
-        backend_index: number;
+        backend_id: string;
         /**
          * Mode
          */
         mode: 'capture' | 'video' | 'standby';
     };
     query?: never;
-    url: '/api/aquisition/mode/{backend_index}/{mode}';
+    url: '/api/aquisition/mode/{backend_id}/{mode}';
 };
 
-export type ApiCmdAquisitionCapturemodeGetApiAquisitionModeBackendIndexModeGetErrors = {
+export type ApiCmdAquisitionCapturemodeGetApiAquisitionModeBackendIdModeGetErrors = {
     /**
      * Validation Error
      */
     422: HttpValidationError;
 };
 
-export type ApiCmdAquisitionCapturemodeGetApiAquisitionModeBackendIndexModeGetError = ApiCmdAquisitionCapturemodeGetApiAquisitionModeBackendIndexModeGetErrors[keyof ApiCmdAquisitionCapturemodeGetApiAquisitionModeBackendIndexModeGetErrors];
+export type ApiCmdAquisitionCapturemodeGetApiAquisitionModeBackendIdModeGetError = ApiCmdAquisitionCapturemodeGetApiAquisitionModeBackendIdModeGetErrors[keyof ApiCmdAquisitionCapturemodeGetApiAquisitionModeBackendIdModeGetErrors];
 
-export type ApiCmdAquisitionCapturemodeGetApiAquisitionModeBackendIndexModeGetResponses = {
+export type ApiCmdAquisitionCapturemodeGetApiAquisitionModeBackendIdModeGetResponses = {
     /**
      * Successful Response
      */
@@ -2920,7 +2987,7 @@ export type ApiApplyfilterApiFilterMediaitemIdPatchResponses = {
     200: unknown;
 };
 
-export type ApiShareLatestApiShareActionsLatestIndexPostData = {
+export type ApiShareLatestApiShareActionsLatestActionIdPostData = {
     /**
      * Parameters
      */
@@ -2929,31 +2996,31 @@ export type ApiShareLatestApiShareActionsLatestIndexPostData = {
     } | null;
     path: {
         /**
-         * Index
+         * Action Id
          */
-        index: number;
+        action_id: string;
     };
     query?: never;
-    url: '/api/share/actions/latest/{index}';
+    url: '/api/share/actions/latest/{action_id}';
 };
 
-export type ApiShareLatestApiShareActionsLatestIndexPostErrors = {
+export type ApiShareLatestApiShareActionsLatestActionIdPostErrors = {
     /**
      * Validation Error
      */
     422: HttpValidationError;
 };
 
-export type ApiShareLatestApiShareActionsLatestIndexPostError = ApiShareLatestApiShareActionsLatestIndexPostErrors[keyof ApiShareLatestApiShareActionsLatestIndexPostErrors];
+export type ApiShareLatestApiShareActionsLatestActionIdPostError = ApiShareLatestApiShareActionsLatestActionIdPostErrors[keyof ApiShareLatestApiShareActionsLatestActionIdPostErrors];
 
-export type ApiShareLatestApiShareActionsLatestIndexPostResponses = {
+export type ApiShareLatestApiShareActionsLatestActionIdPostResponses = {
     /**
      * Successful Response
      */
     200: unknown;
 };
 
-export type ApiShareLatestApiShareActionsIndexPostData = {
+export type ApiShareItemIdApiShareActionsMediaitemIdActionIdPostData = {
     /**
      * Parameters
      */
@@ -2962,61 +3029,28 @@ export type ApiShareLatestApiShareActionsIndexPostData = {
     } | null;
     path: {
         /**
-         * Index
+         * Mediaitem Id
          */
-        index: number;
+        mediaitem_id: string;
+        /**
+         * Action Id
+         */
+        action_id: string;
     };
     query?: never;
-    url: '/api/share/actions/{index}';
+    url: '/api/share/actions/{mediaitem_id}/{action_id}';
 };
 
-export type ApiShareLatestApiShareActionsIndexPostErrors = {
+export type ApiShareItemIdApiShareActionsMediaitemIdActionIdPostErrors = {
     /**
      * Validation Error
      */
     422: HttpValidationError;
 };
 
-export type ApiShareLatestApiShareActionsIndexPostError = ApiShareLatestApiShareActionsIndexPostErrors[keyof ApiShareLatestApiShareActionsIndexPostErrors];
+export type ApiShareItemIdApiShareActionsMediaitemIdActionIdPostError = ApiShareItemIdApiShareActionsMediaitemIdActionIdPostErrors[keyof ApiShareItemIdApiShareActionsMediaitemIdActionIdPostErrors];
 
-export type ApiShareLatestApiShareActionsIndexPostResponses = {
-    /**
-     * Successful Response
-     */
-    200: unknown;
-};
-
-export type ApiShareItemIdApiShareActionsIdIndexPostData = {
-    /**
-     * Parameters
-     */
-    body?: {
-        [key: string]: string;
-    } | null;
-    path: {
-        /**
-         * Id
-         */
-        id: string;
-        /**
-         * Index
-         */
-        index: number;
-    };
-    query?: never;
-    url: '/api/share/actions/{id}/{index}';
-};
-
-export type ApiShareItemIdApiShareActionsIdIndexPostErrors = {
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type ApiShareItemIdApiShareActionsIdIndexPostError = ApiShareItemIdApiShareActionsIdIndexPostErrors[keyof ApiShareItemIdApiShareActionsIdIndexPostErrors];
-
-export type ApiShareItemIdApiShareActionsIdIndexPostResponses = {
+export type ApiShareItemIdApiShareActionsMediaitemIdActionIdPostResponses = {
     /**
      * Successful Response
      */
@@ -3412,6 +3446,70 @@ export type GetSearchApiAdminEnumerateUserfilesGetResponses = {
 
 export type GetSearchApiAdminEnumerateUserfilesGetResponse = GetSearchApiAdminEnumerateUserfilesGetResponses[keyof GetSearchApiAdminEnumerateUserfilesGetResponses];
 
+export type GetImagesApiAdminEnumerateUserfilesImagesGetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Q
+         */
+        q?: string;
+    };
+    url: '/api/admin/enumerate/userfiles/images';
+};
+
+export type GetImagesApiAdminEnumerateUserfilesImagesGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetImagesApiAdminEnumerateUserfilesImagesGetError = GetImagesApiAdminEnumerateUserfilesImagesGetErrors[keyof GetImagesApiAdminEnumerateUserfilesImagesGetErrors];
+
+export type GetImagesApiAdminEnumerateUserfilesImagesGetResponses = {
+    /**
+     * Response Get Images Api Admin Enumerate Userfiles Images Get
+     *
+     * Successful Response
+     */
+    200: Array<string>;
+};
+
+export type GetImagesApiAdminEnumerateUserfilesImagesGetResponse = GetImagesApiAdminEnumerateUserfilesImagesGetResponses[keyof GetImagesApiAdminEnumerateUserfilesImagesGetResponses];
+
+export type GetFontsApiAdminEnumerateUserfilesFontsGetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Q
+         */
+        q?: string;
+    };
+    url: '/api/admin/enumerate/userfiles/fonts';
+};
+
+export type GetFontsApiAdminEnumerateUserfilesFontsGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetFontsApiAdminEnumerateUserfilesFontsGetError = GetFontsApiAdminEnumerateUserfilesFontsGetErrors[keyof GetFontsApiAdminEnumerateUserfilesFontsGetErrors];
+
+export type GetFontsApiAdminEnumerateUserfilesFontsGetResponses = {
+    /**
+     * Response Get Fonts Api Admin Enumerate Userfiles Fonts Get
+     *
+     * Successful Response
+     */
+    200: Array<string>;
+};
+
+export type GetFontsApiAdminEnumerateUserfilesFontsGetResponse = GetFontsApiAdminEnumerateUserfilesFontsGetResponses[keyof GetFontsApiAdminEnumerateUserfilesFontsGetResponses];
+
 export type ApiGetRcloneRemotesApiAdminEnumerateRcloneRemotesGetData = {
     body?: never;
     path?: never;
@@ -3609,35 +3707,35 @@ export type ApiClearrecycledirApiAdminFilesClearrecycledirGetResponses = {
 
 export type ApiClearrecycledirApiAdminFilesClearrecycledirGetResponse = ApiClearrecycledirApiAdminFilesClearrecycledirGetResponses[keyof ApiClearrecycledirApiAdminFilesClearrecycledirGetResponses];
 
-export type ApiGetStatscounterResetFieldApiAdminInformationCntrResetFieldGetData = {
+export type ApiGetStatscounterResetActionApiAdminInformationCntrResetActionIdGetData = {
     body?: never;
     path: {
         /**
-         * Field
+         * Action Id
          */
-        field: string;
+        action_id: string;
     };
     query?: never;
-    url: '/api/admin/information/cntr/reset/{field}';
+    url: '/api/admin/information/cntr/reset/{action_id}';
 };
 
-export type ApiGetStatscounterResetFieldApiAdminInformationCntrResetFieldGetErrors = {
+export type ApiGetStatscounterResetActionApiAdminInformationCntrResetActionIdGetErrors = {
     /**
      * Validation Error
      */
     422: HttpValidationError;
 };
 
-export type ApiGetStatscounterResetFieldApiAdminInformationCntrResetFieldGetError = ApiGetStatscounterResetFieldApiAdminInformationCntrResetFieldGetErrors[keyof ApiGetStatscounterResetFieldApiAdminInformationCntrResetFieldGetErrors];
+export type ApiGetStatscounterResetActionApiAdminInformationCntrResetActionIdGetError = ApiGetStatscounterResetActionApiAdminInformationCntrResetActionIdGetErrors[keyof ApiGetStatscounterResetActionApiAdminInformationCntrResetActionIdGetErrors];
 
-export type ApiGetStatscounterResetFieldApiAdminInformationCntrResetFieldGetResponses = {
+export type ApiGetStatscounterResetActionApiAdminInformationCntrResetActionIdGetResponses = {
     /**
      * Successful Response
      */
     204: void;
 };
 
-export type ApiGetStatscounterResetFieldApiAdminInformationCntrResetFieldGetResponse = ApiGetStatscounterResetFieldApiAdminInformationCntrResetFieldGetResponses[keyof ApiGetStatscounterResetFieldApiAdminInformationCntrResetFieldGetResponses];
+export type ApiGetStatscounterResetActionApiAdminInformationCntrResetActionIdGetResponse = ApiGetStatscounterResetActionApiAdminInformationCntrResetActionIdGetResponses[keyof ApiGetStatscounterResetActionApiAdminInformationCntrResetActionIdGetResponses];
 
 export type ApiGetStatscounterResetAllApiAdminInformationCntrResetGetData = {
     body?: never;
@@ -3743,35 +3841,35 @@ export type ApiGetResultApiAdminMulticameraResultGetResponses = {
     200: unknown;
 };
 
-export type ApiGetLimitscounterResetFieldApiAdminShareCntrResetFieldGetData = {
+export type ApiGetLimitscounterResetFieldApiAdminShareCntrResetActionIdGetData = {
     body?: never;
     path: {
         /**
-         * Field
+         * Action Id
          */
-        field: string;
+        action_id: string;
     };
     query?: never;
-    url: '/api/admin/share/cntr/reset/{field}';
+    url: '/api/admin/share/cntr/reset/{action_id}';
 };
 
-export type ApiGetLimitscounterResetFieldApiAdminShareCntrResetFieldGetErrors = {
+export type ApiGetLimitscounterResetFieldApiAdminShareCntrResetActionIdGetErrors = {
     /**
      * Validation Error
      */
     422: HttpValidationError;
 };
 
-export type ApiGetLimitscounterResetFieldApiAdminShareCntrResetFieldGetError = ApiGetLimitscounterResetFieldApiAdminShareCntrResetFieldGetErrors[keyof ApiGetLimitscounterResetFieldApiAdminShareCntrResetFieldGetErrors];
+export type ApiGetLimitscounterResetFieldApiAdminShareCntrResetActionIdGetError = ApiGetLimitscounterResetFieldApiAdminShareCntrResetActionIdGetErrors[keyof ApiGetLimitscounterResetFieldApiAdminShareCntrResetActionIdGetErrors];
 
-export type ApiGetLimitscounterResetFieldApiAdminShareCntrResetFieldGetResponses = {
+export type ApiGetLimitscounterResetFieldApiAdminShareCntrResetActionIdGetResponses = {
     /**
      * Successful Response
      */
     204: void;
 };
 
-export type ApiGetLimitscounterResetFieldApiAdminShareCntrResetFieldGetResponse = ApiGetLimitscounterResetFieldApiAdminShareCntrResetFieldGetResponses[keyof ApiGetLimitscounterResetFieldApiAdminShareCntrResetFieldGetResponses];
+export type ApiGetLimitscounterResetFieldApiAdminShareCntrResetActionIdGetResponse = ApiGetLimitscounterResetFieldApiAdminShareCntrResetActionIdGetResponses[keyof ApiGetLimitscounterResetFieldApiAdminShareCntrResetActionIdGetResponses];
 
 export type ApiGetLimitscounterResetAllApiAdminShareCntrResetGetData = {
     body?: never;

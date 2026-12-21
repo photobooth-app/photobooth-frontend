@@ -21,20 +21,19 @@
 <script setup lang="ts">
 import { isEmpty } from 'lodash'
 import { computed } from 'vue'
-import type { TriggerSchema } from '@/types/trigger-schema'
+import type { UiTrigger } from '@/dto/generated'
 
 const props = defineProps<{
-  triggers: TriggerSchema[]
+  triggers: UiTrigger[]
 }>()
 
-const visibleTriggers = computed(() => props.triggers.filter(t => t.show_button && !(isEmpty(t.title) && isEmpty(t.icon))))
+const visibleTriggers = computed(() => props.triggers.filter(t => t.enabled && !(isEmpty(t.title) && isEmpty(t.icon))))
 
 const emit = defineEmits<{
-  triggerAction: [trigger: TriggerSchema]
+  triggerAction: [trigger: UiTrigger]
 }>()
 
-function triggerButtonClick(trigger: TriggerSchema) {
-  // console.log(`trigger action ${action}, config_index ${config_index}`)
+function triggerButtonClick(trigger: UiTrigger) {
   emit('triggerAction', trigger)
 }
 </script>

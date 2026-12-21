@@ -3,6 +3,7 @@
     <q-input
       :id="control.id + '-input'"
       :model-value="control.data"
+      :clearable="nullable"
       filled
       :class="styles.control.input"
       :disable="!control.enabled"
@@ -12,7 +13,11 @@
       @update:model-value="onChange"
       @focus="isFocused = true"
       @blur="isFocused = false"
-    ></q-input>
+    >
+      <template v-if="nullable && control.data === '' && control.enabled" #append>
+        <q-btn flat round dense size="sm" icon="sym_o_cancel" :aria-label="$t('Clear value')" @click="onChange(null)" />
+      </template>
+    </q-input>
   </control-wrapper>
 </template>
 
@@ -30,7 +35,7 @@ export default defineComponent({
     ...rendererProps<ControlElement>(),
   },
   setup(props: RendererProps<ControlElement>) {
-    return useQuasarControl(useJsonFormsControl(props), (value: any) => value, 300)
+    return useQuasarControl(useJsonFormsControl(props))
   },
 })
 </script>

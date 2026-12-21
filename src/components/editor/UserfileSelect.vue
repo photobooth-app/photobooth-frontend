@@ -2,7 +2,8 @@
   <q-select
     v-model="model"
     dense
-    outlined
+    filled
+    options-dense
     clearable
     use-input
     hide-selected
@@ -11,13 +12,13 @@
     emit-value
     map-options
     :label="label"
-    :hint="hint ?? (model ? String(model) : undefined)"
+    :hint="hint"
     :disable="disable"
     :options="options"
     @filter="filter"
   >
     <template #option="scope">
-      <q-item v-bind="scope.itemProps">
+      <q-item dense v-bind="scope.itemProps">
         <q-item-section>
           <q-item-label>{{ scope.opt.label }}</q-item-label>
           <q-item-label caption>{{ scope.opt.folder }}</q-item-label>

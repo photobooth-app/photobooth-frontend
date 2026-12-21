@@ -27,7 +27,7 @@ export default defineComponent({
     ...rendererProps<ControlElement>(),
   },
   setup(props: RendererProps<ControlElement>) {
-    return useQuasarControl(useJsonFormsControl(props), (value: any) => value)
+    return useQuasarControl(useJsonFormsControl(props))
   },
 })
 </script>
