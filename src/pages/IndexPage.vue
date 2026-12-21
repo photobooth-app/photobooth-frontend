@@ -52,7 +52,7 @@
     </div>
 
     <q-page-sticky position="bottom" class="q-mb-lg">
-      <div v-if="stateStore.isStateIdle">
+      <div v-if="stateStore.isStateIdle" data-keyboard-navigation-default>
         <FrontpageTriggerButtons :triggers="triggerButtons" @trigger-action="invokeAction"></FrontpageTriggerButtons>
       </div>
     </q-page-sticky>

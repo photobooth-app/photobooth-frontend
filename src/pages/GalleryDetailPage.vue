@@ -159,11 +159,19 @@ onBeforeMount(() => {
 watch(route, to => {
   selectedMediaitemId.value = to.params.id as string
 })
+const cancelCountdownOnKeydown = () => {
+  headercountdowntimer.value = false
+}
 onMounted(() => {
   headercountdowntimer.value = props.startTimer
+  if (props.startTimer) {
+    // capture phase catches keys even on controls like QBtn or ReturnButton outside this layout
+    window.addEventListener('keydown', cancelCountdownOnKeydown, { capture: true })
+  }
 })
 onBeforeUnmount(() => {
   unmounted = true
+  window.removeEventListener('keydown', cancelCountdownOnKeydown, { capture: true })
 })
 const onCarouselTransition = (newMediaitemId: string | number) => {
   selectedMediaitemId.value = newMediaitemId as string

@@ -52,6 +52,7 @@
 
           <q-btn
             id="item-approval-button-approve"
+            data-keyboard-navigation-default
             stack
             rounded
             class="q-mr-sm action-button col-auto glass-effect"

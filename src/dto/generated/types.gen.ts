@@ -1061,6 +1061,62 @@ export type GroupCommon = {
 };
 
 /**
+ * Hardware Input/Output Config
+ *
+ * Configure hardware GPIO, keyboard and more. Find integration information in the documentation.
+ */
+export type GroupHardwareInputOutput = {
+    /**
+     * Keyboard Input Enabled
+     *
+     * Enable keyboard input globally. Keyup is catched in browsers connected to the app.
+     */
+    keyboard_input_enabled: boolean;
+    /**
+     * Keyboard Navigation Enabled
+     *
+     * Enable navigating the user interface (start page, gallery, slideshow, ...) with the arrow keys and confirming the selection with enter. Admin pages are not affected. Keys assigned to keyboard triggers take precedence.
+     */
+    keyboard_navigation_enabled: boolean;
+    /**
+     * Gpio Enabled
+     *
+     * Enable Raspberry Pi GPIOzero integration.
+     */
+    gpio_enabled: boolean;
+    /**
+     * Gpio Pin Shutdown
+     *
+     * GPIO pin to shutdown after holding it for 2 seconds.
+     */
+    gpio_pin_shutdown: number;
+    /**
+     * Gpio Pin Reboot
+     *
+     * GPIO pin to reboot after holding it for 2 seconds.
+     */
+    gpio_pin_reboot: number;
+    /**
+     * Gpio Pin Job Next
+     *
+     * If a job is active, this pin is used to confirm/continue the job process if manual input is required for example to approve.
+     */
+    gpio_pin_job_next: number;
+    /**
+     * Gpio Pin Job Reject
+     *
+     * If a job is active, this pin is used to reject a capture during approval.
+     */
+    gpio_pin_job_reject: number;
+    /**
+     * Gpio Pin Job Abort
+     *
+     * If a job is active, this pin is used to abort the job.
+     */
+    gpio_pin_job_abort: number;
+};
+
+/**
  * Process media after capture
  *
  * Configure stages how to process images after capture.

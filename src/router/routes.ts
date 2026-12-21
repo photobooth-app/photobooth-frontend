@@ -5,7 +5,7 @@ const routes: RouteRecordRaw[] = [
     // default route is kiosk frontend
     path: '/',
     component: () => import('@/layouts/MainLayout.vue'),
-    meta: { standbyMode: false },
+    meta: { standbyMode: false, keyboardNavigation: 'main' },
     children: [
       { path: '', component: () => import('@/pages/IndexPage.vue') }, // autodetected as main page (other than subpage)
       { path: 'gallery', component: () => import('@/pages/GalleryPage.vue') },
@@ -27,7 +27,7 @@ const routes: RouteRecordRaw[] = [
     // standby-path: used on the same device as the photobooth usually
     // user will (only) interact with this page to stop the slideshow and resume normal photobooth-app use
     path: '/standby',
-    meta: { standbyMode: true },
+    meta: { standbyMode: true, keyboardNavigation: 'main' },
     component: () => import('@/layouts/MainLayout.vue'),
     children: [
       {
@@ -41,6 +41,7 @@ const routes: RouteRecordRaw[] = [
     // standalone-path: used on secondary devices to display the gallery or a slideshow.
     // there is no back-button displayed in the gallery page so users cannot break out the standalone mode.
     path: '/standalone/gallery',
+    meta: { keyboardNavigation: 'standalone' },
     component: () => import('@/layouts/StandaloneLayout.vue'),
     children: [
       { path: '', component: () => import('@/pages/GalleryPage.vue') }, // autodetected as main page (other than subpage)
@@ -55,6 +56,7 @@ const routes: RouteRecordRaw[] = [
     // standalone-path: used on secondary devices to display the gallery or a slideshow.
     // there is no back-button displayed in the gallery page so users cannot break out the standalone mode.
     path: '/standalone/slideshow',
+    meta: { keyboardNavigation: 'standalone' },
     component: () => import('@/layouts/StandaloneLayout.vue'),
     children: [
       { path: '', component: () => import('@/pages/SlideshowPage.vue') }, // autodetected as main page (other than subpage)
