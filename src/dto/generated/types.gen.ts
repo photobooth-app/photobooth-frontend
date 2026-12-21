@@ -135,6 +135,20 @@ export type BodyLoginForAccessTokenApiAdminAuthTokenPost = {
 };
 
 /**
+ * Body_render_layout_api_admin_layout_preview__kind__post
+ */
+export type BodyRenderLayoutApiAdminLayoutPreviewKindPost = {
+    /**
+     * Draft
+     */
+    draft: string;
+    /**
+     * Samples
+     */
+    samples: Array<Blob | File>;
+};
+
+/**
  * CalibrationRequest
  */
 export type CalibrationRequest = {
@@ -1061,62 +1075,6 @@ export type GroupCommon = {
 };
 
 /**
- * Hardware Input/Output Config
- *
- * Configure hardware GPIO, keyboard and more. Find integration information in the documentation.
- */
-export type GroupHardwareInputOutput = {
-    /**
-     * Keyboard Input Enabled
-     *
-     * Enable keyboard input globally. Keyup is catched in browsers connected to the app.
-     */
-    keyboard_input_enabled: boolean;
-    /**
-     * Keyboard Navigation Enabled
-     *
-     * Enable navigating the user interface (start page, gallery, slideshow, ...) with the arrow keys and confirming the selection with enter. Admin pages are not affected. Keys assigned to keyboard triggers take precedence.
-     */
-    keyboard_navigation_enabled: boolean;
-    /**
-     * Gpio Enabled
-     *
-     * Enable Raspberry Pi GPIOzero integration.
-     */
-    gpio_enabled: boolean;
-    /**
-     * Gpio Pin Shutdown
-     *
-     * GPIO pin to shutdown after holding it for 2 seconds.
-     */
-    gpio_pin_shutdown: number;
-    /**
-     * Gpio Pin Reboot
-     *
-     * GPIO pin to reboot after holding it for 2 seconds.
-     */
-    gpio_pin_reboot: number;
-    /**
-     * Gpio Pin Job Next
-     *
-     * If a job is active, this pin is used to confirm/continue the job process if manual input is required for example to approve.
-     */
-    gpio_pin_job_next: number;
-    /**
-     * Gpio Pin Job Reject
-     *
-     * If a job is active, this pin is used to reject a capture during approval.
-     */
-    gpio_pin_job_reject: number;
-    /**
-     * Gpio Pin Job Abort
-     *
-     * If a job is active, this pin is used to abort the job.
-     */
-    gpio_pin_job_abort: number;
-};
-
-/**
  * Process media after capture
  *
  * Configure stages how to process images after capture.
@@ -1125,9 +1083,21 @@ export type GroupMediaprocessing = {
     /**
      * Full Still Length
      *
-     * Minimum dimension of the longer side used to scale full captures. The shorter side is calculated to keep aspect ratio. For best performance choose as low as possible but still gives decent print quality. Example: 1500/6inch=250dpi
+     * Maximum length in pixels of the longer side of a full capture. Smaller images keep their original size. The aspect ratio is preserved. For best performance choose as low as possible but still gives decent print quality. Example: 1500/6inch=250dpi
      */
     full_still_length: number;
+    /**
+     * Full Image Quality
+     *
+     * JPEG, WebP and AVIF encoding quality for full-size cached and processed images. Clear the cache to refresh existing cached images.
+     */
+    full_image_quality: number;
+    /**
+     * Full Resampling Method
+     *
+     * Resize method for full-size images and composition. Clear the cache to update existing images.
+     */
+    full_resampling_method: 'bilinear' | 'bicubic' | 'lanczos';
     /**
      * Preview Still Length
      *
@@ -1140,6 +1110,18 @@ export type GroupMediaprocessing = {
      * Minimum dimension of the longer side used to scale thumbnails captures. The shorter side is calculated to keep aspect ratio.
      */
     thumbnail_still_length: number;
+    /**
+     * Display Image Quality
+     *
+     * JPEG, WebP and AVIF encoding quality for previews and thumbnails. Clear the cache to refresh existing cached images.
+     */
+    display_image_quality: number;
+    /**
+     * Display Resampling Method
+     *
+     * Resize method for previews and thumbnails. Fast uses JPEG decoder scaling or bilinear interpolation. Clear the cache to update existing images.
+     */
+    display_resampling_method: 'fast' | 'bilinear' | 'bicubic' | 'lanczos';
     /**
      * Video Bitrate
      *
@@ -1231,7 +1213,7 @@ export type GroupShare = {
 };
 
 /**
- * GroupTriggers
+ * Triggers
  */
 export type GroupTriggers = {
     /**
@@ -1446,6 +1428,12 @@ export type GroupUiSettings = {
      * Show a button to directly trigger the last action again in the presenter after a capture has been taken.
      */
     itempresenter_show_trigger_last_action_again: boolean;
+    /**
+     * Keyboard Navigation Enabled
+     *
+     * Enable navigating the user interface (start page, gallery, slideshow, ...) with the arrow keys and confirming the selection with enter. Admin pages are not affected. Keys assigned to keyboard triggers take precedence.
+     */
+    keyboard_navigation_enabled: boolean;
 };
 
 /**
@@ -1678,7 +1666,7 @@ export type PathListItem = {
 /**
  * PluginFilters
  */
-export type PluginFilters = 'original' | 'FilterPilgram2._1977' | 'FilterPilgram2.aden' | 'FilterPilgram2.amaro' | 'FilterPilgram2.ashby' | 'FilterPilgram2.brannan' | 'FilterPilgram2.brooklyn' | 'FilterPilgram2.charmes' | 'FilterPilgram2.clarendon' | 'FilterPilgram2.crema' | 'FilterPilgram2.dogpatch' | 'FilterPilgram2.earlybird' | 'FilterPilgram2.gingham' | 'FilterPilgram2.ginza' | 'FilterPilgram2.hefe' | 'FilterPilgram2.helena' | 'FilterPilgram2.hudson' | 'FilterPilgram2.inkwell' | 'FilterPilgram2.juno' | 'FilterPilgram2.kelvin' | 'FilterPilgram2.lark' | 'FilterPilgram2.lofi' | 'FilterPilgram2.ludwig' | 'FilterPilgram2.maven' | 'FilterPilgram2.mayfair' | 'FilterPilgram2.moon' | 'FilterPilgram2.nashville' | 'FilterPilgram2.perpetua' | 'FilterPilgram2.poprocket' | 'FilterPilgram2.reyes' | 'FilterPilgram2.rise' | 'FilterPilgram2.sierra' | 'FilterPilgram2.skyline' | 'FilterPilgram2.slumber' | 'FilterPilgram2.stinson' | 'FilterPilgram2.sutro' | 'FilterPilgram2.toaster' | 'FilterPilgram2.valencia' | 'FilterPilgram2.walden' | 'FilterPilgram2.willow' | 'FilterPilgram2.xpro2' | 'FilterAiRestyler.vintage-1920s' | 'FilterAiRestyler.disposable-1996' | 'FilterAiRestyler.pixar-3d' | 'FilterAiRestyler.pixel-rpg' | 'FilterAiRestyler.gekiga' | 'FilterAiRestyler.anime' | 'FilterAiRestyler.astronaut' | 'FilterAiRestyler.lego' | 'FilterAiRestyler.cartoon' | 'FilterAiRestyler.chibi' | 'FilterAiRestyler.clay' | 'FilterAiRestyler.comic' | 'FilterAiRestyler.cyberpunk' | 'FilterAiRestyler.elven-fantasy' | 'FilterAiRestyler.fashion-doll' | 'FilterAiRestyler.impasto' | 'FilterAiRestyler.impressionist' | 'FilterAiRestyler.kaleidoscope' | 'FilterAiRestyler.kids' | 'FilterAiRestyler.marble' | 'FilterAiRestyler.medieval' | 'FilterAiRestyler.mountain' | 'FilterAiRestyler.neotokyo' | 'FilterAiRestyler.pencil-sketch' | 'FilterAiRestyler.pop-art' | 'FilterAiRestyler.renaissance' | 'FilterAiRestyler.retro' | 'FilterAiRestyler.scifi' | 'FilterAiRestyler.superhero' | 'FilterAiRestyler.vaporwave' | 'FilterAiRestyler.watercolor';
+export type PluginFilters = 'original' | 'FilterPilgram2._1977' | 'FilterPilgram2.aden' | 'FilterPilgram2.amaro' | 'FilterPilgram2.ashby' | 'FilterPilgram2.brannan' | 'FilterPilgram2.brooklyn' | 'FilterPilgram2.charmes' | 'FilterPilgram2.clarendon' | 'FilterPilgram2.crema' | 'FilterPilgram2.dogpatch' | 'FilterPilgram2.earlybird' | 'FilterPilgram2.gingham' | 'FilterPilgram2.ginza' | 'FilterPilgram2.hefe' | 'FilterPilgram2.helena' | 'FilterPilgram2.hudson' | 'FilterPilgram2.inkwell' | 'FilterPilgram2.juno' | 'FilterPilgram2.kelvin' | 'FilterPilgram2.lark' | 'FilterPilgram2.lofi' | 'FilterPilgram2.ludwig' | 'FilterPilgram2.maven' | 'FilterPilgram2.mayfair' | 'FilterPilgram2.moon' | 'FilterPilgram2.nashville' | 'FilterPilgram2.perpetua' | 'FilterPilgram2.poprocket' | 'FilterPilgram2.reyes' | 'FilterPilgram2.rise' | 'FilterPilgram2.sierra' | 'FilterPilgram2.skyline' | 'FilterPilgram2.slumber' | 'FilterPilgram2.stinson' | 'FilterPilgram2.sutro' | 'FilterPilgram2.toaster' | 'FilterPilgram2.valencia' | 'FilterPilgram2.walden' | 'FilterPilgram2.willow' | 'FilterPilgram2.xpro2';
 
 /**
  * Process mediaitem before printing on paper
@@ -2823,7 +2811,7 @@ export type ApiGetitemApiMediacollectionItemIdGetResponses = {
 
 export type ApiGetitemApiMediacollectionItemIdGetResponse = ApiGetitemApiMediacollectionItemIdGetResponses[keyof ApiGetitemApiMediacollectionItemIdGetResponses];
 
-export type ApiGetPreviewImageFilteredApiProcessingApprovalCaptureIdGetData = {
+export type ApiGetApprovalImageApiProcessingApprovalCaptureIdGetData = {
     body?: never;
     path: {
         /**
@@ -2835,16 +2823,16 @@ export type ApiGetPreviewImageFilteredApiProcessingApprovalCaptureIdGetData = {
     url: '/api/processing/approval/{capture_id}';
 };
 
-export type ApiGetPreviewImageFilteredApiProcessingApprovalCaptureIdGetErrors = {
+export type ApiGetApprovalImageApiProcessingApprovalCaptureIdGetErrors = {
     /**
      * Validation Error
      */
     422: HttpValidationError;
 };
 
-export type ApiGetPreviewImageFilteredApiProcessingApprovalCaptureIdGetError = ApiGetPreviewImageFilteredApiProcessingApprovalCaptureIdGetErrors[keyof ApiGetPreviewImageFilteredApiProcessingApprovalCaptureIdGetErrors];
+export type ApiGetApprovalImageApiProcessingApprovalCaptureIdGetError = ApiGetApprovalImageApiProcessingApprovalCaptureIdGetErrors[keyof ApiGetApprovalImageApiProcessingApprovalCaptureIdGetErrors];
 
-export type ApiGetPreviewImageFilteredApiProcessingApprovalCaptureIdGetResponses = {
+export type ApiGetApprovalImageApiProcessingApprovalCaptureIdGetResponses = {
     /**
      * Successful Response
      */
@@ -3094,7 +3082,7 @@ export type SubscribeApiSseGetData = {
 
 export type SubscribeApiSseGetResponses = {
     /**
-     * Response Subscribe Api Sse Get
+     * Response 200 Subscribe Api Sse Get
      *
      * Successful Response
      */
@@ -3886,6 +3874,34 @@ export type ApiGetLimitscounterResetAllApiAdminShareCntrResetGetResponses = {
 };
 
 export type ApiGetLimitscounterResetAllApiAdminShareCntrResetGetResponse = ApiGetLimitscounterResetAllApiAdminShareCntrResetGetResponses[keyof ApiGetLimitscounterResetAllApiAdminShareCntrResetGetResponses];
+
+export type RenderLayoutApiAdminLayoutPreviewKindPostData = {
+    body: BodyRenderLayoutApiAdminLayoutPreviewKindPost;
+    path: {
+        /**
+         * Kind
+         */
+        kind: 'image' | 'collage';
+    };
+    query?: never;
+    url: '/api/admin/layout-preview/{kind}';
+};
+
+export type RenderLayoutApiAdminLayoutPreviewKindPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type RenderLayoutApiAdminLayoutPreviewKindPostError = RenderLayoutApiAdminLayoutPreviewKindPostErrors[keyof RenderLayoutApiAdminLayoutPreviewKindPostErrors];
+
+export type RenderLayoutApiAdminLayoutPreviewKindPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
 
 export type ApiGetitemsGetMediaDimensionMediaitemIdGetData = {
     body?: never;
