@@ -428,20 +428,19 @@ export function useKeyboardNavigation(getMode: WatchSource<KeyboardNavigationMod
   const configurationStore = useConfigurationStore()
 
   const currentMode = (): KeyboardNavigationMode | null => (typeof getMode === 'function' ? getMode() : getMode.value)
-  const isEnabled = () => currentMode() !== null && configurationStore.configuration.hardwareinputoutput?.keyboard_navigation_enabled === true
+  const isEnabled = () => currentMode() !== null && configurationStore.configuration.uisettings?.keyboard_navigation_enabled === true
 
   // keys assigned to keyboard triggers (take a photo, print, ...) take precedence over navigation
   const isKeyUsedByTrigger = (key: string): boolean => {
     // triggers are only listened to in the main layout, elsewhere (standalone) all keys are free for navigation
     if (currentMode() !== 'main') return false
 
-    const config = configurationStore.configuration
-    if (!config.hardwareinputoutput?.keyboard_input_enabled) return false
+    const triggers = configurationStore.configuration.triggers
+    if (!triggers?.keyboard_input_enabled) return false
 
-    const actionTriggers = Object.values(config.actions ?? {}).flatMap(actions => actions.map(action => action.trigger))
-    const shareTriggers = (config.share?.actions ?? []).map(action => action.trigger)
-
-    return [...actionTriggers, ...shareTriggers].some(trigger => trigger.keyboard_trigger.keycode === key)
+    // match MainLayout's keyUpHandler: only an enabled, unambiguous binding targeting a valid action fires
+    const bindings = (triggers.keyboard ?? []).filter(binding => binding.enabled && binding.keycode === key)
+    return bindings.length === 1 && bindings[0] !== undefined && Boolean(configurationStore.actionTargets.get(bindings[0].action_id))
   }
 
   const shallHandle = (e: KeyboardEvent): boolean => {
