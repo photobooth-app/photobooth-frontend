@@ -5,6 +5,7 @@
       <connection-overlay />
     </q-dialog>
     <global-on-screen-keyboard />
+    <global-keyboard-navigation />
   </div>
 </template>
 
@@ -20,6 +21,7 @@ import { useConfigurationStore } from '@/stores/configuration-store'
 import { useMediacollectionStore } from '@/stores/mediacollection-store'
 import ConnectionOverlay from './components/ConnectionOverlay.vue'
 import GlobalOnScreenKeyboard from './components/GlobalOnScreenKeyboard.vue'
+import GlobalKeyboardNavigation from './components/GlobalKeyboardNavigation.vue'
 import { useQuasar } from 'quasar'
 import type { EventSourceStatus } from '@vueuse/core'
 import { useEventSource } from '@vueuse/core'

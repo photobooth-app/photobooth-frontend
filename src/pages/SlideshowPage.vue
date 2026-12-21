@@ -9,13 +9,15 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onBeforeUnmount, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useMediacollectionStore } from '@/stores/mediacollection-store'
 import { default as MediaItemPreviewViewer } from '@/components/MediaItemPreviewViewer.vue'
 import ItemNotAvailableError from '@/components/ItemNotAvailableError.vue'
-import { getNavigationScope, setKeyboardNavigationActive, useKeyboardNavigationEnabled } from '@/util/keyboardNavigation'
+import { useKeyboardNavigationOverride } from '@/util/keyboardNavigation'
 
+const route = useRoute()
+const router = useRouter()
 const mediacollectionStore = useMediacollectionStore()
-const { shallHandle } = useKeyboardNavigationEnabled()
 const nextMediaitemTimeout = 5_000
 const currentMediaitemId = ref<string | null>(mediacollectionStore.collection[0]?.id ?? null)
 
@@ -34,14 +36,8 @@ let historyPosition = history.length - 1
 
 let intervalTimerId: number
 
-// functions
-function handleTimeout() {
-  loadNextImage()
-  restartTimer()
-}
-
 function startTimer() {
-  intervalTimerId = window.setInterval(handleTimeout, nextMediaitemTimeout)
+  intervalTimerId = window.setInterval(loadNextImage, nextMediaitemTimeout)
 }
 function restartTimer() {
   clearInterval(intervalTimerId)
@@ -72,8 +68,14 @@ function loadNextImage() {
     historyPosition++
   } else {
     const collection = mediacollectionStore.collection
-    const randomItem = collection[Math.floor(Math.random() * collection.length)]
+    if (collection.length === 0) return
+
+    // avoid picking the currently displayed image twice in a row when other items exist
+    const currentId = currentMediaitem.value?.id
+    const candidates = collection.length > 1 && currentId ? collection.filter(item => item.id !== currentId) : collection
+    const randomItem = candidates[Math.floor(Math.random() * candidates.length)]
     if (!randomItem) return
+
     history.push(randomItem.id)
     if (history.length > maxHistoryLength) history.shift()
     historyPosition = history.length - 1
@@ -88,40 +90,32 @@ function loadPreviousImage() {
   showHistoryPosition()
 }
 
-// left/right switch images manually, enter leaves the slideshow (if there is a back button, not in standalone mode).
-// other keys are handled by the global keyboard navigation
-const keyDownHandler = (e: KeyboardEvent) => {
-  if (!shallHandle(e)) return
-
-  // a dialog or menu is open (e.g. the connection lost overlay): the keys belong to it, leave them to the global navigation
-  if (getNavigationScope().id !== 'q-app') return
-
-  if (e.key === 'Enter') {
-    const backButton = document.getElementById('layout-button-back')
-    if (backButton) {
-      e.preventDefault()
-      setKeyboardNavigationActive(true)
-      backButton.click()
-    }
-    return
-  }
-
-  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
-
-  e.preventDefault()
-  setKeyboardNavigationActive(true)
-  if (e.key === 'ArrowLeft') loadPreviousImage()
-  else loadNextImage()
-  restartTimer()
+function blurActiveElement() {
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
 }
+
+// subpage slideshows (e.g. /standby/slideshow/random) can exit back via Enter; standalone slideshow stays put
+const canLeave = route.matched.length > 1 && route.matched[0].path !== route.matched[1].path
+
+useKeyboardNavigationOverride({
+  onLeft: () => {
+    blurActiveElement()
+    loadPreviousImage()
+    restartTimer()
+  },
+  onRight: () => {
+    blurActiveElement()
+    loadNextImage()
+    restartTimer()
+  },
+  onEnter: canLeave ? () => router.back() : undefined,
+})
 
 onMounted(() => {
   startTimer()
-  document.addEventListener('keydown', keyDownHandler)
 })
 
 onBeforeUnmount(() => {
   clearInterval(intervalTimerId)
-  document.removeEventListener('keydown', keyDownHandler)
 })
 </script>

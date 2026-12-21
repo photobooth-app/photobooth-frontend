@@ -38,17 +38,12 @@ import { useConfigurationStore } from '@/stores/configuration-store'
 import { remoteProcedureCall } from '@/util/fetch_api.js'
 import ReturnButton from '@/components/ReturnButton.vue'
 import RouteAfterTimeout from '@/components/RouteAfterTimeout.vue'
-import { useKeyboardNavigation } from '@/util/keyboardNavigation'
 
 const stateStore = useStateStore()
 const router = useRouter()
 const route = useRoute()
 const configurationStore = useConfigurationStore()
 const mediacollectionStore = useMediacollectionStore()
-
-// navigate the ui by arrow keys and enter (active only in main and standalone layout, not admin).
-// keyboard triggers are listened to in this layout (keyUpHandler), so their keys take precedence over navigation.
-useKeyboardNavigation({ triggersActive: true })
 
 // '/' is main page, used to display/not display the return button. path is always at least '/', never empty
 const isSubPage = computed(() => route.matched.length > 1 && route.matched[0].path != route.matched[1].path)

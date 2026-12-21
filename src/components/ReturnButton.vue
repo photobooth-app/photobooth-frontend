@@ -1,7 +1,15 @@
 <template>
   <!-- show back button on all pages except / -->
   <q-page-sticky position="top-left" class="q-ma-lg">
-    <q-btn id="layout-button-back" color="primary" rounded no-caps @click="emit('triggerReturn')" class="action-button glass-effect">
+    <q-btn
+      id="layout-button-back"
+      data-keyboard-navigation-default
+      color="primary"
+      rounded
+      no-caps
+      @click="emit('triggerReturn')"
+      class="action-button glass-effect"
+    >
       <q-icon left :name="icon" />
       <div>{{ t('BTN_LABEL_BACK') }}</div>
     </q-btn>

@@ -1,5 +1,5 @@
 <template>
-  <div v-if="availableFilter.length > 0" class="flex flex-center q-gutter-sm full-width">
+  <div v-if="availableFilter.length > 0" class="flex flex-center q-gutter-sm full-width" data-keyboard-navigation-default>
     <q-card v-for="filter in availableFilter" :key="filter" class="q-mb-sm no-shadow" style="min-width: 200px; max-width: 300px; width: 100%">
       <q-card-section class="q-pa-none">
         <q-img
@@ -10,6 +10,8 @@
           :aria-label="filterLabel(filter)"
           :src="`/api/filter/${id}?filter=${filter}`"
           @click="applyFilterClick(filter)"
+          @keydown.enter.prevent="applyFilterClick(filter)"
+          @keydown.space.prevent="applyFilterClick(filter)"
         >
           <div class="absolute-bottom text-caption text-center" style="padding: 4px; pointer-events: none">
             {{ filterLabel(filter) }}

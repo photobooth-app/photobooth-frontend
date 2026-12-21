@@ -7,7 +7,7 @@
         <q-btn icon="sym_o_close" flat v-close-popup />
       </q-card-section>
 
-      <q-card-section class="q-pa-md">
+      <q-card-section class="q-pa-md" data-keyboard-navigation-default>
         <div class="q-gutter-md">
           <div v-for="parameter in props.parameters" :key="parameter.key">
             <!-- ui_type=int        -->

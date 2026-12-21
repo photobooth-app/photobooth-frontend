@@ -1,4 +1,4 @@
-// Keyboard navigation for the kiosk/standalone UI (not used on admin pages).
+// Keyboard navigation for the kiosk/standalone UI (active only on routes with meta.keyboardNavigation).
 //
 // The UI is fully usable with only the left/right arrow keys and enter (e.g. a photobooth box with three buttons):
 // - Left/right step to the previous/next element in reading order (row by row, top to bottom),
@@ -6,14 +6,21 @@
 // - Up/down (optional, if the keyboard has them) move to the nearest element above/below.
 // - Enter activates the focused element (or focuses a sensible default if nothing is focused yet).
 //
-// Pages can handle keys themselves (e.g. the slideshow uses left/right to switch images) by
-// listening on `document` and calling `event.preventDefault()`: listeners on `document` run
-// before the global listener registered on `window`, which ignores already handled events.
+// Pages that need custom key bindings (e.g. SlideshowPage) can register them via `useKeyboardNavigationOverride()`.
 
-import { inject, onBeforeUnmount, onMounted, provide, type InjectionKey } from 'vue'
+import { onBeforeUnmount, onMounted, watch, type WatchSource } from 'vue'
 import { useConfigurationStore } from '@/stores/configuration-store'
 
 export type NavigationDirection = 'up' | 'down' | 'left' | 'right'
+export type KeyboardNavigationMode = 'main' | 'standalone'
+
+export interface KeyboardNavigationOverride {
+  onLeft?: () => void
+  onRight?: () => void
+  onUp?: () => void
+  onDown?: () => void
+  onEnter?: () => void
+}
 
 export const ARROW_KEY_DIRECTIONS: Record<string, NavigationDirection> = {
   ArrowUp: 'up',
@@ -23,36 +30,49 @@ export const ARROW_KEY_DIRECTIONS: Record<string, NavigationDirection> = {
 }
 
 // css class on <body> after a key was handled by the keyboard navigation, removed again on touch/mouse input.
-// used to style the focus highlight, so touch users do not get it (browsers always apply :focus-visible to text inputs).
+// used to style the focus highlight, so touch users do not get it on autofocused inputs.
 const BODY_CLASS = 'keyboard-navigation-active'
+
+export function isKeyboardNavigationActive(): boolean {
+  return document.body.classList.contains(BODY_CLASS)
+}
 
 export function setKeyboardNavigationActive(active: boolean) {
   document.body.classList.toggle(BODY_CLASS, active)
 }
 
-// provided by the layouts that register the keyboard navigation (main and standalone layout)
-export interface KeyboardNavigationContext {
-  // whether keyboard triggers (take a photo, print, ...) are listened to in this layout (only in the main layout)
-  triggersActive: boolean
-}
-
-const KEYBOARD_NAVIGATION_CONTEXT: InjectionKey<KeyboardNavigationContext> = Symbol('keyboard-navigation-context')
-
-// Mark a container with this attribute to have its first element focused if nothing is focused yet.
+// Mark a container (or element) with this attribute to have its first navigable element focused if nothing is focused yet.
 // Optionally the attribute's value is a css selector to choose a specific element within the container.
 // If several containers are marked, the first one in document order that contains an element wins.
 export const DEFAULT_FOCUS_ATTRIBUTE = 'data-keyboard-navigation-default'
 
 const FOCUSABLE_SELECTOR = 'a[href], button, input, select, textarea, [tabindex]'
 
-// topmost overlays (dialogs, menus) are rendered as portals at the end of <body>, the last one wins.
+// topmost overlays (dialogs, menus) are rendered as portals at the end of <body>, the last visible one wins.
 const OVERLAY_SELECTOR = '.q-dialog .q-dialog__inner, .q-menu'
 
 // lazy loaded content needs some time to render after scrolling programmatically: check every interval until rendered or timeout.
 const LAZY_RENDER_POLL_INTERVAL_MS = 50
 const LAZY_RENDER_TIMEOUT_MS = 2_000
 
+// short delay before auto-focusing a newly opened dialog so Quasar's own autofocus (e.g. QForm autofocus) runs first
+const DIALOG_AUTOFOCUS_DELAY_MS = 60
+
 const NON_TEXT_INPUT_TYPES = ['button', 'checkbox', 'radio', 'submit', 'reset', 'range', 'color', 'file', 'image']
+
+// stack of active page-level overrides (topmost wins when no overlay/dialog is open)
+const overrideStack: KeyboardNavigationOverride[] = []
+
+export function useKeyboardNavigationOverride(override: KeyboardNavigationOverride) {
+  onMounted(() => {
+    overrideStack.push(override)
+  })
+
+  onBeforeUnmount(() => {
+    const index = overrideStack.lastIndexOf(override)
+    if (index !== -1) overrideStack.splice(index, 1)
+  })
+}
 
 export function isEditableElement(el: Element | null): boolean {
   if (!(el instanceof HTMLElement)) return false
@@ -67,8 +87,15 @@ export function isEditableElement(el: Element | null): boolean {
 function editableAllowsNavigation(el: HTMLElement, key: string): boolean {
   if (!(el instanceof HTMLInputElement)) return false // textarea, select, contenteditable: keys belong to the element
 
-  const start = el.selectionStart
-  const end = el.selectionEnd
+  let start: number | null
+  let end: number | null
+  try {
+    start = el.selectionStart
+    end = el.selectionEnd
+  } catch {
+    return true // input types that throw on selectionStart (e.g. date/number in some browsers): allow escape so 3-button users are not trapped
+  }
+
   if (start === null || end === null) return true // input types without caret (e.g. number) cannot be detected, allow navigation
   if (start !== end) return false // text is selected
 
@@ -123,25 +150,38 @@ function createVisibilityCheck(): (el: HTMLElement) => boolean {
   }
 }
 
+function isDisabledElement(el: HTMLElement): boolean {
+  return el.hasAttribute('disabled') || el.getAttribute('aria-disabled') === 'true'
+}
+
 function createNavigableCheck(): (el: HTMLElement) => boolean {
   const isVisible = createVisibilityCheck()
 
   return (el: HTMLElement) => {
     if (el.tabIndex < 0) return false
-    if (el.hasAttribute('disabled') || el.getAttribute('aria-disabled') === 'true') return false
-    if (el.closest('[aria-hidden="true"], [inert]')) return false
+    if (isDisabledElement(el)) return false
+    if (el.closest('[aria-hidden="true"], [inert], .global-osk')) return false
     return isVisible(el)
   }
 }
 
-export function getNavigationScope(): HTMLElement {
-  const overlays = document.querySelectorAll<HTMLElement>(OVERLAY_SELECTOR)
-  const topmostOverlay = overlays.length > 0 ? overlays[overlays.length - 1] : undefined
-
-  return topmostOverlay ?? document.getElementById('q-app') ?? document.body
+export interface NavigationScope {
+  element: HTMLElement
+  isOverlay: boolean
 }
 
-export function getNavigableElements(scope: HTMLElement = getNavigationScope()): HTMLElement[] {
+export function getNavigationScope(): NavigationScope {
+  const isVisible = createVisibilityCheck()
+  const overlays = Array.from(document.querySelectorAll<HTMLElement>(OVERLAY_SELECTOR)).filter(
+    el => !el.closest('[aria-hidden="true"], [inert]') && isVisible(el)
+  )
+  const topmostOverlay = overlays.length > 0 ? overlays[overlays.length - 1] : undefined
+
+  if (topmostOverlay) return { element: topmostOverlay, isOverlay: true }
+  return { element: document.getElementById('q-app') ?? document.body, isOverlay: false }
+}
+
+export function getNavigableElements(scope: HTMLElement = getNavigationScope().element): HTMLElement[] {
   const isNavigable = createNavigableCheck()
   return Array.from(scope.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(el => isNavigable(el))
 }
@@ -174,7 +214,7 @@ export function sortReadingOrder<T extends { rect: Rect }>(items: T[]): T[] {
     const centerY = (item.rect.top + item.rect.bottom) / 2
     const row = rows[rows.length - 1]
 
-    // element belongs to the current row if it's vertical center lies within the row's first element
+    // element belongs to the current row if its vertical center lies within the row's first element
     if (row && centerY >= row.top && centerY <= row.bottom) {
       row.items.push(item)
     } else {
@@ -271,7 +311,7 @@ export function directionalScore(from: Rect, to: Rect, direction: NavigationDire
   return primary + secondary * 3 + centerOffset * 0.1
 }
 
-export function findNextElement(current: HTMLElement, candidates: HTMLElement[], direction: NavigationDirection): HTMLElement | null {
+function pickBestCandidate(current: HTMLElement, candidates: HTMLElement[], direction: NavigationDirection): HTMLElement | null {
   const fromRect = current.getBoundingClientRect()
   let best: HTMLElement | null = null
   let bestScore = Infinity
@@ -289,22 +329,52 @@ export function findNextElement(current: HTMLElement, candidates: HTMLElement[],
   return best
 }
 
+export function findNextElement(current: HTMLElement, candidates: HTMLElement[], direction: NavigationDirection): HTMLElement | null {
+  const isInFixedContainer = createFixedContainerCheck()
+
+  // When navigating within scrolling flow content (e.g. gallery rows), prefer flow targets first so
+  // fixed overlays (like the top-left Back button) do not hijack ArrowUp mid-scroll; fall back to
+  // fixed targets once at the top/bottom edge of the flow content.
+  if (!isInFixedContainer(current)) {
+    const flowCandidates: HTMLElement[] = []
+    const fixedCandidates: HTMLElement[] = []
+    for (const candidate of candidates) {
+      if (isInFixedContainer(candidate)) fixedCandidates.push(candidate)
+      else flowCandidates.push(candidate)
+    }
+
+    const flowMatch = pickBestCandidate(current, flowCandidates, direction)
+    if (flowMatch) return flowMatch
+    return pickBestCandidate(current, fixedCandidates, direction)
+  }
+
+  return pickBestCandidate(current, candidates, direction)
+}
+
 // ---------- focus handling
 
-function getDefaultElement(scope: HTMLElement, candidates: HTMLElement[]): HTMLElement | null {
+function getExplicitDefaultElement(scope: HTMLElement, candidates: HTMLElement[]): HTMLElement | null {
   for (const container of scope.querySelectorAll<HTMLElement>(`[${DEFAULT_FOCUS_ATTRIBUTE}]`)) {
     const selector = container.getAttribute(DEFAULT_FOCUS_ATTRIBUTE)
     const preferred = candidates.find(el => container.contains(el) && (!selector || el.matches(selector) || el.closest(selector) !== null))
     if (preferred) return preferred
   }
-
-  return getReadingOrder(candidates)[0] ?? null
+  return null
 }
 
-function focusElement(el: HTMLElement) {
-  // focusVisible ensures the highlight is shown even if the browser heuristic would not show it
+function getDefaultElement(scope: HTMLElement, candidates: HTMLElement[]): HTMLElement | null {
+  return getExplicitDefaultElement(scope, candidates) ?? getReadingOrder(candidates)[0] ?? null
+}
+
+function focusElement(el: HTMLElement, inOverlay = false) {
+  const isFixed = !inOverlay && createFixedContainerCheck()(el)
   el.focus({ preventScroll: true, focusVisible: true } as FocusOptions)
-  el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' })
+  // center scrolling page flow items so fixed top/bottom controls (e.g. Back button) do not overlap them
+  el.scrollIntoView({
+    block: inOverlay || isFixed ? 'nearest' : 'center',
+    inline: 'nearest',
+    behavior: 'smooth',
+  })
 }
 
 // Quasar components that handle Enter themselves (on keyup), a synthetic click would activate them twice
@@ -316,59 +386,64 @@ function handlesEnterItself(el: HTMLElement): boolean {
   return el.matches(HANDLES_ENTER_ITSELF_SELECTOR)
 }
 
-// pending wait for a lazy item to render, cancelled by the next key press so a late render does not steal the focus
+// pending wait for a lazy item to render, cancelled by the next key press so a late render does not steal focus
 let lazyFocusTimerId: number | undefined
+let pendingPlaceholder: HTMLElement | null = null
 
 function cancelFocusWhenRendered() {
   window.clearTimeout(lazyFocusTimerId)
   lazyFocusTimerId = undefined
+  pendingPlaceholder = null
 }
 
 // wait until the lazy placeholder rendered its content, then focus the first element in it
-function focusWhenRendered(placeholder: HTMLElement) {
+function focusWhenRendered(placeholder: HTMLElement, inOverlay: boolean) {
+  pendingPlaceholder = placeholder
   const start = performance.now()
 
   const tryFocus = () => {
     const rendered = getNavigableElements(placeholder)[0]
     if (rendered) {
       lazyFocusTimerId = undefined
-      focusElement(rendered)
+      pendingPlaceholder = null
+      focusElement(rendered, inOverlay)
     } else if (placeholder.isConnected && performance.now() - start < LAZY_RENDER_TIMEOUT_MS) {
       lazyFocusTimerId = window.setTimeout(tryFocus, LAZY_RENDER_POLL_INTERVAL_MS)
     } else {
       lazyFocusTimerId = undefined
+      pendingPlaceholder = null
     }
   }
 
   lazyFocusTimerId = window.setTimeout(tryFocus, LAZY_RENDER_POLL_INTERVAL_MS)
 }
 
-// Returns the context of the layout registering the keyboard navigation, or null if not within such a layout (e.g. admin).
-export function useKeyboardNavigationContext(): KeyboardNavigationContext | null {
-  return inject(KEYBOARD_NAVIGATION_CONTEXT, null)
+function revealAndFocusPlaceholder(placeholder: HTMLElement, inOverlay: boolean) {
+  placeholder.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' })
+  focusWhenRendered(placeholder, inOverlay)
 }
 
-// `context` is only passed by the layout itself (it cannot inject what it provides), pages get it injected.
-export function useKeyboardNavigationEnabled(context: KeyboardNavigationContext | null = useKeyboardNavigationContext()) {
+// register once globally (in GlobalKeyboardNavigation.vue), controlled by the active route's mode
+export function useKeyboardNavigation(getMode: WatchSource<KeyboardNavigationMode | null>) {
   const configurationStore = useConfigurationStore()
 
-  const isEnabled = () => configurationStore.configuration.hardwareinputoutput?.keyboard_navigation_enabled === true
+  const currentMode = (): KeyboardNavigationMode | null => (typeof getMode === 'function' ? getMode() : getMode.value)
+  const isEnabled = () => currentMode() !== null && configurationStore.configuration.hardwareinputoutput?.keyboard_navigation_enabled === true
 
   // keys assigned to keyboard triggers (take a photo, print, ...) take precedence over navigation
   const isKeyUsedByTrigger = (key: string): boolean => {
-    // triggers are only listened to in the main layout, elsewhere (standalone) the keys are free for navigation
-    if (!context?.triggersActive) return false
+    // triggers are only listened to in the main layout, elsewhere (standalone) all keys are free for navigation
+    if (currentMode() !== 'main') return false
 
     const config = configurationStore.configuration
     if (!config.hardwareinputoutput?.keyboard_input_enabled) return false
 
-    const actionTriggers = Object.values(config.actions).flatMap(actions => actions.map(action => action.trigger))
-    const shareTriggers = config.share.actions.map(action => action.trigger)
+    const actionTriggers = Object.values(config.actions ?? {}).flatMap(actions => actions.map(action => action.trigger))
+    const shareTriggers = (config.share?.actions ?? []).map(action => action.trigger)
 
     return [...actionTriggers, ...shareTriggers].some(trigger => trigger.keyboard_trigger.keycode === key)
   }
 
-  // common checks whether a key event shall be handled for navigation
   const shallHandle = (e: KeyboardEvent): boolean => {
     if (!isEnabled()) return false
     if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return false
@@ -380,13 +455,76 @@ export function useKeyboardNavigationEnabled(context: KeyboardNavigationContext 
     return true
   }
 
-  return { isEnabled, shallHandle }
-}
+  // auto-focus the default element of newly opened dialogs/menus when navigating by keyboard
+  let dialogAutoFocusTimerId: number | undefined
+  const autoFocusedOverlays = new WeakSet<HTMLElement>()
 
-// register in the layouts of the non-admin UI
-export function useKeyboardNavigation(context: KeyboardNavigationContext) {
-  provide(KEYBOARD_NAVIGATION_CONTEXT, context)
-  const { shallHandle } = useKeyboardNavigationEnabled(context)
+  const cancelDialogAutoFocus = () => {
+    window.clearTimeout(dialogAutoFocusTimerId)
+    dialogAutoFocusTimerId = undefined
+  }
+
+  const scheduleDialogAutoFocus = (overlay: HTMLElement) => {
+    if (autoFocusedOverlays.has(overlay)) return
+    autoFocusedOverlays.add(overlay)
+    cancelDialogAutoFocus()
+
+    dialogAutoFocusTimerId = window.setTimeout(() => {
+      dialogAutoFocusTimerId = undefined
+      if (!isEnabled() || !isKeyboardNavigationActive() || !overlay.isConnected) return
+
+      const scope = getNavigationScope()
+      if (!scope.isOverlay || scope.element !== overlay) return
+
+      const candidates = getNavigableElements(overlay)
+      const active = document.activeElement instanceof HTMLElement ? document.activeElement : null
+      const explicitDefault = getExplicitDefaultElement(overlay, candidates)
+      if (explicitDefault) {
+        if (active !== explicitDefault) focusElement(explicitDefault, true)
+        return
+      }
+      if (active && candidates.includes(active)) return
+
+      const defaultElement = getReadingOrder(candidates)[0] ?? null
+      if (defaultElement) focusElement(defaultElement, true)
+    }, DIALOG_AUTOFOCUS_DELAY_MS)
+  }
+
+  // Remember the last focused element per scope so if a button becomes disabled after activation (e.g. a +/- stepper
+  // reaching its limit) and the browser automatically blurs it to <body>, arrow keys still step from its position.
+  let lastFocused: { element: HTMLElement; scope: HTMLElement } | null = null
+
+  const focusInHandler = (e: FocusEvent) => {
+    if (!isEnabled()) return
+    const target = e.target
+    if (!(target instanceof HTMLElement)) return
+    const scope = getNavigationScope()
+    if (scope.element.contains(target)) {
+      lastFocused = { element: target, scope: scope.element }
+    }
+  }
+
+  const runOverride = (key: string): boolean => {
+    const override = overrideStack[overrideStack.length - 1]
+    if (!override) return false
+
+    const handler =
+      key === 'ArrowLeft'
+        ? override.onLeft
+        : key === 'ArrowRight'
+          ? override.onRight
+          : key === 'ArrowUp'
+            ? override.onUp
+            : key === 'ArrowDown'
+              ? override.onDown
+              : key === 'Enter'
+                ? override.onEnter
+                : undefined
+
+    if (!handler) return false
+    handler()
+    return true
+  }
 
   const keyDownHandler = (e: KeyboardEvent) => {
     if (!shallHandle(e)) return
@@ -395,12 +533,25 @@ export function useKeyboardNavigation(context: KeyboardNavigationContext) {
     if (!direction && e.key !== 'Enter') return
 
     setKeyboardNavigationActive(true)
-    cancelFocusWhenRendered()
+    cancelDialogAutoFocus()
 
     const scope = getNavigationScope()
-    const candidates = getNavigableElements(scope)
+
+    // page-level overrides only apply when no dialog/menu overlay is open
+    if (!scope.isOverlay && runOverride(e.key)) {
+      e.preventDefault()
+      cancelFocusWhenRendered()
+      return
+    }
+
+    const candidates = getNavigableElements(scope.element)
     const active = document.activeElement instanceof HTMLElement ? document.activeElement : null
     const activeIsCandidate = active !== null && candidates.includes(active)
+
+    // if a previous lazy navigation is still awaiting render, advance from that placeholder so rapid presses don't stall
+    const pendingOrigin =
+      pendingPlaceholder && pendingPlaceholder.isConnected && scope.element.contains(pendingPlaceholder) ? pendingPlaceholder : null
+    cancelFocusWhenRendered()
 
     if (e.key === 'Enter') {
       if (activeIsCandidate) {
@@ -413,10 +564,10 @@ export function useKeyboardNavigation(context: KeyboardNavigationContext) {
       }
 
       // nothing (or something outside the current scope) focused: select the default element first
-      const defaultElement = getDefaultElement(scope, candidates)
+      const defaultElement = getDefaultElement(scope.element, candidates)
       if (defaultElement) {
         e.preventDefault()
-        focusElement(defaultElement)
+        focusElement(defaultElement, scope.isOverlay)
       }
       return
     }
@@ -424,50 +575,117 @@ export function useKeyboardNavigation(context: KeyboardNavigationContext) {
     // arrow keys
     e.preventDefault()
 
-    if (!activeIsCandidate) {
-      const defaultElement = getDefaultElement(scope, candidates)
-      if (defaultElement) focusElement(defaultElement)
+    // If focus was on an element inside the current scope that just became disabled (e.g. a +/- stepper reaching
+    // its limit — browsers automatically blur disabled elements to <body>), keep it as the spatial anchor instead of
+    // jumping back to the scope's default element.
+    const disabledCandidate =
+      !activeIsCandidate && active !== null && scope.element.contains(active) && isDisabledElement(active)
+        ? active
+        : !activeIsCandidate &&
+            lastFocused !== null &&
+            lastFocused.scope === scope.element &&
+            lastFocused.element.isConnected &&
+            scope.element.contains(lastFocused.element) &&
+            isDisabledElement(lastFocused.element)
+          ? lastFocused.element
+          : null
+    const disabledAnchor = disabledCandidate
+    const origin = pendingOrigin ?? (activeIsCandidate ? active : disabledAnchor)
+
+    if (!origin) {
+      const defaultElement = getDefaultElement(scope.element, candidates)
+      if (defaultElement) focusElement(defaultElement, scope.isOverlay)
       return
     }
 
+    const placeholders = getLazyPlaceholders(scope.element)
+
     if (direction === 'left' || direction === 'right') {
       // not yet rendered lazy items take part in the order, so no item is skipped
-      const placeholders = getLazyPlaceholders(scope)
-      const order = getReadingOrder([...candidates, ...placeholders])
-      const index = order.indexOf(active)
-      // continue with the next/previous element, wrap around at the end/start of the page
-      const target = order[(index + (direction === 'right' ? 1 : -1) + order.length) % order.length]
+      const items = disabledAnchor ? [...candidates, ...placeholders, disabledAnchor] : [...candidates, ...placeholders]
+      const order = getReadingOrder(items)
+      if (order.length <= (disabledAnchor ? 1 : 0)) return
 
-      if (target && placeholders.includes(target)) {
-        // reveal the item so it gets rendered, then select it
-        target.scrollIntoView({ block: 'nearest', behavior: 'instant' })
-        focusWhenRendered(target)
-      } else if (target) {
-        focusElement(target)
+      const index = order.indexOf(origin)
+      if (index === -1) return
+
+      // continue with the next/previous element, wrap around at the end/start of the page
+      const step = direction === 'right' ? 1 : -1
+      let target = order[(index + step + order.length) % order.length]
+      if (target === disabledAnchor) {
+        target = order[(index + step * 2 + order.length) % order.length]
+      }
+
+      if (target && target !== disabledAnchor) {
+        if (placeholders.includes(target)) {
+          revealAndFocusPlaceholder(target, scope.isOverlay)
+        } else {
+          focusElement(target, scope.isOverlay)
+        }
       }
       return
     }
 
-    const next = findNextElement(active, candidates, direction)
+    // up/down spatial navigation (also includes lazy placeholders so ArrowDown reaches unrendered gallery rows)
+    const next = findNextElement(origin, [...candidates, ...placeholders], direction)
     if (next) {
-      focusElement(next)
-    } else if (canScrollFurther(direction)) {
+      if (placeholders.includes(next)) {
+        revealAndFocusPlaceholder(next, scope.isOverlay)
+      } else {
+        focusElement(next, scope.isOverlay)
+      }
+    } else if (!scope.isOverlay && canScrollFurther(direction)) {
       scrollPage(direction)
     }
   }
 
   // touch or mouse input: hide the keyboard focus highlight until the keyboard is used again
-  const pointerDownHandler = () => setKeyboardNavigationActive(false)
+  const pointerDownHandler = () => {
+    cancelDialogAutoFocus()
+    setKeyboardNavigationActive(false)
+  }
+
+  let overlayObserver: MutationObserver | undefined
+
+  watch(
+    () => isEnabled(),
+    enabled => {
+      if (!enabled) {
+        lastFocused = null
+        cancelFocusWhenRendered()
+        cancelDialogAutoFocus()
+        setKeyboardNavigationActive(false)
+      }
+    }
+  )
 
   onMounted(() => {
     window.addEventListener('keydown', keyDownHandler)
+    window.addEventListener('focusin', focusInHandler, { capture: true, passive: true })
     window.addEventListener('pointerdown', pointerDownHandler, { capture: true, passive: true })
+
+    overlayObserver = new MutationObserver(mutations => {
+      if (!isEnabled() || !isKeyboardNavigationActive()) return
+
+      for (const mutation of mutations) {
+        for (const node of mutation.addedNodes) {
+          if (!(node instanceof HTMLElement)) continue
+          const overlay = node.matches(OVERLAY_SELECTOR) ? node : node.querySelector<HTMLElement>(OVERLAY_SELECTOR)
+          if (overlay) scheduleDialogAutoFocus(overlay)
+        }
+      }
+    })
+    overlayObserver.observe(document.body, { childList: true })
   })
 
   onBeforeUnmount(() => {
     window.removeEventListener('keydown', keyDownHandler)
+    window.removeEventListener('focusin', focusInHandler, { capture: true })
     window.removeEventListener('pointerdown', pointerDownHandler, { capture: true })
+    overlayObserver?.disconnect()
+    lastFocused = null
     cancelFocusWhenRendered()
+    cancelDialogAutoFocus()
     setKeyboardNavigationActive(false)
   })
 }

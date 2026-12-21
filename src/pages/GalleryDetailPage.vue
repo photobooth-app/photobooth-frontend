@@ -1,6 +1,5 @@
 <template>
-  <!-- any interaction cancels the auto close countdown: tap/click, or keyboard navigation (focusin, keydown) -->
-  <q-layout view="hhh Lpr ffr" @click="headercountdowntimer = false" @focusin="headercountdowntimer = false" @keydown="headercountdowntimer = false">
+  <q-layout view="hhh Lpr ffr" @click="headercountdowntimer = false">
     <div v-if="currentMediaitem" class="fixed-full">
       <!-- v-if above is guard to hide all content that would fail if no currentMediaitem is avail -->
       <q-header class="bg-primary text-white">
@@ -166,11 +165,19 @@ onBeforeMount(() => {
 watch(route, to => {
   selectedMediaitemId.value = to.params.id as string
 })
+const cancelCountdownOnKeydown = () => {
+  headercountdowntimer.value = false
+}
 onMounted(() => {
   headercountdowntimer.value = props.startTimer
+  if (props.startTimer) {
+    // capture phase catches keys even on controls like QBtn or ReturnButton outside this layout
+    window.addEventListener('keydown', cancelCountdownOnKeydown, { capture: true })
+  }
 })
 onBeforeUnmount(() => {
   unmounted = true
+  window.removeEventListener('keydown', cancelCountdownOnKeydown, { capture: true })
 })
 const onCarouselTransition = (newMediaitemId: string | number) => {
   selectedMediaitemId.value = newMediaitemId as string
