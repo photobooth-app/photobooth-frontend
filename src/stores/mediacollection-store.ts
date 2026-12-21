@@ -72,7 +72,7 @@ export const useMediacollectionStore = defineStore('mediacollection-store', {
     },
     // remove mediaitem from store
     async deleteAllItems() {
-      await remoteProcedureCall('/api/mediacollection/', 'DELETE')
+      await remoteProcedureCall('/api/admin/mediacollection/', 'DELETE')
 
       await this.initStore(true)
       // updated store only on the device invoking the action.

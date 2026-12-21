@@ -438,7 +438,7 @@
             v-close-popup
             :label="$t('BTN_LABEL_RESTART_SERVICE')"
             color="green"
-            @click="remoteProcedureCall('/api/system/systemctl/restart')"
+            @click="remoteProcedureCall('/api/admin/system/systemctl/restart')"
           />
         </q-card-actions>
       </q-card>
@@ -458,7 +458,7 @@
             v-close-popup
             :label="$t('BTN_LABEL_INSTALL_SERVICE')"
             color="green"
-            @click="remoteProcedureCall('/api/system/systemctl/install')"
+            @click="remoteProcedureCall('/api/admin/system/systemctl/install')"
           />
         </q-card-actions>
       </q-card>
@@ -478,7 +478,7 @@
             v-close-popup
             :label="$t('BTN_LABEL_UNINSTALL_SERVICE')"
             color="green"
-            @click="remoteProcedureCall('/api/system/systemctl/uninstall')"
+            @click="remoteProcedureCall('/api/admin/system/systemctl/uninstall')"
           />
         </q-card-actions>
       </q-card>

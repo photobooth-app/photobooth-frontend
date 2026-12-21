@@ -145,12 +145,12 @@
                   </q-card>
 
                   <!-- Captured Images -->
-                  <q-card v-for="(image, image_idx) in images[node_idx]" :key="image_idx" style="width: 250px; height: 100%" class="q-pa-sm" flat>
-                    <q-img loading="lazy" fit="contain" :src="`/api/aquisition/multicam/${image}`" />
+                  <q-card v-for="(image, image_idx) in images[node_idx]" :key="image" style="width: 250px; height: 100%" class="q-pa-sm" flat>
+                    <q-img loading="lazy" fit="contain" :src="imagePreviews[image]" />
 
                     <q-card-actions align="right">
-                      <q-btn flat round color="red" icon="sym_o_delete" @click="images[node_idx].splice(image_idx, 1)" />
-                      <q-btn flat round color="primary" icon="sym_o_download" :to="`/api/aquisition/multicam/${image}`" target="_blank" />
+                      <q-btn flat round color="red" icon="sym_o_delete" @click="removeImage(node_idx, image_idx)" />
+                      <q-btn flat round color="primary" icon="sym_o_download" @click="downloadImage(image)" />
                     </q-card-actions>
                   </q-card>
                 </div>
@@ -215,10 +215,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, ref } from 'vue'
 import { remoteProcedureCall, _fetch } from '@/util/fetch_api'
 
-import { ref } from 'vue'
 import { useConfigurationStore } from '@/stores/configuration-store'
 import type { CalibrationRequest, CharucoBoardDefinition, WigglecamNodes } from '@/dto/generated'
 import CharucoGenerator from '@/components/CharucoGenerator.vue'
@@ -233,15 +232,78 @@ const charucoBoardDefinition = ref<CharucoBoardDefinition>({
   marker_length_mm: 15,
 })
 const images = ref<string[][]>([])
+const imagePreviews = ref<Record<string, string>>({})
 const step = ref(0)
 const loading = ref(false)
 const wigglegramResult = ref<string | null>(null)
+
+async function loadImagePreview(image: string): Promise<string> {
+  const existing = imagePreviews.value[image]
+  if (existing) {
+    return existing
+  }
+
+  const response = await _fetch(`/api/admin/multicamera/file/${image}`)
+  if (!response.ok) {
+    throw new Error(`Error loading image: ${response.status} ${response.statusText}`)
+  }
+
+  const blob = await response.blob()
+  const objectUrl = URL.createObjectURL(blob)
+  imagePreviews.value[image] = objectUrl
+  return objectUrl
+}
+
+function removeImage(nodeIdx: number, imageIdx: number) {
+  const [removed] = images.value[nodeIdx].splice(imageIdx, 1)
+  if (removed && imagePreviews.value[removed]) {
+    URL.revokeObjectURL(imagePreviews.value[removed])
+    delete imagePreviews.value[removed]
+  }
+}
+
+async function downloadImage(image: string) {
+  try {
+    const objectUrl = await loadImagePreview(image)
+    const link = document.createElement('a')
+    link.href = objectUrl
+    link.download = image.split('/').pop() || 'multicam.jpg'
+    link.click()
+  } catch (err) {
+    console.error('Error downloading multicam image:', err)
+    Notify.create({
+      message: String(err),
+      caption: 'Request Error!',
+      color: 'negative',
+    })
+  }
+}
+
+onBeforeUnmount(() => {
+  Object.values(imagePreviews.value).forEach(url => URL.revokeObjectURL(url))
+  if (wigglegramResult.value) {
+    URL.revokeObjectURL(wigglegramResult.value)
+  }
+})
 
 async function capture() {
   try {
     loading.value = true
     const res = await _fetch('/api/aquisition/multicam')
+    if (!res.ok) {
+      throw new Error(`Error capturing multicam images: ${res.status} ${res.statusText}`)
+    }
     const data: string[] = await res.json() // one image per camera
+
+    await Promise.all(
+      data.map(async img => {
+        try {
+          await loadImagePreview(img)
+        } catch (err) {
+          console.error('Error loading multicam preview:', err)
+        }
+      })
+    )
 
     if (images.value.length === 0) {
       images.value = data.map(img => [img])

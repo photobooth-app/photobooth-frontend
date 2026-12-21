@@ -3,7 +3,7 @@
     <q-card class="q-pa-md" flat>
       <div class="row q-gutter-sm">
         <div class="text-h5">{{ $t('log messages') }}</div>
-        <q-btn no-caps outline color="primary" href="/api/debug/log/latest" target="_blank">{{ $t('download logs') }}</q-btn>
+        <q-btn no-caps outline color="primary" :loading="downloading" @click="downloadLogs">{{ $t('download logs') }}</q-btn>
       </div>
 
       <q-markup-table>
@@ -37,10 +37,43 @@
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue'
 import { useMainStore } from '@/stores/main-store'
-import { QBtn } from 'quasar'
+import { _fetch } from '@/util/fetch_api'
+import { Notify, QBtn } from 'quasar'
 
 const store = useMainStore()
+const downloading = ref(false)
+
+async function downloadLogs() {
+  try {
+    downloading.value = true
+    const response = await _fetch('/api/admin/debug/log/latest')
+    if (!response.ok) {
+      throw new Error(`Error: ${response.status} ${response.statusText}`)
+    }
+
+    const blob = await response.blob()
+    const url = URL.createObjectURL(blob)
+    const opened = window.open(url, '_blank')
+    if (!opened) {
+      const link = document.createElement('a')
+      link.href = url
+      link.download = 'latest.log'
+      link.click()
+    }
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  } catch (error) {
+    console.error('Error downloading logs:', error)
+    Notify.create({
+      message: String(error),
+      caption: 'Request Error!',
+      color: 'negative',
+    })
+  } finally {
+    downloading.value = false
+  }
+}
 
 const debugLevelColor = (level: string) => {
   if (level == 'DEBUG') return 'info'
