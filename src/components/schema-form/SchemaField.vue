@@ -21,7 +21,7 @@
           <q-tooltip>{{ $t('This setting is deprecated and may be removed in future versions.') }}</q-tooltip>
         </q-icon>
       </div>
-      <div class="text-grey">{{ form.tr(field.description) }}</div>
+      <div class="text-grey">{{ field.description }}</div>
     </div>
 
     <div class="col">
@@ -160,24 +160,14 @@ const form = inject(formKey)!
 const reveal = ref(false)
 
 const field = computed(() => normalize(props.schema))
-const label = computed(() => form.tr(fieldLabel(field.value, props.name)))
+const label = computed(() => fieldLabel(field.value, props.name))
 const isObjectList = computed(() => field.value.type === 'array' && (field.value.items?.type === 'object' || !!field.value.items?.oneOf))
 const isNumber = computed(() => field.value.type === 'integer' || field.value.type === 'number')
 const isSecret = computed(() => !!field.value.writeOnly || field.value.format === 'password')
 const isSlider = computed(() => !!field.value.ui_schema_extra?.slider && field.value.minimum !== undefined && field.value.maximum !== undefined)
 
 const reference = computed(() => field.value.ui_schema_extra?.reference)
-const referenceItems = computed(() => {
-  const ref = reference.value
-  if (!ref) return []
-  return referenceOptions(props.parent, ref, form.root()).map(option => {
-    // group names and fixed entries come from the schema, the other labels are the user's own names
-    const fixed = !!ref.fixed?.[option.group]?.[option.value]
-    const group = form.tr(option.group)
-    const optionLabel = fixed ? form.tr(option.optionLabel) : option.optionLabel
-    return { ...option, heading: form.tr(option.heading), optionLabel, label: [group, optionLabel].filter(Boolean).join(' · ') }
-  })
-})
+const referenceItems = computed(() => (reference.value ? referenceOptions(props.parent, reference.value, form.root()) : []))
 const referenceText = computed(() => {
   const selected = referenceItems.value.find(item => item.value === model.value)
   if (!selected) return t('Missing selection')

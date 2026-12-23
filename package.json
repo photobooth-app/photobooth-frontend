@@ -11,7 +11,6 @@
     "typecheck": "vue-tsc --noEmit",
     "format": "oxfmt",
     "generate-types": "openapi-ts --no-log-file",
-    "sync-config-texts": "node -e \"require('fs').copyFileSync('../photobooth-app/src/photobooth/services/config/config_texts.en-US.json', 'src/i18n/config/en-US.json')\"",
     "test": "echo \"No test specified\" && exit 0",
     "dev": "quasar dev",
     "build": "quasar build",

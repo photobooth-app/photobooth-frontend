@@ -3,10 +3,10 @@
     <div v-if="title">{{ title }}</div>
     <div v-if="form.errors.value[path]" class="text-negative text-caption">{{ form.errors.value[path] }}</div>
     <q-tabs :model-value="selected" dense no-caps align="justify" active-color="primary" @update:model-value="select">
-      <q-tab v-for="(variant, index) in schema.oneOf" :key="index" :name="index" :label="form.tr(variant.title)" :disable="disable" />
+      <q-tab v-for="(variant, index) in schema.oneOf" :key="index" :name="index" :label="variant.title" :disable="disable" />
     </q-tabs>
     <q-card v-if="selected >= 0" flat class="q-pa-md">
-      <div v-if="schema.oneOf![selected].description" class="text-grey q-mb-md">{{ form.tr(schema.oneOf![selected].description) }}</div>
+      <div v-if="schema.oneOf![selected].description" class="text-grey q-mb-md">{{ schema.oneOf![selected].description }}</div>
       <!-- the key resets state like open list entries when the variant changes -->
       <SchemaObject :key="selected" v-model="model as Obj" :schema="schema.oneOf![selected]" :path="path" :disable="disable" />
     </q-card>

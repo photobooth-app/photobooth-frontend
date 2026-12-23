@@ -25,7 +25,7 @@ export interface Schema {
   list_api?: string
   computeIntense?: boolean
   deprecated?: boolean
-  ui_schema_extra?: FieldOptions & { slider?: boolean; enabled_if?: string }
+  ui_schema_extra?: FieldOptions & { slider?: boolean; enabled_if?: string; label?: string }
   /** set by normalize() */
   nullable?: boolean
 }
@@ -38,8 +38,6 @@ export const formKey: InjectionKey<{
   root: () => unknown
   /** path to reveal, lists open the entry leading to it */
   target: Ref<string | undefined>
-  /** translates texts coming from the backend */
-  tr: (text?: string) => string
 }> = Symbol('schema form')
 
 export const joinPath = (path: string, key: string | number) => (path ? `${path}.${key}` : String(key))
@@ -92,14 +90,14 @@ export function defaultValue(schema: Schema): unknown {
 }
 
 /** first visible text or number of a list entry, prefixed with the variant title for tagged unions */
-export function itemLabel(schema: Schema, value: unknown, tr: (text?: string) => string): string {
+export function itemLabel(schema: Schema, value: unknown): string {
   const variant = schema.oneOf?.[variantIndex(schema, value)]
   const found = Object.entries((variant ?? schema).properties ?? {})
     .map(([name, field]) => [name, normalize(field)] as const)
     .find(([, f]) => !isHidden(f) && !f.ui_schema_extra?.reference && ['string', 'integer', 'number'].includes(f.type!))
   let text = found ? `${((value as Obj)?.[found[0]] as string | number | undefined) ?? ''}` : ''
   if (found?.[1].format === 'file-path') text = text.split(/[\\/]/).pop()!
-  return [tr(variant?.title), text].filter(Boolean).join(': ')
+  return [variant?.title, text].filter(Boolean).join(': ')
 }
 
 /** Pydantic inserts the tag of a discriminated union into loc. The form path does not contain it. */

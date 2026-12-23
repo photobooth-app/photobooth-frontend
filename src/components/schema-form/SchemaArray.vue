@@ -2,7 +2,7 @@
   <div :data-config-path="path" class="q-mb-md">
     <div class="text-h6">{{ title }}</div>
     <div v-if="form.errors.value[path]" class="text-negative">{{ form.errors.value[path] }}</div>
-    <div class="text-grey">{{ form.tr(schema.description) }}</div>
+    <div class="text-grey">{{ schema.description }}</div>
 
     <template v-for="(row, index) in rows" :key="keys[index]">
       <q-btn
@@ -120,7 +120,7 @@ watch(
 const labels = computed(() => {
   const key = Object.keys(fields.value).find(name => fields.value[name].ui_schema_extra?.reference?.sources)
   return rows.value.map((row, index) => {
-    const own = itemLabel(props.schema.items!, row, form.tr)
+    const own = itemLabel(props.schema.items!, row)
     if (!key) return own || String(index)
     // triggers: "input · event → action"
     const options = referenceOptions(undefined, fields.value[key].ui_schema_extra!.reference!, form.root())

@@ -1,22 +1,15 @@
 <template>
   <q-page padding>
     <q-tabs :model-value="section" no-caps mobile-arrows dense align="left" @update:model-value="openSection">
-      <q-tab
-        v-for="name in configurables"
-        :key="name"
-        :name="name"
-        :disable="saving"
-        :label="tr(sectionLabel(name))"
-        style="text-transform: capitalize"
-      />
+      <q-tab v-for="name in configurables" :key="name" :name="name" :disable="saving" :label="labels[name] ?? sectionLabel(name)" />
     </q-tabs>
 
     <q-layout v-if="!loading && !loadFailed">
       <q-drawer v-model="drawer" side="left" :width="250" :breakpoint="800">
         <q-scroll-area class="fit">
           <q-list>
-            <q-item v-for="[name] in groups" :key="name" v-ripple clickable :active="name === group" @click="openGroup(name)">
-              <q-item-section style="text-transform: capitalize">{{ tr(sectionLabel(name)) }}</q-item-section>
+            <q-item v-for="[name, field] in groups" :key="name" v-ripple clickable :active="name === group" @click="openGroup(name)">
+              <q-item-section>{{ field.ui_schema_extra?.label ?? sectionLabel(name) }}</q-item-section>
               <q-item-section v-if="hasErrorsBelow(errors, name)" side>
                 <q-icon name="sym_o_error" color="negative" />
               </q-item-section>
@@ -129,19 +122,20 @@ import { useRoute, useRouter } from 'vue-router'
 import type { ValidationDetail } from '@/components/form/util/validator'
 import { errorPath, formKey, hasErrorsBelow, isHidden, type Obj, type Schema } from '@/components/schema-form/schema'
 import SchemaField from '@/components/schema-form/SchemaField.vue'
-import { useConfigTexts } from '@/components/schema-form/texts'
 import { useConfigurationStore } from '@/stores/configuration-store'
 import { UnauthorizedError } from '@/util/auth'
 import { _fetch } from '@/util/fetch_api'
 
 const route = useRoute()
 const router = useRouter()
-const { t } = useI18n()
-const tr = useConfigTexts()
+// the backend translates the texts of the schema and its messages
+const { t, locale } = useI18n()
+const lang = () => `lang=${encodeURIComponent(locale.value)}`
 const configurationStore = useConfigurationStore()
 const reload = useLocalStorage('autoReloadServicesOnSave', true)
 
 const configurables = ref<string[]>([])
+const labels = ref<Record<string, string>>({})
 const section = computed(() => (route.params.section as string) || 'app')
 const schema = shallowRef<Schema>({})
 const configuration = ref<Obj>({})
@@ -153,7 +147,7 @@ const drawer = ref(true)
 const target = ref<string>()
 const issueMenu = useTemplateRef<QMenu>('issueMenu')
 
-// "photobooth.plugins.gpio_lights" -> "gpio lights"
+// for configurations without a label: "photobooth.plugins.gpio_lights" -> "gpio lights"
 const sectionLabel = (name: string) => name.split('.').pop()!.replace(/_/g, ' ')
 const groups = computed(() => Object.entries(schema.value.properties ?? {}).filter(([, field]) => !isHidden(field)))
 const group = computed(() => (route.params.group as string) || groups.value[0]?.[0])
@@ -177,7 +171,7 @@ interface Issue {
 }
 const rejected = shallowRef<{ data: Obj; issues: Issue[] }>({ data: {}, issues: [] })
 
-// Pydantic builds these from a type and parameters, everything else is looked up by its English text.
+// Pydantic builds these from a type and parameters, the backend translates its own messages.
 const templates: Record<string, string> = {
   less_than_equal: 'Input should be less than or equal to {le}',
   less_than: 'Input should be less than {lt}',
@@ -193,7 +187,7 @@ const templates: Record<string, string> = {
   too_long: 'At most {max_length} entries are allowed',
   missing: 'Field required',
 }
-const translateError = ({ type, msg, ctx }: ServerError) => (templates[type] ? t(templates[type], ctx ?? {}) : tr(msg))
+const translateError = ({ type, msg, ctx }: ServerError) => (templates[type] ? t(templates[type], ctx ?? {}) : msg)
 
 const errors = computed(() => {
   const { data, issues } = rejected.value
@@ -202,7 +196,7 @@ const errors = computed(() => {
 })
 const issues = computed(() => Object.entries(errors.value))
 
-provide(formKey, { errors, root: () => configuration.value, target, tr })
+provide(formKey, { errors, root: () => configuration.value, target })
 
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
 
@@ -243,7 +237,7 @@ function reportError(error: unknown, message: string) {
 
 onBeforeMount(async () => {
   try {
-    configurables.value = await getJson('/api/admin/config/list')
+    ;[configurables.value, labels.value] = await Promise.all([getJson('/api/admin/config/list'), getJson(`/api/admin/config/labels?${lang()}`)])
   } catch (error) {
     reportError(error, t('Could not load configuration list.'))
   }
@@ -263,7 +257,7 @@ async function load() {
   try {
     if (pendingWrite) await pendingWrite
     if (request !== revision) return
-    const [nextSchema, data] = await Promise.all([getJson(url + '/schema'), getJson(url)])
+    const [nextSchema, data] = await Promise.all([getJson(`${url}/schema?${lang()}`), getJson(url)])
     if (request !== revision) return
     schema.value = nextSchema
     configuration.value = data
@@ -291,7 +285,7 @@ async function save(reset: boolean) {
   try {
     pendingWrite = reset
       ? _fetch(url, { method: 'DELETE' })
-      : _fetch(`${url}?reload=${apply}`, {
+      : _fetch(`${url}?reload=${apply}&${lang()}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(data),
