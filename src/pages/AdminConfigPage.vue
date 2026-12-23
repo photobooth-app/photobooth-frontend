@@ -66,13 +66,7 @@
             </q-list>
           </q-menu>
         </q-btn>
-        <q-btn
-          no-caps
-          :disable="saving || loading || loadFailed"
-          class="q-ml-sm"
-          :label="$t('BTN_LABEL_RESET_CONFIG')"
-          @click="confirmReset = true"
-        />
+        <q-btn no-caps :disable="saving || loading || loadFailed" class="q-ml-sm" :label="$t('BTN_LABEL_RESET_CONFIG')" @click="askReset" />
         <q-btn no-caps :disable="saving || loading" class="q-ml-sm" :label="$t('BTN_LABEL_RELOAD_CONFIG')" @click="load" />
         <div class="q-ml-sm column">
           <q-toggle v-model="reload" :disable="saving" :label="$t('Apply')">
@@ -89,25 +83,6 @@
         </div>
       </div>
     </q-page-sticky>
-
-    <q-dialog v-model="confirmReset">
-      <q-card class="q-pa-sm" style="min-width: 350px" flat>
-        <q-card-section class="row items-center" style="flex-wrap: nowrap">
-          <q-avatar icon="sym_o_delete" color="negative" text-color="white" />
-          <p class="q-ml-sm">
-            {{
-              $t('Are you sure that you want to delete the configuration for {selected_configuration} and reset to the defaults?', {
-                selected_configuration: section,
-              })
-            }}
-          </p>
-        </q-card-section>
-        <q-card-actions align="right">
-          <q-btn v-close-popup no-caps flat :label="$t('BTN_LABEL_CANCEL')" color="primary" />
-          <q-btn v-close-popup no-caps :label="$t('yes, reset')" color="negative" @click="save(true)" />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
   </q-page>
 </template>
 
@@ -123,6 +98,7 @@ import { errorPath, formKey, hasErrorsBelow, isHidden, type Obj, type Schema } f
 import SchemaField from '@/components/schema-form/SchemaField.vue'
 import { useConfigurationStore } from '@/stores/configuration-store'
 import { UnauthorizedError } from '@/util/auth'
+import { confirm } from '@/util/confirm'
 import { _fetch } from '@/util/fetch_api'
 
 const route = useRoute()
@@ -141,7 +117,6 @@ const configuration = ref<Obj>({})
 const loading = ref(true)
 const loadFailed = ref(false)
 const saving = ref(false)
-const confirmReset = ref(false)
 const drawer = ref(true)
 const target = ref<string>()
 const issueMenu = useTemplateRef<QMenu>('issueMenu')
@@ -251,7 +226,6 @@ let pendingWrite: Promise<Response> | undefined
 async function load() {
   const request = ++revision
   const url = `/api/admin/config/${section.value}`
-  confirmReset.value = false
   target.value = undefined
   rejected.value = { data: {}, issues: [] }
   loading.value = true
@@ -273,6 +247,13 @@ async function load() {
 }
 // the router keeps the page while it is left, then there is nothing to load
 watch(section, () => route.name === 'config' && load(), { immediate: true })
+
+async function askReset() {
+  const message = t('Are you sure that you want to delete the configuration for {selected_configuration} and reset to the defaults?', {
+    selected_configuration: section.value,
+  })
+  if (await confirm({ icon: 'sym_o_settings_backup_restore', message, ok: t('yes, reset'), danger: true })) await save(true)
+}
 
 async function save(reset: boolean) {
   await nextTick()

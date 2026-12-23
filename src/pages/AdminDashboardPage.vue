@@ -9,10 +9,34 @@
               <q-item-section>
                 <q-item-label caption>{{ $t('Host') }}</q-item-label>
                 <q-item-label>
-                  <q-btn no-caps flat color="green" :label="$t('Reboot Host')" @click="confirm_reboot_host = true" />
+                  <q-btn
+                    no-caps
+                    flat
+                    color="green"
+                    :label="$t('Reboot Host')"
+                    @click="
+                      confirmCall('/api/system/host/reboot', {
+                        icon: 'sym_o_restart_alt',
+                        message: $t('MSG_CONFIRM_REBOOT'),
+                        ok: $t('BTN_LABEL_REBOOT'),
+                      })
+                    "
+                  />
                 </q-item-label>
                 <q-item-label>
-                  <q-btn no-caps flat color="green" :label="$t('Shutdown Host')" @click="confirm_shutdown_host = true" />
+                  <q-btn
+                    no-caps
+                    flat
+                    color="green"
+                    :label="$t('Shutdown Host')"
+                    @click="
+                      confirmCall('/api/system/host/shutdown', {
+                        icon: 'sym_o_power_settings_new',
+                        message: $t('MSG_CONFIRM_SHUTDOWN'),
+                        ok: $t('BTN_LABEL_SHUTDOWN'),
+                      })
+                    "
+                  />
                 </q-item-label>
               </q-item-section>
             </q-item>
@@ -21,7 +45,19 @@
               <q-item-section>
                 <q-item-label caption>{{ $t('Service') }}</q-item-label>
                 <q-item-label>
-                  <q-btn no-caps flat color="green" :label="$t('Reload services')" @click="confirm_reload_service = true" />
+                  <q-btn
+                    no-caps
+                    flat
+                    color="green"
+                    :label="$t('Reload services')"
+                    @click="
+                      confirmCall('/api/system/service/reload', {
+                        icon: 'sym_o_restart_alt',
+                        message: $t('You sure to reload the services?'),
+                        ok: $t('BTN_LABEL_RELOAD_SERVICE'),
+                      })
+                    "
+                  />
                 </q-item-label>
               </q-item-section>
             </q-item>
@@ -30,13 +66,49 @@
               <q-item-section>
                 <q-item-label caption>{{ $t('Systemctl (Linux only)') }}</q-item-label>
                 <q-item-label>
-                  <q-btn no-caps flat color="green" :label="$t('install systemctl service')" @click="confirm_install_systemctl = true" />
+                  <q-btn
+                    no-caps
+                    flat
+                    color="green"
+                    :label="$t('install systemctl service')"
+                    @click="
+                      confirmCall('/api/admin/system/systemctl/install', {
+                        icon: 'sym_o_add_circle',
+                        message: $t('MSG_CONFIRM_INSTALL_SERVICE'),
+                        ok: $t('BTN_LABEL_INSTALL_SERVICE'),
+                      })
+                    "
+                  />
                 </q-item-label>
                 <q-item-label>
-                  <q-btn no-caps flat color="green" :label="$t('uninstall systemctl service')" @click="confirm_uninstall_systemctl = true" />
+                  <q-btn
+                    no-caps
+                    flat
+                    color="green"
+                    :label="$t('uninstall systemctl service')"
+                    @click="
+                      confirmCall('/api/admin/system/systemctl/uninstall', {
+                        icon: 'sym_o_cancel',
+                        message: $t('MSG_CONFIRM_UNINSTALL_SERVICE'),
+                        ok: $t('BTN_LABEL_UNINSTALL_SERVICE'),
+                      })
+                    "
+                  />
                 </q-item-label>
                 <q-item-label>
-                  <q-btn no-caps flat color="green" :label="$t('restart systemctl service')" @click="confirm_restart_systemctl = true" />
+                  <q-btn
+                    no-caps
+                    flat
+                    color="green"
+                    :label="$t('restart systemctl service')"
+                    @click="
+                      confirmCall('/api/admin/system/systemctl/restart', {
+                        icon: 'sym_o_restart_alt',
+                        message: $t('MSG_CONFIRM_RESTART_SERVICE'),
+                        ok: $t('BTN_LABEL_RESTART_SERVICE'),
+                      })
+                    "
+                  />
                 </q-item-label>
               </q-item-section>
             </q-item>
@@ -288,8 +360,21 @@
         </q-card-section>
         <q-separator />
         <q-card-actions align="right" vertical>
-          <q-btn no-caps flat color="green" :label="$t('BTN_LABEL_DELETE_ALL_MEDIA_FILES')" @click="confirm_delete_all = true" />
-          <q-btn no-caps flat color="green" :label="$t('Clear recycle directory')" @click="confirm_clear_recycle_directory = true" />
+          <q-btn no-caps flat color="green" :label="$t('BTN_LABEL_DELETE_ALL_MEDIA_FILES')" @click="deleteAllMedia" />
+          <q-btn
+            no-caps
+            flat
+            color="green"
+            :label="$t('Clear recycle directory')"
+            @click="
+              confirmCall('/api/admin/files/clearrecycledir', {
+                icon: 'sym_o_delete',
+                message: $t('Are you sure to clear the recycle directory?'),
+                ok: $t('Yes, delete'),
+                danger: true,
+              })
+            "
+          />
         </q-card-actions>
       </q-card>
 
@@ -334,7 +419,7 @@
                     color="green"
                     icon="sym_o_history"
                     :aria-label="$t('Reset usage for {name}', { name: entry.label })"
-                    @click="displayResetStatsConfirm(entry.action_id)"
+                    @click="resetStats(entry.action_id)"
                   />
                 </q-item-section>
                 <q-item-section side>{{ entry.count }}</q-item-section>
@@ -344,7 +429,7 @@
         </q-card-section>
         <q-separator />
         <q-card-actions align="right">
-          <q-btn no-caps flat color="green" label="Reset all" @click="displayResetStatsConfirm('')" />
+          <q-btn no-caps flat color="green" label="Reset all" @click="resetStats('')" />
         </q-card-actions>
       </q-card>
 
@@ -365,180 +450,17 @@
                 </q-item-label>
               </q-item-section>
               <q-item-section side>
-                <q-btn flat color="green" icon="sym_o_history" @click="displayResetLimitsConfirm(entry.action_id)" />
+                <q-btn flat color="green" icon="sym_o_history" @click="resetLimits(entry.action_id)" />
               </q-item-section>
             </q-item>
           </q-list>
         </q-card-section>
         <q-separator />
         <q-card-actions align="right">
-          <q-btn no-caps flat color="green" label="Reset all" @click="displayResetLimitsConfirm('')" />
+          <q-btn no-caps flat color="green" label="Reset all" @click="resetLimits('')" />
         </q-card-actions>
       </q-card>
     </div>
-    <q-dialog v-model="confirm_reboot_host">
-      <q-card class="q-pa-sm" style="min-width: 350px" flat>
-        <q-card-section class="row items-center" style="flex-wrap: nowrap">
-          <q-avatar icon="sym_o_restart_alt" color="green" text-color="white" />
-          <span class="q-ml-sm">{{ $t('MSG_CONFIRM_REBOOT') }}</span>
-        </q-card-section>
-
-        <q-card-actions align="right">
-          <q-btn no-caps v-close-popup flat :label="$t('BTN_LABEL_CANCEL')" />
-          <q-btn no-caps v-close-popup :label="$t('BTN_LABEL_REBOOT')" color="green" @click="remoteProcedureCall('/api/system/host/reboot')" />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
-
-    <q-dialog v-model="confirm_shutdown_host">
-      <q-card class="q-pa-sm" style="min-width: 350px" flat>
-        <q-card-section class="row items-center" style="flex-wrap: nowrap">
-          <q-avatar icon="sym_o_power_settings_new" color="green" text-color="white" />
-          <span class="q-ml-sm">{{ $t('MSG_CONFIRM_SHUTDOWN') }}</span>
-        </q-card-section>
-
-        <q-card-actions align="right">
-          <q-btn no-caps v-close-popup flat :label="$t('BTN_LABEL_CANCEL')" />
-          <q-btn no-caps v-close-popup :label="$t('BTN_LABEL_SHUTDOWN')" color="green" @click="remoteProcedureCall('/api/system/host/shutdown')" />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
-
-    <q-dialog v-model="confirm_reload_service">
-      <q-card class="q-pa-sm" style="min-width: 350px" flat>
-        <q-card-section class="row items-center" style="flex-wrap: nowrap">
-          <q-avatar icon="sym_o_restart_alt" color="green" text-color="white" />
-          <span class="q-ml-sm">{{ $t('You sure to reload the services?') }}</span>
-        </q-card-section>
-
-        <q-card-actions align="right">
-          <q-btn no-caps v-close-popup flat :label="$t('BTN_LABEL_CANCEL')" />
-          <q-btn
-            no-caps
-            v-close-popup
-            :label="$t('BTN_LABEL_RELOAD_SERVICE')"
-            color="green"
-            @click="remoteProcedureCall('/api/system/service/reload')"
-          />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
-
-    <q-dialog v-model="confirm_restart_systemctl">
-      <q-card class="q-pa-sm" style="min-width: 350px" flat>
-        <q-card-section class="row items-center" style="flex-wrap: nowrap">
-          <q-avatar icon="sym_o_restart_alt" color="green" text-color="white" />
-          <span class="q-ml-sm">{{ $t('MSG_CONFIRM_RESTART_SERVICE') }}</span>
-        </q-card-section>
-
-        <q-card-actions align="right">
-          <q-btn no-caps v-close-popup flat :label="$t('BTN_LABEL_CANCEL')" />
-          <q-btn
-            no-caps
-            v-close-popup
-            :label="$t('BTN_LABEL_RESTART_SERVICE')"
-            color="green"
-            @click="remoteProcedureCall('/api/admin/system/systemctl/restart')"
-          />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
-
-    <q-dialog v-model="confirm_install_systemctl">
-      <q-card class="q-pa-sm" style="min-width: 350px" flat>
-        <q-card-section class="row items-center" style="flex-wrap: nowrap">
-          <q-avatar icon="sym_o_add_circle" color="green" text-color="white" />
-          <span class="q-ml-sm">{{ $t('MSG_CONFIRM_INSTALL_SERVICE') }}</span>
-        </q-card-section>
-
-        <q-card-actions align="right">
-          <q-btn no-caps v-close-popup flat :label="$t('BTN_LABEL_CANCEL')" />
-          <q-btn
-            no-caps
-            v-close-popup
-            :label="$t('BTN_LABEL_INSTALL_SERVICE')"
-            color="green"
-            @click="remoteProcedureCall('/api/admin/system/systemctl/install')"
-          />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
-
-    <q-dialog v-model="confirm_uninstall_systemctl">
-      <q-card class="q-pa-sm" style="min-width: 350px" flat>
-        <q-card-section class="row items-center" style="flex-wrap: nowrap">
-          <q-avatar icon="sym_o_cancel" color="green" text-color="white" />
-          <span class="q-ml-sm">{{ $t('MSG_CONFIRM_UNINSTALL_SERVICE') }}</span>
-        </q-card-section>
-
-        <q-card-actions align="right">
-          <q-btn no-caps v-close-popup flat :label="$t('BTN_LABEL_CANCEL')" />
-          <q-btn
-            no-caps
-            v-close-popup
-            :label="$t('BTN_LABEL_UNINSTALL_SERVICE')"
-            color="green"
-            @click="remoteProcedureCall('/api/admin/system/systemctl/uninstall')"
-          />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
-
-    <q-dialog v-model="confirm_reset_stats_counter">
-      <q-card class="q-pa-sm" flat>
-        <q-card-section class="row items-center" style="flex-wrap: nowrap">
-          <q-avatar icon="sym_o_history" color="green" text-color="white" />
-          <span class="q-ml-sm">{{ $t('Are you sure you want to reset the usage statistics counter?') }}</span>
-        </q-card-section>
-
-        <q-card-actions align="right">
-          <q-btn no-caps v-close-popup flat :label="$t('BTN_LABEL_CANCEL')" />
-          <q-btn no-caps v-close-popup :label="$t('yes, reset')" color="negative" @click="actionResetStatsConfirmed()" />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
-
-    <q-dialog v-model="confirm_reset_limits_counter">
-      <q-card class="q-pa-sm" flat>
-        <q-card-section class="row items-center" style="flex-wrap: nowrap">
-          <q-avatar icon="sym_o_history" color="green" text-color="white" />
-          <span class="q-ml-sm">{{ $t('Are you sure you want to reset the share limits counter?') }}</span>
-        </q-card-section>
-
-        <q-card-actions align="right">
-          <q-btn no-caps v-close-popup flat :label="$t('BTN_LABEL_CANCEL')" />
-          <q-btn no-caps v-close-popup :label="$t('yes, reset')" color="negative" @click="actionResetLimitsConfirmed()" />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
-
-    <q-dialog v-model="confirm_delete_all">
-      <q-card class="q-pa-sm" flat>
-        <q-card-section class="row items-center" style="flex-wrap: nowrap">
-          <q-avatar icon="sym_o_delete" color="green" text-color="white" />
-          <span class="q-ml-sm">{{ $t('MSG_CONFIRM_DELETE_ALL_MEDIA_FILES') }}</span>
-        </q-card-section>
-
-        <q-card-actions align="right">
-          <q-btn no-caps v-close-popup flat :label="$t('BTN_LABEL_CANCEL')" />
-          <q-btn no-caps v-close-popup :label="$t('Yes, delete')" color="negative" @click="mediacollectionStore.deleteAllItems()" />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
-
-    <q-dialog v-model="confirm_clear_recycle_directory">
-      <q-card class="q-pa-sm" flat>
-        <q-card-section class="row items-center" style="flex-wrap: nowrap">
-          <q-avatar icon="sym_o_delete" color="green" text-color="white" />
-          <span class="q-ml-sm">{{ $t('Are you sure to clear the recycle directory?') }}</span>
-        </q-card-section>
-
-        <q-card-actions align="right">
-          <q-btn no-caps v-close-popup flat :label="$t('BTN_LABEL_CANCEL')" />
-          <q-btn no-caps v-close-popup :label="$t('Yes, delete')" color="negative" @click="remoteProcedureCall('/api/admin/files/clearrecycledir')" />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
   </q-page>
 </template>
 
@@ -548,12 +470,13 @@ import { uniqueLabels } from '@/components/schema-form/references'
 import type { UsageStatsPublic } from '@/dto/generated'
 import { useMediacollectionStore } from '@/stores/mediacollection-store'
 import { useMainStore } from '@/stores/main-store'
+import { confirm, type ConfirmOptions } from '@/util/confirm'
 import { remoteProcedureCall } from '@/util/fetch_api.js'
 import { useI18n } from 'vue-i18n'
 import { getLanguageName, preferredLanguages, enableInContextTranslation } from '@/boot/i18n'
 import DashboardGenericStatsCard from '@/components/DashboardGenericStatsCard.vue'
 
-const { locale } = useI18n({ useScope: 'global' })
+const { locale, t } = useI18n({ useScope: 'global' })
 const store = useMainStore()
 const mediacollectionStore = useMediacollectionStore()
 function labeledCounters<T extends { action: string; action_id: string }>(rows: T[]) {
@@ -579,35 +502,31 @@ const usageGroups = computed(() => {
     }
   }).sort((a, b) => a.type.localeCompare(b.type))
 })
-const selectedActionId = ref('')
-const confirm_reset_limits_counter = ref(false)
-const confirm_reset_stats_counter = ref(false)
-const confirm_reboot_host = ref(false)
-const confirm_shutdown_host = ref(false)
-const confirm_reload_service = ref(false)
-const confirm_restart_systemctl = ref(false)
-const confirm_install_systemctl = ref(false)
-const confirm_uninstall_systemctl = ref(false)
-const confirm_delete_all = ref(false)
-const confirm_clear_recycle_directory = ref(false)
 const builddate = new Date(import.meta.env.BUILD_DATE).toLocaleString()
 
-const displayResetLimitsConfirm = (actionId: string) => {
-  selectedActionId.value = actionId
-  confirm_reset_limits_counter.value = true
+async function confirmCall(url: string, options: ConfirmOptions) {
+  if (await confirm(options)) remoteProcedureCall(url)
 }
 
-const displayResetStatsConfirm = (actionId: string) => {
-  selectedActionId.value = actionId
-  confirm_reset_stats_counter.value = true
-}
-const actionResetStatsConfirmed = () => {
-  remoteProcedureCall('/api/admin/information/cntr/reset/' + selectedActionId.value)
-  confirm_reset_stats_counter.value = false
-}
-const actionResetLimitsConfirmed = () => {
-  remoteProcedureCall('/api/admin/share/cntr/reset/' + selectedActionId.value)
-  confirm_reset_limits_counter.value = false
+// an empty ID resets all counters
+const resetStats = (actionId: string) =>
+  confirmCall(`/api/admin/information/cntr/reset/${actionId}`, {
+    icon: 'sym_o_history',
+    message: t('Are you sure you want to reset the usage statistics counter?'),
+    ok: t('yes, reset'),
+    danger: true,
+  })
+const resetLimits = (actionId: string) =>
+  confirmCall(`/api/admin/share/cntr/reset/${actionId}`, {
+    icon: 'sym_o_history',
+    message: t('Are you sure you want to reset the share limits counter?'),
+    ok: t('yes, reset'),
+    danger: true,
+  })
+
+async function deleteAllMedia() {
+  const options = { icon: 'sym_o_delete', message: t('MSG_CONFIRM_DELETE_ALL_MEDIA_FILES'), ok: t('Yes, delete'), danger: true }
+  if (await confirm(options)) mediacollectionStore.deleteAllItems()
 }
 
 // Computed filtering logic

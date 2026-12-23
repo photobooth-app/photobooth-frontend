@@ -85,19 +85,6 @@
       </template>
 
       <template #top-left>
-        <q-dialog v-model="confirm_delete">
-          <q-card class="q-pa-sm" style="min-width: 350px" flat>
-            <q-card-section class="row items-center" style="flex-wrap: nowrap">
-              <q-avatar icon="sym_o_delete" color="negative" text-color="white" />
-              <span class="q-ml-sm">{{ $t('Are you sure you want to delete the selected files and subfolders?') }}</span>
-            </q-card-section>
-
-            <q-card-actions align="right">
-              <q-btn no-caps v-close-popup flat :label="$t('BTN_LABEL_CANCEL')" color="primary" />
-              <q-btn no-caps v-close-popup :label="$t('Yes, delete')" color="negative" @click="deleteItems(selected)" />
-            </q-card-actions>
-          </q-card>
-        </q-dialog>
         <div>
           <q-btn no-caps :disable="folder_loading" :label="$t('BTN_LABEL_FILES_NEW_FOLDER')" @click="dialog_create_new_folder = true" />
           <q-btn no-caps class="q-ml-sm" :disable="folder_loading" :label="$t('BTN_LABEL_FILES_UPLOAD_FILE')" @click="dialog_upload_files = true" />
@@ -108,7 +95,7 @@
             color="negative"
             :disable="selected.length == 0"
             :label="$t('BTN_LABEL_FILES_DELETE_SELECTED')"
-            @click="confirm_delete = true"
+            @click="askDelete"
           />
         </div>
       </template>
@@ -127,10 +114,13 @@
 <script setup lang="ts">
 import { ref, onMounted, computed, watch } from 'vue'
 import { format, useQuasar } from 'quasar'
+import { useI18n } from 'vue-i18n'
 import { _fetch } from '@/util/fetch_api'
 import { getAccessToken } from '@/util/auth'
+import { confirm } from '@/util/confirm'
 
 const $q = useQuasar()
+const { t } = useI18n()
 
 export declare type AlignType = 'left' | 'center' | 'right'
 export interface PathListItem {
@@ -179,7 +169,6 @@ const selected = ref([])
 const filter = ref('')
 const dialog_create_new_folder = ref(false)
 const new_folder_name = ref('')
-const confirm_delete = ref(false)
 const dialog_upload_files = ref(false)
 const pagination = ref({ rowsPerPage: 0 }) // force display all so virtual scrolling works best
 
@@ -297,6 +286,11 @@ async function getZip(selected: PathListItem[] = []) {
       color: 'negative',
     })
   }
+}
+
+async function askDelete() {
+  const message = t('Are you sure you want to delete the selected files and subfolders?')
+  if (await confirm({ icon: 'sym_o_delete', message, ok: t('Yes, delete'), danger: true })) deleteItems(selected.value)
 }
 
 async function deleteItems(selected = []) {

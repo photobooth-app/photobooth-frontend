@@ -102,19 +102,6 @@
         </q-expansion-item>
       </div>
     </div>
-
-    <q-dialog v-model="confirmRemove">
-      <q-card class="q-pa-sm" style="min-width: 350px" flat>
-        <q-card-section class="row items-center" style="flex-wrap: nowrap">
-          <q-avatar icon="sym_o_delete" color="negative" text-color="white" />
-          <span class="q-ml-sm">{{ $t('Are you sure you want to delete “{name}”?', { name: removing.name }) }}</span>
-        </q-card-section>
-        <q-card-actions align="right">
-          <q-btn v-close-popup no-caps flat :label="$t('BTN_LABEL_CANCEL')" color="primary" />
-          <q-btn v-close-popup no-caps :label="$t('Yes, delete')" color="negative" @click="removeConfirmed" />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
   </div>
 </template>
 
@@ -125,6 +112,7 @@ import get from 'lodash/get'
 import { copyToClipboard, Notify } from 'quasar'
 import { computed, inject, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { confirm } from '@/util/confirm'
 import EditorButton from '../editor/EditorButton.vue'
 import type { Processing } from '../editor/layout'
 import { newConfigId, referenceOptions } from './references'
@@ -231,16 +219,13 @@ function remove(index: number) {
   model.value = rows.value.filter((_, i) => i !== index)
 }
 
-// the entry is remembered by its key, its name stays readable while the dialog closes
-const confirmRemove = ref(false)
-const removing = ref({ key: -1, name: '' })
-function askRemove(index: number) {
-  removing.value = { key: keys.value[index], name: labels.value[index] }
-  confirmRemove.value = true
-}
-function removeConfirmed() {
-  const index = keys.value.indexOf(removing.value.key)
-  if (index !== -1) remove(index)
+// the entry is remembered by its key, the list may change while the dialog is open
+async function askRemove(index: number) {
+  const key = keys.value[index]
+  const message = t('Are you sure you want to delete “{name}”?', { name: labels.value[index] })
+  if (!(await confirm({ icon: 'sym_o_delete', message, ok: t('Yes, delete'), danger: true }))) return
+  const current = keys.value.indexOf(key)
+  if (current !== -1) remove(current)
 }
 
 function move(from: number, to: number) {

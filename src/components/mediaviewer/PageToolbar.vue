@@ -11,7 +11,7 @@
           no-caps
           icon="sym_o_delete"
           :label="$t('BTN_LABEL_GALLERY_DELETE')"
-          @click="confirmDeleteDialog = true"
+          @click="askDelete"
         />
 
         <q-btn
@@ -64,30 +64,19 @@
       </div>
     </div>
   </q-page-sticky>
-  <q-dialog v-model="confirmDeleteDialog">
-    <q-card id="gallery-confirm-delete-dialog" class="q-pa-sm" style="min-width: 350px" flat>
-      <q-card-section class="row items-center" style="flex-wrap: nowrap">
-        <q-avatar icon="sym_o_delete" color="primary" text-color="white" />
-        <span class="q-ml-sm">{{ $t('MSG_CONFIRM_DELETE_IMAGE') }}</span>
-      </q-card-section>
-
-      <q-card-actions align="right">
-        <q-btn v-close-popup flat :label="$t('BTN_LABEL_CANCEL')" />
-        <q-btn v-close-popup :label="$t('BTN_LABEL_DELETE_IMAGE')" color="primary" @click="[invokeDeleteMediaitem(item.id), $emit('closeEvent')]" />
-      </q-card-actions>
-    </q-card>
-  </q-dialog>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { openURL } from 'quasar'
+import { useI18n } from 'vue-i18n'
 import { default as ShareTriggerButtons, type ShareSchema } from '../ShareTriggerButtons.vue'
 import { default as FrontpageTriggerButtons } from '../FrontpageTriggerButtons.vue'
 import type { MediaitemPublic, UiTrigger } from '@/dto/generated'
+import { confirm } from '@/util/confirm'
 import { isPrintableImage } from '@/util/media_is_type'
 
-const confirmDeleteDialog = ref(false)
+const { t } = useI18n()
 
 const props = defineProps<{
   item: MediaitemPublic
@@ -120,6 +109,19 @@ function invokeToggleDisplayFilter() {
 
 function invokeDeleteMediaitem(id: string) {
   emit('triggerDeleteMediaitem', id)
+}
+
+async function askDelete() {
+  const id = props.item.id // another item may show up while the dialog is open
+  const confirmed = await confirm({
+    cardId: 'gallery-confirm-delete-dialog',
+    icon: 'sym_o_delete',
+    message: t('MSG_CONFIRM_DELETE_IMAGE'),
+    ok: t('BTN_LABEL_DELETE_IMAGE'),
+  })
+  if (!confirmed) return
+  invokeDeleteMediaitem(id)
+  emit('closeEvent')
 }
 
 function invokeAction(trigger: UiTrigger) {

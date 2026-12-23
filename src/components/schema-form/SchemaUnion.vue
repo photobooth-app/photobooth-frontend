@@ -10,21 +10,13 @@
       <!-- the key resets state like open list entries when the variant changes -->
       <SchemaObject :key="selected" v-model="model as Obj" :schema="schema.oneOf![selected]" :path="path" :disable="disable" />
     </q-card>
-
-    <q-dialog :model-value="pending !== undefined" @update:model-value="pending = undefined">
-      <q-card flat class="q-pa-sm">
-        <q-card-section>{{ $t('The form is cleared when you switch the tab. Do you want to continue?') }}</q-card-section>
-        <q-card-actions align="right">
-          <q-btn v-close-popup no-caps flat :label="$t('BTN_LABEL_CANCEL')" />
-          <q-btn v-close-popup no-caps color="green" :label="$t('Continue')" @click="apply(pending!)" />
-        </q-card-actions>
-      </q-card>
-    </q-dialog>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, inject, ref } from 'vue'
+import { computed, inject } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { confirm } from '@/util/confirm'
 import { defaultValue, formKey, variantIndex, type Obj, type Schema } from './schema'
 import SchemaObject from './SchemaObject.vue'
 
@@ -32,13 +24,15 @@ const props = defineProps<{ schema: Schema; path: string; title?: string; disabl
 const model = defineModel<unknown>()
 const form = inject(formKey)!
 const selected = computed(() => variantIndex(props.schema, model.value))
-const pending = ref<number>()
+const { t } = useI18n()
 
 function apply(index: number) {
   model.value = defaultValue(props.schema.oneOf![index])
 }
 
-function select(index: number) {
-  if (index !== selected.value) pending.value = index
+async function select(index: number) {
+  if (index === selected.value) return
+  const message = t('The form is cleared when you switch the tab. Do you want to continue?')
+  if (await confirm({ message, ok: t('Continue') })) apply(index)
 }
 </script>
