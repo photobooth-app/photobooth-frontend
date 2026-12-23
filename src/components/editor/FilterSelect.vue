@@ -1,7 +1,6 @@
 <template>
-  <q-select
+  <ImageFilterSelect
     v-model="filter"
-    filled
     dense
     options-dense
     :options="options"
@@ -12,14 +11,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { Schema } from '@/components/schema-form/schema'
-import type { PluginFilters } from '@/dto/generated'
+import ImageFilterSelect from '@/components/ImageFilterSelect.vue'
 import { useEditor } from './useEditor'
 
-const filter = defineModel<PluginFilters>()
+const filter = defineModel<string>()
 const { schema, single } = useEditor()
 const options = computed(() => {
   const source = single ? schema : (schema.properties?.merge_definition?.items as Schema)
   const field = source?.properties?.image_filter
-  return field?.enum ?? field?.oneOf?.map(option => option.const) ?? ['original']
+  return field?.ui_schema_extra?.filter_options ?? field?.enum?.map(String) ?? field?.oneOf?.map(option => String(option.const)) ?? ['original']
 })
 </script>

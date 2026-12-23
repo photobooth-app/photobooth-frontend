@@ -19,6 +19,7 @@
   "Cover (crop to fill)": "Cover (crop to fill)",
   "Contain (show entire image)": "Contain (show entire image)",
   "Image filter": "Image filter",
+  "Filter “{filter}” is unavailable. Photos will be processed without it.": "Filter “{filter}” is unavailable. Photos will be processed without it.",
   "Use Render preview to see the filter applied.": "Click “Render preview” to see the result.",
   "Camera": "Camera",
   "Take another photo": "Take another photo",

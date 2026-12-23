@@ -96,6 +96,12 @@
         </template>
       </template>
 
+      <ImageFilterSelect
+        v-else-if="field.ui_schema_extra?.filter_options"
+        v-model="model as string"
+        :options="field.ui_schema_extra.filter_options"
+        v-bind="controlProps"
+      />
       <q-select v-else-if="field.enum" v-model="model" filled :options="field.enum" :clearable="field.nullable" v-bind="controlProps" />
       <q-toggle v-else-if="field.type === 'boolean'" v-model="model as boolean" :disable="locked" />
 
@@ -154,6 +160,7 @@
 <script setup lang="ts">
 import { computed, inject, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import ImageFilterSelect from '@/components/ImageFilterSelect.vue'
 import DescriptionText from './DescriptionText.vue'
 import { referenceOptions, validReference } from './references'
 import { defaultValue, fieldLabel, formKey, joinPath, normalize, type Obj, type Schema } from './schema'

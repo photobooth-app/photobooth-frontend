@@ -19,13 +19,13 @@ export type AnimationConfigurationSet = {
     jobcontrol: MultiImageJobControl;
     processing: AnimationProcessing;
     /**
-     * Id
+     * ID
      */
     id: string;
 };
 
 /**
- * AnimationMergeDefinition
+ * Animation Frame
  */
 export type AnimationMergeDefinition = {
     /**
@@ -36,11 +36,14 @@ export type AnimationMergeDefinition = {
      * Predefined Image
      */
     predefined_image: string | null;
-    image_filter: PluginFilters;
+    /**
+     * Image Filter
+     */
+    image_filter: PluginFilters | string;
 };
 
 /**
- * Process animated images processing after capture
+ * Animation processing after capture
  *
  * Configure stages how to process collage after capture.
  */
@@ -48,19 +51,19 @@ export type AnimationProcessing = {
     /**
      * Canvas Width
      *
-     * Width (X) in pixel for the resulting animated image. The higher the better the quality but also longer time to process. All processes keep aspect ratio.
+     * Width (X) of the resulting animated image in pixels. Higher values give better quality but take longer to process. The aspect ratio is always kept.
      */
     canvas_width: number;
     /**
      * Canvas Height
      *
-     * Height (Y) in pixel for the resulting animated image. The higher the better the quality but also longer time to process. All processes keep aspect ratio.
+     * Height (Y) of the resulting animated image in pixels. Higher values give better quality but take longer to process. The aspect ratio is always kept.
      */
     canvas_height: number;
     /**
      * Merge Definition
      *
-     * Sequence captures and predefined images to line up in the resulting animated image. Predefined images are used instead a camera capture. File needs to be located in working directory/userdata*
+     * Sequence captures and predefined images to line up in the resulting animated image. Predefined images are used instead of a camera capture. The file must be in the userdata folder of the working directory.
      */
     merge_definition: Array<AnimationMergeDefinition>;
 };
@@ -196,13 +199,13 @@ export type CollageConfigurationSet = {
     jobcontrol: MultiImageJobControl;
     processing: CollageProcessing;
     /**
-     * Id
+     * ID
      */
     id: string;
 };
 
 /**
- * CollageMergeDefinition
+ * Collage Image
  */
 export type CollageMergeDefinition = {
     /**
@@ -226,19 +229,19 @@ export type CollageMergeDefinition = {
     /**
      * Pos Z
      *
-     * Layer the image is mounted to. Higher numbered layers are stacked in front of lower layers. If a number is used multiple times, the sequence of capture is used.
+     * Layer of the image. Higher layers are drawn on top of lower ones. For equal numbers, the capture order decides.
      */
     pos_z: number;
     /**
      * Width
      *
-     * Width the image is fit to on the canvas. If the aspect ratio mismatches, the algorithm chooses to cover the width/height avoiding blank areas in favor to cut off some parts of the image.
+     * Width of the area the image fills on the canvas. If the aspect ratios differ, the image is scaled to cover the whole area and the excess is cropped.
      */
     width: number;
     /**
      * Height
      *
-     * Height the image is fit to on the canvas. If the aspect ratio mismatches, the algorithm chooses to cover the width/height avoiding blank areas in favor to cut off some parts of the image.
+     * Height of the area the image fills on the canvas. If the aspect ratios differ, the image is scaled to cover the whole area and the excess is cropped.
      */
     height: number;
     /**
@@ -253,7 +256,10 @@ export type CollageMergeDefinition = {
      * Use a predefined image instead of a capture from camera for static content.
      */
     predefined_image: string | null;
-    image_filter: PluginFilters;
+    /**
+     * Image Filter
+     */
+    image_filter: PluginFilters | string;
 };
 
 /**
@@ -263,99 +269,99 @@ export type CollageMergeDefinition = {
  */
 export type CollageProcessing = {
     /**
-     * Capture Remove Background
+     * Remove Background
      *
      * Use AI to remove the background from the captured image. Results may vary. There are different models available in the mediaprocessing section.
      */
     capture_remove_background?: boolean;
     /**
-     * Capture Fill Background Enable
+     * Use Photo Background Color
      *
-     * Apply solid color background to captured image (useful only if image is extended or background removed)
+     * Apply a solid color background to the captured photo (only useful if the image is extended or its background removed).
      */
     capture_fill_background_enable?: boolean;
     /**
-     * Capture Fill Background Color
+     * Photo Background Color
      *
      * Solid color used to fill background.
      */
     capture_fill_background_color?: string;
     /**
-     * Capture Img Background Enable
+     * Use Photo Background Image
      *
-     * Add image from file to background (useful only if image is extended or background removed)
+     * Add an image from a file to the background (only useful if the image is extended or its background removed).
      */
     capture_img_background_enable?: boolean;
     /**
-     * Capture Img Background File
+     * Photo Background Image
      *
-     * Image file to use as background filling transparent area. File needs to be located in working directory/userdata*
+     * Image file to use as background filling transparent area. The file must be in the userdata folder of the working directory.
      */
     capture_img_background_file?: string | null;
     /**
      * Canvas Width
      *
-     * Width (X) in pixel of collage image. The higher the better the quality but also longer time to process. All processes keep aspect ratio.
+     * Width (X) of the resulting collage in pixels. Higher values give better quality but take longer to process. The aspect ratio is always kept.
      */
     canvas_width?: number;
     /**
      * Canvas Height
      *
-     * Height (Y) in pixel of collage image. The higher the better the quality but also longer time to process. All processes keep aspect ratio.
+     * Height (Y) of the resulting collage in pixels. Higher values give better quality but take longer to process. The aspect ratio is always kept.
      */
     canvas_height?: number;
     /**
      * Merge Definition
      *
-     * How to arrange single images in the collage. Pos_x/Pos_y measure in pixel starting 0/0 at top-left in image. Width/Height in pixels. Aspect ratio is kept always. Predefined image files are used instead a camera capture. File needs to be located in working directory/userdata*
+     * How to arrange the single images in the collage. Pos X/Pos Y are measured in pixels from the top-left corner (0/0) of the image, Width/Height are in pixels. The aspect ratio is always kept. Predefined image files are used instead of a camera capture. The file must be in the userdata folder of the working directory.
      */
     merge_definition: Array<CollageMergeDefinition>;
     /**
-     * Canvas Fill Background Enable
+     * Use Background Color
      *
-     * Apply solid color background to collage
+     * Apply a solid color background to the collage.
      */
     canvas_fill_background_enable?: boolean;
     /**
-     * Canvas Fill Background Color
+     * Background Color
      *
      * Solid color used to fill background.
      */
     canvas_fill_background_color?: string;
     /**
-     * Canvas Img Background Enable
+     * Use Background Image
      *
      * Add image from file to background.
      */
     canvas_img_background_enable?: boolean;
     /**
-     * Canvas Img Background File
+     * Background Image
      *
-     * Image file to use as background filling transparent area. File needs to be located in userdata*
+     * Image file to use as background filling transparent area. The file must be in the userdata folder of the working directory.
      */
     canvas_img_background_file?: string | null;
     /**
-     * Canvas Img Front Enable
+     * Use Foreground Image
      *
-     * Overlay image on canvas image.
+     * Overlay an image on top of the collage.
      */
     canvas_img_front_enable?: boolean;
     /**
-     * Canvas Img Front File
+     * Foreground Image
      *
-     * Image file to paste on top over photos and backgrounds. Photos are visible only through transparant parts. Image needs to be transparent (PNG). File needs to be located in working directory/userdata*
+     * Image placed on top of photos and backgrounds. Photos only show through transparent areas, so use a PNG. The file must be in the userdata folder of the working directory.
      */
     canvas_img_front_file?: string | null;
     /**
-     * Canvas Elements Enable
+     * Enable Texts and Images
      *
-     * General enable apply texts and images below.
+     * Apply the texts and images below.
      */
     canvas_elements_enable?: boolean;
     /**
      * Canvas Elements
      *
-     * Texts and images (like logos or watermarks) to overlay on final collage. Elements are drawn in list order, later elements on top. Pos_x/Pos_y is the element's top-left corner in pixel starting 0/0 at top-left in image. Rotation is around the element's center. Files need to be located in working directory/userdata*
+     * Texts and images (like logos or watermarks) to overlay on the final collage. Elements are drawn in list order, later elements on top. Pos X/Pos Y is the element's top-left corner in pixels, measured from the top-left corner (0/0) of the image. Rotation is around the element's center. Files must be in the userdata folder of the working directory.
      */
     canvas_elements?: Array<TextElementConfig | ImageElementConfig>;
     watermark?: Watermark;
@@ -377,25 +383,25 @@ export type DownloadLink = {
 };
 
 /**
- * FrameOverlay
+ * Frame Overlay
  */
 export type FrameOverlay = {
     /**
      * Enable
      *
-     * Enable to overlay to be displayed.
+     * Enable to display the overlay.
      */
     enable: boolean;
     /**
      * Image
      *
-     * This image frame is overlayed the camera images. This image determines the output image size and aspect ratio during image processing. Photos are visible through transparant parts, so the overlay should be in PNG format usually.
+     * This frame image is overlaid on the camera images. It determines the size and aspect ratio of the output image during processing. Photos are visible through transparent areas, so the overlay is usually a PNG with transparency.
      */
     image: string | null;
     /**
      * Mirror Effect
      *
-     * Flip the overlay image horizontally. This can be when the livestream is also flipped (mirror-effect on) as it helps users to gather and align in the scene. Text in the overlay appears in the wrong direction but the final image is correct as the effect is only applied during display, not job processing.
+     * Flip the overlay image horizontally. This can be useful when the live preview is mirrored too, as it helps users to gather and align in the scene. Text in the overlay appears reversed, but the final image is correct because the effect is only applied for display, not during processing.
      */
     mirror_effect: boolean;
 };
@@ -475,7 +481,7 @@ export type GpioTrigger = {
     /**
      * Trigger On
      *
-     * With longpress on the same pin, a short press fires on release and a hold fires only longpress.
+     * If a long press is also assigned to this pin, the short press fires on release, and holding the button fires only the long press.
      */
     trigger_on?: 'pressed' | 'released' | 'longpress';
 };
@@ -489,31 +495,31 @@ export type GroupActions = {
     /**
      * Image
      *
-     * Capture single images.
+     * Capture single photos.
      */
     image: Array<SingleImageConfigurationSet>;
     /**
      * Collage
      *
-     * Capture collages consist of one or more still images.
+     * Capture collages made of one or more still images.
      */
     collage: Array<CollageConfigurationSet>;
     /**
      * Animation
      *
-     * Capture an animation consisting of one or more still images. It's not a video but a low number of still images.
+     * Capture an animation made of a few still images (not a video).
      */
     animation: Array<AnimationConfigurationSet>;
     /**
      * Video
      *
-     * Capture videos from live streaming backend.
+     * Capture videos with the live preview camera.
      */
     video: Array<VideoConfigurationSet>;
     /**
      * Multicamera
      *
-     * Capture wigglegrams from a multicamera backend.
+     * Capture wigglegrams with a multicamera backend.
      */
     multicamera: Array<MulticameraConfigurationSet>;
 };
@@ -537,7 +543,7 @@ export type GroupBackend = {
      */
     description?: string;
     /**
-     * Backend Config
+     * Backend Settings
      */
     backend_config: ({
         backend_type: 'VirtualCamera';
@@ -555,7 +561,7 @@ export type GroupBackend = {
         backend_type: 'Olympus';
     } & GroupCameraOlympus);
     /**
-     * Id
+     * ID
      */
     id: string;
 };
@@ -567,19 +573,19 @@ export type GroupCameraGphoto2 = {
     /**
      * Orientation
      *
-     * Choose the orientation of the camera. 0° is default orientation and applies no adjustment. The orientation will be set in the EXIF data so transformations are applied lossless.
+     * Choose the orientation of the camera. 0° is the default and changes nothing. The orientation is set in the EXIF data, so transformations are applied losslessly.
      */
     orientation: '1: 0°' | '2: 0° mirrored' | '3: 180°' | '4: 180° mirrored' | '5: 90° mirrored' | '6: 90°' | '7: 270° mirrored' | '8: 270°';
     /**
-     * Camera Standby When Inactive
+     * Standby When Inactive
      *
-     * When enabled, the app tries to disable the cameras livestream when no livestream is requested. It helps to avoid sensor overheating for older cameras by setting viewfinder=0.
+     * When enabled, the app tries to disable the camera's live preview when none is requested. It helps to avoid sensor overheating on older cameras by setting viewfinder=0.
      */
     camera_standby_when_inactive: boolean;
     /**
-     * Camera Standby When Inactive Time
+     * Standby Delay (s)
      *
-     * Delay after which the livestream is considered as inactive and camera should idle.
+     * Seconds without a live preview request after which the camera goes into standby.
      */
     camera_standby_when_inactive_time: number;
     /**
@@ -587,19 +593,19 @@ export type GroupCameraGphoto2 = {
      */
     backend_type: 'Gphoto2';
     /**
-     * Parameterset Device Init
+     * Parameters on Startup
      */
     parameterset_device_init: Array<Gphoto2Parameters>;
     /**
-     * Parameterset Standby
+     * Parameters on Standby
      */
     parameterset_standby: Array<Gphoto2Parameters>;
     /**
-     * Parameterset Video
+     * Parameters for Video
      */
     parameterset_video: Array<Gphoto2Parameters>;
     /**
-     * Parameterset Still
+     * Parameters for Photos
      */
     parameterset_still: Array<Gphoto2Parameters>;
 };
@@ -611,19 +617,19 @@ export type GroupCameraOlympus = {
     /**
      * Orientation
      *
-     * Choose the orientation of the camera. 0° is default orientation and applies no adjustment. The orientation will be set in the EXIF data so transformations are applied lossless.
+     * Choose the orientation of the camera. 0° is the default and changes nothing. The orientation is set in the EXIF data, so transformations are applied losslessly.
      */
     orientation: '1: 0°' | '2: 0° mirrored' | '3: 180°' | '4: 180° mirrored' | '5: 90° mirrored' | '6: 90°' | '7: 270° mirrored' | '8: 270°';
     /**
-     * Camera Standby When Inactive
+     * Standby When Inactive
      *
-     * When enabled, the app tries to disable the cameras livestream when no livestream is requested. It helps to avoid sensor overheating for older cameras by setting viewfinder=0.
+     * When enabled, the app tries to disable the camera's live preview when none is requested. It helps to avoid sensor overheating on older cameras by setting viewfinder=0.
      */
     camera_standby_when_inactive: boolean;
     /**
-     * Camera Standby When Inactive Time
+     * Standby Delay (s)
      *
-     * Delay after which the livestream is considered as inactive and camera should idle.
+     * Seconds without a live preview request after which the camera goes into standby.
      */
     camera_standby_when_inactive_time: number;
     /**
@@ -631,15 +637,15 @@ export type GroupCameraOlympus = {
      */
     backend_type: 'Olympus';
     /**
-     * Device Ip
+     * Device IP
      *
      * Wi-Fi IP address of the Olympus camera.
      */
     device_ip: string;
     /**
-     * Liveview Port
+     * Live Preview Port
      *
-     * Local UDP port used for the RTP LiveView stream.
+     * Local UDP port used for the RTP live preview stream.
      */
     liveview_port: number;
     /**
@@ -651,13 +657,13 @@ export type GroupCameraOlympus = {
     /**
      * Download Timeout
      *
-     * Maximum time to download the image from the camera (seconds). Increase this for slow Wi-Fi transfers; the total capture time remains bounded by the backend wait timeout.
+     * Maximum time to download the image from the camera (seconds). Increase this for slow Wi-Fi transfers. The overall capture time is still limited.
      */
     download_timeout: number;
     /**
      * Camera Settle After Capture
      *
-     * Stabilization time after a photo before resuming the live stream (seconds). Keep it short (0.5-1s) to resume the actual stream and frame the next shot; the download already waits for a frame.
+     * Pause after a photo before the live preview resumes (seconds). Keep it short (0.5-1s) so the next shot can be framed quickly.
      */
     camera_settle_after_capture: number;
 };
@@ -669,19 +675,19 @@ export type GroupCameraPicamera2 = {
     /**
      * Orientation
      *
-     * Choose the orientation of the camera. 0° is default orientation and applies no adjustment. The orientation will be set in the EXIF data so transformations are applied lossless.
+     * Choose the orientation of the camera. 0° is the default and changes nothing. The orientation is set in the EXIF data, so transformations are applied losslessly.
      */
     orientation: '1: 0°' | '2: 0° mirrored' | '3: 180°' | '4: 180° mirrored' | '5: 90° mirrored' | '6: 90°' | '7: 270° mirrored' | '8: 270°';
     /**
-     * Camera Standby When Inactive
+     * Standby When Inactive
      *
-     * When enabled, the app tries to disable the cameras livestream when no livestream is requested. It helps to avoid sensor overheating for older cameras by setting viewfinder=0.
+     * When enabled, the app tries to disable the camera's live preview when none is requested. It helps to avoid sensor overheating on older cameras by setting viewfinder=0.
      */
     camera_standby_when_inactive: boolean;
     /**
-     * Camera Standby When Inactive Time
+     * Standby Delay (s)
      *
-     * Delay after which the livestream is considered as inactive and camera should idle.
+     * Seconds without a live preview request after which the camera goes into standby.
      */
     camera_standby_when_inactive_time: number;
     /**
@@ -689,73 +695,73 @@ export type GroupCameraPicamera2 = {
      */
     backend_type: 'Picamera2';
     /**
-     * Camera Num
+     * Camera Number
      *
      * Camera number. Usually 0 or 1.
      */
     camera_num: number;
     /**
-     * Capture Cam Resolution Width
+     * Photo Resolution Width
      *
-     * camera resolution width to capture high resolution photo
+     * Width of the high-resolution photo.
      */
     CAPTURE_CAM_RESOLUTION_WIDTH: number;
     /**
-     * Capture Cam Resolution Height
+     * Photo Resolution Height
      *
-     * camera resolution height to capture high resolution photo
+     * Height of the high-resolution photo.
      */
     CAPTURE_CAM_RESOLUTION_HEIGHT: number;
     /**
-     * Preview Cam Resolution Width
+     * Video Resolution Width
      *
-     * camera resolution width to capture live video
+     * Camera resolution (width) for live video.
      */
     PREVIEW_CAM_RESOLUTION_WIDTH: number;
     /**
-     * Preview Cam Resolution Height
+     * Video Resolution Height
      *
-     * camera resolution height to capture live video
+     * Camera resolution (height) for live video.
      */
     PREVIEW_CAM_RESOLUTION_HEIGHT: number;
     /**
-     * Liveview Resolution Width
+     * Live Preview Resolution Width
      *
-     * actual resolution width for liveview stream
+     * Width of the live preview stream.
      */
     LIVEVIEW_RESOLUTION_WIDTH: number;
     /**
-     * Liveview Resolution Height
+     * Live Preview Resolution Height
      *
-     * actual resolution height for liveview stream
+     * Height of the live preview stream.
      */
     LIVEVIEW_RESOLUTION_HEIGHT: number;
     /**
-     * Framerate Still Mode
+     * Frame Rate (Photo Mode)
      *
-     * Framerate of the camera when in still capture mode.
+     * Frame rate of the camera when in still capture mode.
      */
     framerate_still_mode: number;
     /**
-     * Framerate Video Mode
+     * Frame Rate (Video Mode)
      *
-     * Framerate of the camera when in video mode or idle.
+     * Frame rate of the camera when in video mode or idle.
      */
     framerate_video_mode: number;
     /**
      * Frame Skip Count
      *
-     * Reduce the framerate_video_mode by frame_skip_count to save cpu/gpu on producing device as well as client devices. Choose 1 to emit every produced frame.
+     * Only every n-th frame is sent to the live preview: 1 = every frame, 2 = every second frame. Higher values save CPU/GPU on the photobooth and on client devices.
      */
     frame_skip_count: number;
     /**
      * Optimized Lowlight Short Exposure
      *
-     * Raise AnalogueGain(=ISO) preferred before longer shutter times to avoid unsharp capture of moving people.
+     * In low light, raise the gain (ISO) before lengthening the exposure time, so moving people don't blur.
      */
     optimized_lowlight_short_exposure: boolean;
     /**
-     * Videostream Quality
+     * Live Preview Quality
      *
      * Lower quality results in less data to be transferred and may reduce load on devices.
      */
@@ -763,7 +769,7 @@ export type GroupCameraPicamera2 = {
     /**
      * Original Still Quality
      *
-     * Picamera produces original files, this is the quality for the JPG.
+     * JPEG quality of the original photos saved by Picamera2.
      */
     original_still_quality: number;
 };
@@ -775,19 +781,19 @@ export type GroupCameraPyav = {
     /**
      * Orientation
      *
-     * Choose the orientation of the camera. 0° is default orientation and applies no adjustment. The orientation will be set in the EXIF data so transformations are applied lossless.
+     * Choose the orientation of the camera. 0° is the default and changes nothing. The orientation is set in the EXIF data, so transformations are applied losslessly.
      */
     orientation: '1: 0°' | '2: 0° mirrored' | '3: 180°' | '4: 180° mirrored' | '5: 90° mirrored' | '6: 90°' | '7: 270° mirrored' | '8: 270°';
     /**
-     * Camera Standby When Inactive
+     * Standby When Inactive
      *
-     * When enabled, the app tries to disable the cameras livestream when no livestream is requested. It helps to avoid sensor overheating for older cameras by setting viewfinder=0.
+     * When enabled, the app tries to disable the camera's live preview when none is requested. It helps to avoid sensor overheating on older cameras by setting viewfinder=0.
      */
     camera_standby_when_inactive: boolean;
     /**
-     * Camera Standby When Inactive Time
+     * Standby Delay (s)
      *
-     * Delay after which the livestream is considered as inactive and camera should idle.
+     * Seconds without a live preview request after which the camera goes into standby.
      */
     camera_standby_when_inactive_time: number;
     /**
@@ -803,37 +809,37 @@ export type GroupCameraPyav = {
     /**
      * Pixel Format
      *
-     * mjpeg is preferred usually. Some cameras (especially virtual cameras) or systems (Mac) do not support MJPG, so you can fall back to uncompressed rawvideo types here.
+     * MJPEG is usually preferred. Some cameras (especially virtual cameras) or systems (Mac) do not support it, so you can fall back to uncompressed rawvideo types here.
      */
     pixel_format: 'auto' | 'mjpeg' | 'yuyv422' | 'uyvy422' | 'nv12';
     /**
-     * Cam Resolution Width
+     * Camera Resolution Width
      *
-     * camera resolution width to capture high resolution photo
+     * Width of the high-resolution photo.
      */
     cam_resolution_width: number;
     /**
-     * Cam Resolution Height
+     * Camera Resolution Height
      *
-     * camera resolution height to capture high resolution photo
+     * Height of the high-resolution photo.
      */
     cam_resolution_height: number;
     /**
-     * Cam Framerate
+     * Frame Rate
      *
-     * Camera capture framerate. If 0, the cameras default is used. 25 or 30 are framerates likely to work.
+     * Camera capture frame rate. If 0, the camera's default is used. 25 or 30 are frame rates likely to work.
      */
     cam_framerate: number;
     /**
      * Preview Resolution Reduce Factor
      *
-     * Reduce the video and permanent livestream by this factor. Raise the factor to save CPU.
+     * Scale down the video and live preview resolution by this factor. Higher values save CPU.
      */
     preview_resolution_reduce_factor: 1 | 2 | 4 | 8;
     /**
      * Frame Skip Count
      *
-     * Reduce the framerate_video_mode by frame_skip_count to save cpu/gpu on producing device as well as client devices. Choose 1 to emit every produced frame.
+     * Only every n-th frame is sent to the live preview: 1 = every frame, 2 = every second frame. Higher values save CPU/GPU on the photobooth and on client devices.
      */
     frame_skip_count: number;
 };
@@ -845,19 +851,19 @@ export type GroupCameraV4L2 = {
     /**
      * Orientation
      *
-     * Choose the orientation of the camera. 0° is default orientation and applies no adjustment. The orientation will be set in the EXIF data so transformations are applied lossless.
+     * Choose the orientation of the camera. 0° is the default and changes nothing. The orientation is set in the EXIF data, so transformations are applied losslessly.
      */
     orientation: '1: 0°' | '2: 0° mirrored' | '3: 180°' | '4: 180° mirrored' | '5: 90° mirrored' | '6: 90°' | '7: 270° mirrored' | '8: 270°';
     /**
-     * Camera Standby When Inactive
+     * Standby When Inactive
      *
-     * When enabled, the app tries to disable the cameras livestream when no livestream is requested. It helps to avoid sensor overheating for older cameras by setting viewfinder=0.
+     * When enabled, the app tries to disable the camera's live preview when none is requested. It helps to avoid sensor overheating on older cameras by setting viewfinder=0.
      */
     camera_standby_when_inactive: boolean;
     /**
-     * Camera Standby When Inactive Time
+     * Standby Delay (s)
      *
-     * Delay after which the livestream is considered as inactive and camera should idle.
+     * Seconds without a live preview request after which the camera goes into standby.
      */
     camera_standby_when_inactive_time: number;
     /**
@@ -871,69 +877,69 @@ export type GroupCameraV4L2 = {
      */
     device_identifier: string;
     /**
-     * Pixel Format Fourcc
+     * Pixel Format (FourCC)
      *
-     * MJPG is preferred usually. Some cameras (especially virtual cameras) do not support MJPG, so you can fall back to uncompressed YUYV here.
+     * MJPEG is usually preferred. Some cameras (especially virtual cameras) do not support it, so you can fall back to uncompressed YUYV here.
      */
     pixel_format_fourcc: 'MJPG' | 'YUYV' | 'YU12';
     /**
-     * Cam Resolution Width
+     * Camera Resolution Width
      *
      * Camera resolution width in normal mode for preview and videos. Low resolution recommended to save resources.
      */
     CAM_RESOLUTION_WIDTH: number;
     /**
-     * Cam Resolution Height
+     * Camera Resolution Height
      *
-     * Camera resolution width in normal mode for preview and videos. Low resolution recommended to save resources.
+     * Camera resolution height in normal mode for preview and videos. Low resolution recommended to save resources.
      */
     CAM_RESOLUTION_HEIGHT: number;
     /**
      * Switch To High Resolution For Stills
      *
-     * Enable to close camera, switch to higher resolution and grab one frame with below configuration. Resolution used for stills.
+     * For photos, reopen the camera at the higher resolution below and grab a single frame.
      */
     switch_to_high_resolution_for_stills: boolean;
     /**
-     * Hires Cam Resolution Width
+     * High-Res Resolution Width
      *
-     * camera resolution width to capture high resolution photo
+     * Width of the high-resolution photo.
      */
     HIRES_CAM_RESOLUTION_WIDTH: number;
     /**
-     * Hires Cam Resolution Height
+     * High-Res Resolution Height
      *
-     * camera resolution height to capture high resolution photo
+     * Height of the high-resolution photo.
      */
     HIRES_CAM_RESOLUTION_HEIGHT: number;
     /**
      * Flush Number Frames After Switch
      *
-     * After switching the format, to high resolution, the camera might need some frames to accomodate to the light again. Use the lowest numer of frames that gives the same image as before in preview mode. If too low, images might apper darker or lighter than expected.
+     * After switching the format to high resolution, the camera might need some frames to adjust to the light again. Use the lowest number of frames that gives the same image as before in preview mode. If too low, images might appear darker or lighter than expected.
      */
     flush_number_frames_after_switch: number;
 };
 
 /**
- * VirtualCamera
+ * Virtual Camera
  */
 export type GroupCameraVirtual = {
     /**
      * Orientation
      *
-     * Choose the orientation of the camera. 0° is default orientation and applies no adjustment. The orientation will be set in the EXIF data so transformations are applied lossless.
+     * Choose the orientation of the camera. 0° is the default and changes nothing. The orientation is set in the EXIF data, so transformations are applied losslessly.
      */
     orientation: '1: 0°' | '2: 0° mirrored' | '3: 180°' | '4: 180° mirrored' | '5: 90° mirrored' | '6: 90°' | '7: 270° mirrored' | '8: 270°';
     /**
-     * Camera Standby When Inactive
+     * Standby When Inactive
      *
-     * When enabled, the app tries to disable the cameras livestream when no livestream is requested. It helps to avoid sensor overheating for older cameras by setting viewfinder=0.
+     * When enabled, the app tries to disable the camera's live preview when none is requested. It helps to avoid sensor overheating on older cameras by setting viewfinder=0.
      */
     camera_standby_when_inactive: boolean;
     /**
-     * Camera Standby When Inactive Time
+     * Standby Delay (s)
      *
-     * Delay after which the livestream is considered as inactive and camera should idle.
+     * Seconds without a live preview request after which the camera goes into standby.
      */
     camera_standby_when_inactive_time: number;
     /**
@@ -941,21 +947,21 @@ export type GroupCameraVirtual = {
      */
     backend_type: 'VirtualCamera';
     /**
-     * Framerate
+     * Frame Rate
      *
-     * Reduce the framerate to save cpu/gpu on device displaying the live preview
+     * Reduce the frame rate to save CPU/GPU on the device displaying the live preview.
      */
     framerate: number;
     /**
      * Emulate Hires Static Still
      *
-     * Deliver high-resolution still image instead the demovideo. Useful to test the processing times by emulating hires cameras.
+     * Deliver a high-resolution still image instead of the demo video. Useful to test processing times by emulating high-resolution cameras.
      */
     emulate_hires_static_still: boolean;
     /**
      * Emulate Multicam Capture Devices
      *
-     * Number of emulated cameras when asking for synchronized capture for wigglegrams.
+     * Number of emulated cameras for synchronized wigglegram captures.
      */
     emulate_multicam_capture_devices: number;
 };
@@ -967,19 +973,19 @@ export type GroupCameraWigglecam = {
     /**
      * Orientation
      *
-     * Choose the orientation of the camera. 0° is default orientation and applies no adjustment. The orientation will be set in the EXIF data so transformations are applied lossless.
+     * Choose the orientation of the camera. 0° is the default and changes nothing. The orientation is set in the EXIF data, so transformations are applied losslessly.
      */
     orientation: '1: 0°' | '2: 0° mirrored' | '3: 180°' | '4: 180° mirrored' | '5: 90° mirrored' | '6: 90°' | '7: 270° mirrored' | '8: 270°';
     /**
-     * Camera Standby When Inactive
+     * Standby When Inactive
      *
-     * When enabled, the app tries to disable the cameras livestream when no livestream is requested. It helps to avoid sensor overheating for older cameras by setting viewfinder=0.
+     * When enabled, the app tries to disable the camera's live preview when none is requested. It helps to avoid sensor overheating on older cameras by setting viewfinder=0.
      */
     camera_standby_when_inactive: boolean;
     /**
-     * Camera Standby When Inactive Time
+     * Standby Delay (s)
      *
-     * Delay after which the livestream is considered as inactive and camera should idle.
+     * Seconds without a live preview request after which the camera goes into standby.
      */
     camera_standby_when_inactive_time: number;
     /**
@@ -987,21 +993,21 @@ export type GroupCameraWigglecam = {
      */
     backend_type: 'Wigglecam';
     /**
-     * Index Cam Stills
+     * Photo Camera Node
      *
-     * Index of one node below to capture stills.
+     * Index of the node below that captures photos.
      */
     index_cam_stills: number;
     /**
-     * Index Cam Video
+     * Video Camera Node
      *
-     * Index of one backend below to capture live preview and video.
+     * Index of the node below that provides live preview and video.
      */
     index_cam_video: number;
     /**
      * Devices
      *
-     * List all nodes to connect to the app. The list is considered as indexed list starting at 0. So the first node should have device_id=0. For 4 cameras you end up with 4 entries in the list and need to assign them device_id's 0,1,2,3.
+     * List all nodes to connect to the app. The list is indexed starting at 0, so the first node should have device ID 0. For 4 cameras you need 4 entries with the device IDs 0, 1, 2 and 3.
      */
     devices: Array<WigglecamNodes>;
 };
@@ -1015,25 +1021,25 @@ export type GroupCameraWigglecam = {
  */
 export type GroupCameras = {
     /**
-     * Enable Livestream
+     * Enable Live Preview
      *
-     * Enable livestream (if possible)
+     * Enable live preview (if possible)
      */
     enable_livestream: boolean;
     /**
-     * Retry Capture
+     * Capture Attempts
      *
-     * Number of attempts to gather a picture from backend.
+     * Number of attempts to get a picture from the camera.
      */
     retry_capture: number;
     /**
      * Countdown Camera Capture Offset
      *
-     * Trigger camera capture by offset earlier (in seconds). 0 trigger exactly when countdown is 0. Use to compensate for delay in camera processing for better UX.
+     * Trigger the camera this many seconds before the countdown reaches 0, to compensate for camera delay. 0 triggers exactly at 0.
      */
     countdown_camera_capture_offset: number;
     /**
-     * Still images
+     * Photos
      *
      * Choose the camera that captures photos, including individual shots for collages and animations.
      */
@@ -1073,13 +1079,13 @@ export type GroupCommon = {
     /**
      * Logging Level
      *
-     * Log verbosity. File is writte to disc, and latest log is displayed also in UI.
+     * Log verbosity. Logs are written to disk, and the latest log is also shown in the UI.
      */
     logging_level: 'DEBUG' | 'INFO' | 'WARNING' | 'ERROR';
     /**
-     * Users Delete To Recycle Dir
+     * Keep Deleted Files in Recycle Folder
      *
-     * If enabled, the captured files are moved to the recycle directory instead permanently deleted. Accidentally deleted images can be restored by the admin manually. Please inform users about the fact that no capture is deleted, if you enable the function!
+     * If enabled, captured files are moved to the recycle directory instead of being permanently deleted. An admin can restore accidentally deleted images manually. If you enable this, please tell your users that deleted captures are still stored.
      */
     users_delete_to_recycle_dir: boolean;
 };
@@ -1093,7 +1099,7 @@ export type GroupMediaprocessing = {
     /**
      * Full Still Length
      *
-     * Maximum length in pixels of the longer side of a full capture. Smaller images keep their original size. The aspect ratio is preserved. For best performance choose as low as possible but still gives decent print quality. Example: 1500/6inch=250dpi
+     * Maximum length in pixels of the longer side of a full capture. Smaller images keep their original size. The aspect ratio is preserved. For best performance choose the lowest value that still prints well, e.g. 1500 px on a 6-inch side = 250 dpi.
      */
     full_still_length: number;
     /**
@@ -1117,7 +1123,7 @@ export type GroupMediaprocessing = {
     /**
      * Thumbnail Still Length
      *
-     * Minimum dimension of the longer side used to scale thumbnails captures. The shorter side is calculated to keep aspect ratio.
+     * Minimum dimension of the longer side used to scale thumbnails of captures. The shorter side is calculated to keep the aspect ratio.
      */
     thumbnail_still_length: number;
     /**
@@ -1135,7 +1141,7 @@ export type GroupMediaprocessing = {
     /**
      * Video Bitrate
      *
-     * Video quality bitrate in k.
+     * Video bitrate in kbit/s.
      */
     video_bitrate: number;
     /**
@@ -1147,19 +1153,19 @@ export type GroupMediaprocessing = {
     /**
      * Remove Background Model
      *
-     * Select from predefined models. Modnet and u2netp are packaged with the app, other models will be downloaded on demand and cached, so on first use of other models, the app needs internet access. u2netp is a reduced model that is fastest, modnet usually only slightly slower but provides good results.
+     * Select from predefined models. Modnet and u2netp are packaged with the app, other models are downloaded on demand and cached, so the app needs internet access on their first use. u2netp is a reduced model that is fastest, modnet is usually only slightly slower but provides good results.
      */
     remove_background_model: 'modnet' | 'u2netp' | 'u2net';
     /**
-     * Fileformat Animations
+     * Animation File Format
      *
-     * Format in which animations are stored. WebP is recommended nowadays. AVIF is a newer format, encodes fast, produces smallest files but is not yet broadly compatible. GIF is lower quality (max 256 colors), more compute intensive to encode but offers best compatibility. GIF is deprecated here.
+     * Format in which animations are stored. WebP is recommended. AVIF is a newer format that encodes quickly and produces the smallest files, but is not yet broadly compatible. GIF is deprecated: lower quality (max. 256 colors) and slower to encode, but the most compatible.
      */
     fileformat_animations: 'mp4' | 'webp' | 'avif' | 'gif';
     /**
-     * Fileformat Multicamera
+     * Wigglegram File Format
      *
-     * Format in which wigglegrams are stored. MP4 is recommended for quality and filesize as well as compatibility. WebP/AVIF are recommended over MP4 and GIF but still lack support sharing via WhatsApp. GIF is lower quality (max 256 colors), more compute intensive to encode but offers best compatibility. GIF is deprecated here.
+     * Format in which wigglegrams are stored. MP4 (recommended) offers good quality, small files and wide compatibility. WebP and AVIF are alternatives but can't be shared via WhatsApp yet. GIF is deprecated: lower quality (max. 256 colors) and slower to encode.
      */
     fileformat_multicamera: 'mp4' | 'webp' | 'avif' | 'gif';
 };
@@ -1173,19 +1179,19 @@ export type GroupMisc = {
     /**
      * Secret
      *
-     * Secret used to sign authentication tokens. If changed, login authorization is invalidated.
+     * Secret used to sign login tokens. If you change it, everyone has to sign in again.
      */
     secret: string;
     /**
-     * Cmd Shutdown
+     * Shutdown Command
      *
-     * Command to shutdown when requested by the app. Change it if you have custom UPS solutions that need to poweroff properly.
+     * Command to shut down when requested by the app. Change it if you have a custom UPS solution that needs to power off properly.
      */
     cmd_shutdown: string;
     /**
-     * Cmd Reboot
+     * Reboot Command
      *
-     * Command to reboot when requested by the app. Change it if you have custom UPS solutions that need to poweroff properly.
+     * Command to reboot when requested by the app. Change it if you have a custom UPS solution that needs to power off properly.
      */
     cmd_reboot: string;
 };
@@ -1217,7 +1223,7 @@ export type GroupShare = {
     /**
      * Actions
      *
-     * Share or print mediaitems.
+     * Share or print media items.
      */
     actions: Array<ShareConfigurationSet>;
 };
@@ -1253,7 +1259,7 @@ export type GroupTriggers = {
     /**
      * GPIO bindings
      *
-     * Share uses the latest item with defaults. Job controls may share capture inputs. System controls require a dedicated pin and a two-second longpress.
+     * Share actions use the latest media item with default settings. Job control actions can use the same pin as a capture action. Reboot and shutdown need their own pin and a two-second long press.
      */
     gpio: Array<GpioTrigger>;
 };
@@ -1283,13 +1289,13 @@ export type GroupUiSettings = {
      */
     theme: 'system' | 'light' | 'dark';
     /**
-     * Show Gallery On Frontpage
+     * Show Gallery on Home Screen
      *
-     * Show button to gallery on frontpage.
+     * Show a button to the gallery on the home screen.
      */
     show_gallery_on_frontpage: boolean;
     /**
-     * Show Admin On Frontpage
+     * Show Admin on Home Screen
      *
      * Show button to admin center, usually only during setup.
      */
@@ -1297,13 +1303,13 @@ export type GroupUiSettings = {
     /**
      * Admin Button Invisible
      *
-     * If button is shown, it can still be rendered invisible. If enabled, the button is 100% transparent and 5 clicks each within 500ms are required to access the admin login.
+     * If the button is shown, it can still be made invisible. If enabled, the button is fully transparent; click it 5 times in quick succession (less than 500 ms apart) to open the admin login.
      */
     admin_button_invisible: boolean;
     /**
-     * Show Frontpage Timeout
+     * Return to Home Screen (min)
      *
-     * Idle timeout in minutes after which the app switches to the frontpage again.
+     * Idle timeout in minutes after which the app returns to the home screen.
      */
     show_frontpage_timeout: number;
     /**
@@ -1313,127 +1319,127 @@ export type GroupUiSettings = {
      */
     enable_automatic_slideshow: boolean;
     /**
-     * Show Automatic Slideshow Timeout
+     * Slideshow Delay (s)
      *
      * Timeout in seconds after which the slideshow starts.
      */
     show_automatic_slideshow_timeout: number;
     /**
-     * Enable Livestream When Idle
+     * Enable Live Preview When Idle
      *
-     * When idle, the cameras livestream is displayed permanently.
+     * When idle, the camera's live preview is displayed permanently.
      */
     enable_livestream_when_idle: boolean;
     /**
-     * Enable Livestream When Active
+     * Enable Live Preview When Active
      *
-     * When countdown or capture is active, the cameras livestream is displayed.
+     * When countdown or capture is active, the camera's live preview is displayed.
      */
     enable_livestream_when_active: boolean;
     /**
-     * Livestream Mirror Effect
+     * Live Preview Mirror Effect
      *
-     * Flip livestream horizontally to create a mirror effect feeling more natural to users.
+     * Flip the live preview horizontally to create a mirror effect that feels more natural to users.
      */
     livestream_mirror_effect: boolean;
     /**
-     * Livestream Blurredbackground
+     * Blurred Background
      *
-     * Display the livestream blurred in the background of the actual livestream covering the full screen. This might look nice if the livestream resolution does not match the screen's aspect ratio. Check cpu usage on low power devices.
+     * Show a blurred full-screen copy behind the live preview. This can look nice if the preview resolution does not match the screen's aspect ratio. Check the CPU usage on low-powered devices.
      */
     livestream_blurredbackground: boolean;
     /**
-     * Livestream Blurredbackground High Framerate
+     * Blurred Background (High Frame Rate)
      *
-     * To save CPU, the blurred refreshs only every 300ms/3.3fps. If the app runs on a beefy computer, you can enable the higher framerate refreshing every 50ms/20fps.
+     * To save CPU, the blurred background refreshes only every 300ms/3.3fps. If the app runs on a powerful computer, you can enable the higher frame rate, refreshing every 50ms/20fps.
      */
     livestream_blurredbackground_high_framerate: boolean;
     /**
-     * Livestream Frame Overlay
+     * Live Preview Frame Overlay
      *
-     * Overlay a frame image on top of the live preview stream.
+     * Overlay a frame image on top of the live preview.
      */
     livestream_frameoverlay: FrameOverlay;
     /**
-     * Frontpage Text
+     * Home Screen Text
      *
-     * Text/HTML displayed on frontpage.
+     * Text/HTML displayed on the home screen.
      */
     FRONTPAGE_TEXT: string;
     /**
-     * Takepic Msg Time
+     * Message Lead Time (s)
      *
-     * Offset in seconds, the smile-icon shall be shown.
+     * How many seconds before the end of the countdown the message appears.
      */
     TAKEPIC_MSG_TIME: number;
     /**
-     * Takepic Msg Text
+     * Countdown Message
      *
      * Message to display at the end of the capture countdown.
      */
     TAKEPIC_MSG_TEXT: string;
     /**
-     * Autoclose New Item Arrived
+     * Auto-Close New Item Popup (s)
      *
-     * Timeout in seconds a new item popup closes automatically.
+     * Seconds after which the popup for a new item closes automatically.
      */
     AUTOCLOSE_NEW_ITEM_ARRIVED: number;
     /**
-     * Gallery Empty Msg
+     * Empty Gallery Message
      *
      * Message displayed if gallery is empty.
      */
     GALLERY_EMPTY_MSG: string;
     /**
-     * Gallery Show Qrcode
+     * Show QR Code in Gallery
      *
-     * Show QR code in gallery. If shareservice is enabled the URL is automatically generated, if not go to share config and provide URL.
+     * Show a QR code in the gallery. The link comes from the Synchronizer plugin: either a generated share link or your own custom QR URL.
      */
     gallery_show_qrcode: boolean;
     /**
-     * Qrcode Text Above
+     * Text Above QR Code
      *
      * Display text above the QR code.
      */
     qrcode_text_above: string;
     /**
-     * Qrcode Text Below
+     * Text Below QR Code
      *
      * Display text below the QR code.
      */
     qrcode_text_below: string;
     /**
-     * Qrcode Link Codes
+     * Clickable QR Code
      *
-     * Clickable link is added to the QR code itself. This can be helpful for testing but should be disabled on a production system to avoid users escape out of the app.
+     * Makes the QR code clickable. Useful for testing; disable it on a live system so users can't leave the app.
      */
     qrcode_link_codes: boolean;
     /**
-     * Gallery Show Filter
+     * Show Filters in Gallery
      *
-     * Show filter provided by plugins. Pilgram2 filter are included in the app. See documentation to extend and build your own plugin.
+     * Show the filters provided by plugins. The Pilgram2 filters are included; see the documentation to write your own plugin.
      */
     gallery_show_filter: boolean;
     /**
-     * Gallery Show Download
+     * Show Download in Gallery
      *
      * Show a download button in gallery.
      */
     gallery_show_download: boolean;
     /**
-     * Gallery Show Delete
+     * Show Delete in Gallery
      *
      * Show a delete button in gallery.
      */
     gallery_show_delete: boolean;
     /**
-     * Gallery Show Shareprint
+     * Show Share and Print in Gallery
      *
      * Show the share/print buttons in gallery.
      */
     gallery_show_shareprint: boolean;
     /**
-     * Itempresenter Show Trigger Last Action Again
+     * Show "Repeat Last Action" Button
      *
      * Show a button to directly trigger the last action again in the presenter after a capture has been taken.
      */
@@ -1467,7 +1473,7 @@ export type ImageElementConfig = {
     /**
      * Image
      *
-     * Image to place, for example a logo or watermark. Transparent PNGs are supported. File needs to be located in working directory/userdata*
+     * Image to place, for example a logo or watermark. Transparent PNGs are supported. The file must be in the userdata folder of the working directory.
      */
     image: string | null;
     /**
@@ -1565,33 +1571,33 @@ export type MediaitemPublic = {
  */
 export type MultiImageJobControl = {
     /**
-     * Countdown Capture
+     * Countdown
      *
-     * Countdown in seconds, when user starts a capture process
+     * Countdown in seconds when the user starts a capture.
      */
     countdown_capture: number;
     /**
-     * Countdown Capture Second Following
+     * Countdown (Following Captures)
      *
-     * Countdown in seconds, used for second and following captures for collages
+     * Countdown in seconds for the second and following captures of a collage.
      */
     countdown_capture_second_following: number;
     /**
      * Ask Approval Each Capture
      *
-     * Stop after every capture to ask user if he would like to continue or redo the capture. If disabled captures are granted as approved always.
+     * Stop after each capture and ask whether to continue or retake it. If disabled, every capture is approved automatically.
      */
     ask_approval_each_capture: boolean;
     /**
      * Approve Autoconfirm Timeout
      *
-     * If user is required to approve collage captures, after this timeout, the job continues and user confirmation is assumed.
+     * If users have to approve captures, the job continues after this time without a response and the capture counts as approved.
      */
     approve_autoconfirm_timeout: number;
     /**
      * Show Individual Captures In Gallery
      *
-     * Show individual captures in the gallery. Hidden captures are still stored in the data folder. (Note: changing this setting will not change visibility of already captured images).
+     * Show individual captures in the gallery. Hidden captures are still stored in the data folder. (Note: changing this setting does not change the visibility of already captured images.)
      */
     show_individual_captures_in_gallery: boolean;
 };
@@ -1611,7 +1617,7 @@ export type MulticameraConfigurationSet = {
     jobcontrol: MulticameraJobControl;
     processing: MulticameraProcessing;
     /**
-     * Id
+     * ID
      */
     id: string;
 };
@@ -1623,15 +1629,15 @@ export type MulticameraConfigurationSet = {
  */
 export type MulticameraJobControl = {
     /**
-     * Countdown Capture
+     * Countdown
      *
-     * Countdown in seconds, when user starts a capture process.
+     * Countdown in seconds when the user starts a capture.
      */
     countdown_capture: number;
     /**
      * Show Individual Captures In Gallery
      *
-     * Show individual captures in the gallery. Hidden captures are still stored in the data folder. (Note: changing this setting will not change visibility of already captured images).
+     * Show individual captures in the gallery. Hidden captures are still stored in the data folder. (Note: changing this setting does not change the visibility of already captured images.)
      */
     show_individual_captures_in_gallery: boolean;
 };
@@ -1645,10 +1651,13 @@ export type MulticameraProcessing = {
     /**
      * Duration
      *
-     * Duration of each frame in milliseconds. Wigglegrams look good usually between 100-200ms duration.
+     * Duration of each frame in milliseconds. Wigglegrams usually look good with 100-200ms per frame.
      */
     duration: number;
-    image_filter: PluginFilters;
+    /**
+     * Image Filter
+     */
+    image_filter: PluginFilters | string;
 };
 
 /**
@@ -1679,7 +1688,7 @@ export type PathListItem = {
 export type PluginFilters = 'original' | 'FilterPilgram2._1977' | 'FilterPilgram2.aden' | 'FilterPilgram2.amaro' | 'FilterPilgram2.ashby' | 'FilterPilgram2.brannan' | 'FilterPilgram2.brooklyn' | 'FilterPilgram2.charmes' | 'FilterPilgram2.clarendon' | 'FilterPilgram2.crema' | 'FilterPilgram2.dogpatch' | 'FilterPilgram2.earlybird' | 'FilterPilgram2.gingham' | 'FilterPilgram2.ginza' | 'FilterPilgram2.hefe' | 'FilterPilgram2.helena' | 'FilterPilgram2.hudson' | 'FilterPilgram2.inkwell' | 'FilterPilgram2.juno' | 'FilterPilgram2.kelvin' | 'FilterPilgram2.lark' | 'FilterPilgram2.lofi' | 'FilterPilgram2.ludwig' | 'FilterPilgram2.maven' | 'FilterPilgram2.mayfair' | 'FilterPilgram2.moon' | 'FilterPilgram2.nashville' | 'FilterPilgram2.perpetua' | 'FilterPilgram2.poprocket' | 'FilterPilgram2.reyes' | 'FilterPilgram2.rise' | 'FilterPilgram2.sierra' | 'FilterPilgram2.skyline' | 'FilterPilgram2.slumber' | 'FilterPilgram2.stinson' | 'FilterPilgram2.sutro' | 'FilterPilgram2.toaster' | 'FilterPilgram2.valencia' | 'FilterPilgram2.walden' | 'FilterPilgram2.willow' | 'FilterPilgram2.xpro2';
 
 /**
- * Process mediaitem before printing on paper
+ * Process media item before sharing or printing
  *
  * Configure stages how to process mediaitem before printing on paper.
  */
@@ -1698,7 +1707,7 @@ export type ShareConfigurationSet = {
     handles_images_only?: boolean;
     processing: ShareProcessing;
     /**
-     * Id
+     * ID
      */
     id: string;
 };
@@ -1734,41 +1743,41 @@ export type ShareProcessing = {
     /**
      * Share Command
      *
-     * Executable and arguments issued to share/print; shell syntax is not supported. Use {filename} as a placeholder for the mediaitem. Also available: {printer_name}, {media_type} and {action_config_name}. Put shell logic in a separate script and invoke that script here.
+     * Executable and arguments issued to share/print; shell syntax is not supported. Use {filename} as a placeholder for the media item. Also available: {printer_name}, {media_type} and {action_config_name}. Put shell logic in a separate script and invoke that script here.
      */
     share_command?: string;
     /**
      * Printer Name
      *
-     * When the command is to print to a real printer, you can set it's name here and it will be available as {printer_name} in the share command. Doing so allows to check if the printer is idle before a print.
+     * If the command prints to a real printer, you can set its name here and it is available as {printer_name} in the share command. This also lets the app check whether the printer is idle before printing.
      */
     printer_name?: string;
     /**
-     * Check If Printer Is Idle
+     * Check Printer Status
      *
-     * Check if the printer is idle, which is an indicator for availablity. Otherwise the OS may state the printer is busy (actually printing or missing paper, ...). This way, prints can be stopped in the app to avoid flooding the print spooler.
+     * Check the printer status before printing. If the printer is not ready (still printing, out of paper, ...), the print is rejected so jobs don't pile up in the print queue.
      */
     check_if_printer_is_idle?: boolean;
     /**
-     * Ask User For Parameter Input
+     * Ask for Parameters
      *
-     * If enabled, when the share button is activated, a dialog pops up to input below configured parameters.
+     * If enabled, the share button opens a dialog asking for the parameters configured below.
      */
     ask_user_for_parameter_input?: boolean;
     /**
-     * Parameters Dialog Caption
+     * Dialog Title
      *
      * Caption of the dialog popup displaying the parameters.
      */
     parameters_dialog_caption?: string;
     /**
-     * Parameters Dialog Action Icon
+     * Dialog Button Icon
      *
      * Icon used for the action button (any icon from material icons, see documentation).
      */
     parameters_dialog_action_icon?: string;
     /**
-     * Parameters Dialog Action Label
+     * Dialog Button Label
      *
      * Text used for the action button as label.
      */
@@ -1776,7 +1785,7 @@ export type ShareProcessing = {
     /**
      * Parameters
      *
-     * Define input fields the user needs to enter on share.
+     * Define the input fields the user needs to fill in when sharing.
      */
     parameters?: Array<ShareProcessingParameters>;
     /**
@@ -1788,7 +1797,7 @@ export type ShareProcessing = {
     /**
      * Max Shares
      *
-     * Limit max shares (0 = no limit).
+     * Maximum number of shares (0 = unlimited).
      */
     max_shares?: number;
 };
@@ -1802,19 +1811,19 @@ export type ShareProcessingParameters = {
     /**
      * Key
      *
-     * Define the parameter key that is replaced in the command. Example: Set to 'copies' to replace {copies} in the command by the value.
+     * Name of the placeholder in the command. Example: set to 'copies' to replace {copies} in the command with the value.
      */
     key: string;
     /**
      * Label
      *
-     * Label the field, displayed to the user.
+     * Field label shown to the user.
      */
     label: string;
     /**
-     * Ui Type
+     * Input Type
      *
-     * Display type of the parameter in the UI. 'int' displays ➕➖ buttons in the UI. 'input' displays an input box. This affects only the UI, all parameter are interpreted as strings.
+     * Display type of the parameter in the UI. 'int' shows ➕➖ buttons, 'input' shows an input box. This only affects the UI, all parameters are treated as strings.
      */
     ui_type: 'input' | 'int';
     /**
@@ -1824,11 +1833,11 @@ export type ShareProcessingParameters = {
      */
     default: string;
     /**
-     * Valid Min
+     * Minimum
      */
     valid_min: string;
     /**
-     * Valid Max
+     * Maximum
      */
     valid_max: string;
 };
@@ -1848,7 +1857,7 @@ export type SingleImageConfigurationSet = {
     jobcontrol: SingleImageJobControl;
     processing: SingleImageProcessing;
     /**
-     * Id
+     * ID
      */
     id: string;
 };
@@ -1860,9 +1869,9 @@ export type SingleImageConfigurationSet = {
  */
 export type SingleImageJobControl = {
     /**
-     * Countdown Capture
+     * Countdown
      *
-     * Countdown in seconds, when user starts a capture process.
+     * Countdown in seconds when the user starts a capture.
      */
     countdown_capture: number;
 };
@@ -1880,41 +1889,44 @@ export type SingleImageProcessing = {
      */
     remove_background: boolean;
     /**
-     * Fill Background Enable
+     * Use Background Color
      *
-     * Apply solid color background to captured image (useful only if image is extended or background removed)
+     * Apply a solid color background to the captured photo (only useful if the image is extended or its background removed).
      */
     fill_background_enable: boolean;
     /**
-     * Fill Background Color
+     * Background Color
      *
      * Solid color used to fill background.
      */
     fill_background_color: string;
     /**
-     * Img Background Enable
+     * Use Background Image
      *
-     * Add image from file to background (useful only if image is extended or background removed)
+     * Add an image from a file to the background (only useful if the image is extended or its background removed).
      */
     img_background_enable: boolean;
     /**
-     * Img Background File
+     * Background Image
      *
-     * Image file to use as background filling transparent area. File needs to be located in working directory/userdata*
+     * Image file to use as background filling transparent area. The file must be in the userdata folder of the working directory.
      */
     img_background_file: string | null;
-    image_filter: PluginFilters;
+    /**
+     * Image Filter
+     */
+    image_filter: PluginFilters | string;
     img_frame: FrameOverlay;
     /**
-     * Elements Enable
+     * Enable Texts and Images
      *
-     * General enable apply texts and images below.
+     * Apply the texts and images below.
      */
     elements_enable: boolean;
     /**
      * Elements
      *
-     * Texts and images (like logos or watermarks) to overlay on images after capture. Elements are drawn in list order, later elements on top. Pos_x/Pos_y is the element's top-left corner in pixel starting 0/0 at top-left in image. Rotation is around the element's center. Files need to be located in working directory/userdata*
+     * Texts and images (like logos or watermarks) to overlay on images after capture. Elements are drawn in list order, later elements on top. Pos X/Pos Y is the element's top-left corner in pixels, measured from the top-left corner (0/0) of the image. Rotation is around the element's center. Files must be in the userdata folder of the working directory.
      */
     elements: Array<TextElementConfig | ImageElementConfig>;
     watermark: Watermark;
@@ -2432,7 +2444,7 @@ export type VideoConfigurationSet = {
     jobcontrol: VideoJobControl;
     processing: VideoProcessing;
     /**
-     * Id
+     * ID
      */
     id: string;
 };
@@ -2444,9 +2456,9 @@ export type VideoConfigurationSet = {
  */
 export type VideoJobControl = {
     /**
-     * Countdown Capture
+     * Countdown
      *
-     * Countdown in seconds, when user starts a capture process.
+     * Countdown in seconds when the user starts a capture.
      */
     countdown_capture: number;
 };
@@ -2460,13 +2472,13 @@ export type VideoProcessing = {
     /**
      * Video Duration
      *
-     * Maximum duration of the video. Users can stop earlier or capture is automatically stopped after set time.
+     * Maximum duration of the video. Users can stop earlier, otherwise recording stops automatically after this time.
      */
     video_duration: number;
     /**
      * Boomerang
      *
-     * Create boomerang videos, the video is replayed reverse automatically.
+     * Create boomerang videos: the video automatically plays forward and then in reverse.
      */
     boomerang: boolean;
     /**
@@ -2476,9 +2488,9 @@ export type VideoProcessing = {
      */
     boomerang_speed: number;
     /**
-     * Video Framerate
+     * Video Frame Rate
      *
-     * Video framerate (frames per second).
+     * Video frame rate (frames per second).
      */
     video_framerate: number;
 };
@@ -2490,13 +2502,13 @@ export type Watermark = {
     /**
      * Enable
      *
-     * Enable watermark to be applied to the final processed image.
+     * Apply a watermark to the final image.
      */
     enable: boolean;
     /**
      * Image
      *
-     * Image to overlay on the final result. Use a PNG with transparency; files need to be located in working directory/userdata*.
+     * Image to overlay on the final result. Use a PNG with transparency. The file must be in the userdata folder of the working directory.
      */
     image: string | null;
     /**
@@ -2508,7 +2520,7 @@ export type Watermark = {
 };
 
 /**
- * Each camera is hooked to a node.
+ * Wigglecam Node
  */
 export type WigglecamNodes = {
     /**
@@ -3156,6 +3168,34 @@ export type ApiGetConfigurablesApiAdminConfigListGetResponses = {
     200: unknown;
 };
 
+export type ApiGetConfigLabelsApiAdminConfigLabelsGetData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Lang
+         */
+        lang?: string | null;
+    };
+    url: '/api/admin/config/labels';
+};
+
+export type ApiGetConfigLabelsApiAdminConfigLabelsGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ApiGetConfigLabelsApiAdminConfigLabelsGetError = ApiGetConfigLabelsApiAdminConfigLabelsGetErrors[keyof ApiGetConfigLabelsApiAdminConfigLabelsGetErrors];
+
+export type ApiGetConfigLabelsApiAdminConfigLabelsGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
+
 export type ApiResetConfigApiAdminConfigConfigurableDeleteData = {
     body?: never;
     path: {
@@ -3230,6 +3270,10 @@ export type ApiPostConfigCurrentApiAdminConfigConfigurablePatchData = {
          * Reload
          */
         reload?: boolean;
+        /**
+         * Lang
+         */
+        lang?: string | null;
     };
     url: '/api/admin/config/{configurable}';
 };
@@ -3258,7 +3302,12 @@ export type ApiGetConfigSchemaApiAdminConfigConfigurableSchemaGetData = {
          */
         configurable: string;
     };
-    query?: never;
+    query?: {
+        /**
+         * Lang
+         */
+        lang?: string | null;
+    };
     url: '/api/admin/config/{configurable}/schema';
 };
 
