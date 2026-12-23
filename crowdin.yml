@@ -108,4 +108,9 @@ files: [
       #
       # "scheme": "",
     },
+    {
+      # titles, descriptions and messages of the backend's configuration, see `npm run sync-config-texts`
+      'source': '/src/i18n/config/en-US.json',
+      'translation': '/src/i18n/config/%locale%.json',
+    },
   ]
