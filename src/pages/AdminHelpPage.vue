@@ -6,7 +6,7 @@
     <ul>
       <li>
         Maybe you want to setup the camera?
-        <a href="https://photobooth-app.org/setup/camera_setup/">Move on to camera setup documentation</a>
+        <a href="https://photobooth-app.org/setup/configuration/camera_setup">Move on to camera setup documentation</a>
       </li>
       <li>
         Need some extras? Watch out for WLED integration, sync files and more
@@ -14,7 +14,7 @@
       </li>
       <li>
         Got in trouble? Find help in the
-        <a href="https://photobooth-app.org/support/troubleshooting/">troubleshooting guide</a>.
+        <a href="https://photobooth-app.org/help/troubleshooting">troubleshooting guide</a>.
       </li>
       <li>
         Still problems?

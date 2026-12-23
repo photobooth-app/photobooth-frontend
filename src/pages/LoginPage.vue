@@ -40,7 +40,7 @@
           <div class="">
             {{ $t('Looking for the default password or issues signing in?') }}
             <a
-              href="https://photobooth-app.org/setup/configuration/admincenter/"
+              href="https://photobooth-app.org/setup/configuration/admincenter"
               target="_blank"
               class="text-weight-bold"
               style="text-decoration: none"

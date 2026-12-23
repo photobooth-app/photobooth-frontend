@@ -3,7 +3,7 @@
 
 This repository is the Vue3 frontend for the [photobooth-app](https://github.com/photobooth-app/photobooth-app). The repo is used for development only. The SPA build is [written directly to the photobooth-app](https://github.com/photobooth-app/photobooth-app/tree/main/photobooth/web_spa) manually for every release if updates to the frontend are needed.
 
-If you just want to use the photobooth app, you don't need this repository. Go over to the documentation and follow the [installation](https://photobooth-app.org/setup/installation/).
+If you just want to use the photobooth app, you don't need this repository. Go over to the documentation and follow the [installation](https://photobooth-app.org/setup/installation).
 
 ## Setup the frontend repo for development
 
