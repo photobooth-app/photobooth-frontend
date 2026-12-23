@@ -146,7 +146,7 @@
 <script setup lang="ts">
 import { computed, inject, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { referenceOptions, validReference } from '../form/util/references'
+import { referenceOptions, validReference } from './references'
 import { defaultValue, fieldLabel, formKey, joinPath, normalize, type Obj, type Schema } from './schema'
 import SchemaArray from './SchemaArray.vue'
 import SchemaObject from './SchemaObject.vue'

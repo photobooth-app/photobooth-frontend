@@ -2,7 +2,7 @@
 import cloneDeep from 'lodash/cloneDeep'
 import startCase from 'lodash/startCase'
 import type { ComputedRef, InjectionKey, Ref } from 'vue'
-import type { FieldOptions } from '../form/util/references'
+import type { FieldOptions } from './references'
 
 export interface Schema {
   type?: string

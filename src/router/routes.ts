@@ -94,14 +94,8 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/pages/AdminMulticamPage.vue'),
       },
       {
-        // the config page without JSON Forms, next to the old one for comparison
-        name: 'config-prototype',
-        path: 'config-prototype/:section?/:group?',
-        component: () => import('@/pages/AdminConfigPrototypePage.vue'),
-      },
-      {
         name: 'config',
-        path: 'config/:section?',
+        path: 'config/:section?/:group?',
         component: () => import('@/pages/AdminConfigPage.vue'),
       },
     ],

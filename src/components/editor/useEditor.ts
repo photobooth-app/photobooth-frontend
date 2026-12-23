@@ -2,7 +2,7 @@ import { computed, ref, watch, provide, inject, type InjectionKey } from 'vue'
 import cloneDeep from 'lodash/cloneDeep'
 import { useImage } from 'vue-konva'
 import { useLocalStorage, useRefHistory } from '@vueuse/core'
-import type { JsonSchema } from '@jsonforms/core'
+import type { Schema } from '@/components/schema-form/schema'
 import { useConfigurationStore } from '@/stores/configuration-store'
 import { fullStillSize, layoutDefaults, readLayout, userfileUrl, type Processing } from './layout'
 import { frameOpening } from './preview'
@@ -16,7 +16,7 @@ export function useEditor() {
   return editor
 }
 
-export function provideEditor(config: Processing, schema: JsonSchema) {
+export function provideEditor(config: Processing, schema: Schema) {
   const single = !('merge_definition' in config)
   const processing = useConfigurationStore().configuration.mediaprocessing
   const fullStillLength = processing.full_still_length

@@ -1,27 +1,49 @@
 <template>
-  <q-page id="config-page" padding>
-    <q-tabs no-caps mobile-arrows dense align="left">
-      <q-route-tab
-        v-for="(element, index) in configurables"
-        :key="index"
-        :disable="saving"
-        :to="{ name: 'config', params: { section: element } }"
-        :label="element.replace(/_/g, ' ').split('.').pop()"
-        replace
-        style="text-transform: capitalize"
-      />
+  <q-page padding>
+    <q-tabs :model-value="section" no-caps mobile-arrows dense align="left" @update:model-value="openSection">
+      <q-tab v-for="name in configurables" :key="name" :name="name" :disable="saving" :label="labels[name] ?? sectionLabel(name)" />
     </q-tabs>
-    <json-forms
-      v-if="!isLoadingState && !loadFailed"
-      :data="configuration"
-      :readonly="saving"
-      :additional-errors="serverErrors"
-      :ajv="ajv"
-      :renderers="renderers"
-      :schema="schema"
-      :uischema="cuischema"
-      @change="onChange"
-    />
+
+    <q-layout v-if="!loading && !loadFailed">
+      <q-drawer v-model="drawer" side="left" :width="250" :breakpoint="800">
+        <q-scroll-area class="fit">
+          <q-list>
+            <q-item v-for="[name, field] in groups" :key="name" v-ripple clickable :active="name === group" @click="openGroup(name)">
+              <q-item-section>{{ field.ui_schema_extra?.label ?? sectionLabel(name) }}</q-item-section>
+              <q-item-section v-if="hasErrorsBelow(errors, name)" side>
+                <q-icon name="sym_o_error" color="negative" />
+              </q-item-section>
+            </q-item>
+          </q-list>
+        </q-scroll-area>
+        <div style="position: absolute; top: 5px; right: -17px">
+          <q-btn dense round unelevated color="green" icon="sym_o_chevron_left" @click="drawer = !drawer" />
+        </div>
+      </q-drawer>
+      <q-page-container>
+        <q-page>
+          <div v-if="!drawer" style="position: absolute; top: 5px; left: -12px; z-index: 2">
+            <q-btn dense round unelevated color="green" icon="sym_o_chevron_right" @click="drawer = !drawer" />
+          </div>
+          <div class="q-mt-md row justify-center">
+            <div class="col-12 col-md-10 q-pl-md" style="padding-bottom: 8rem">
+              <template v-for="[name, field] in groups" :key="`${section}.${name}`">
+                <SchemaField
+                  v-if="name === group"
+                  :schema="field"
+                  :name="name"
+                  :path="name"
+                  :parent="configuration"
+                  :model-value="configuration[name]"
+                  @update:model-value="value => (configuration = { ...configuration, [name]: value })"
+                />
+              </template>
+            </div>
+          </div>
+          <q-inner-loading :showing="saving" />
+        </q-page>
+      </q-page-container>
+    </q-layout>
 
     <div v-else class="q-pa-md flex flex-center">
       <div>
@@ -32,14 +54,13 @@
 
     <q-page-sticky position="bottom-right" class="q-ma-lg">
       <div class="row self-end items-end">
-        <!-- linter error, see open issue: https://github.com/intlify/vue-i18n-next/issues/1403-->
         <q-btn v-if="issues.length" no-caps color="negative" icon="sym_o_error" :label="$t('Configuration errors') + ' (' + issues.length + ')'">
           <q-menu ref="issueMenu" max-height="45vh">
             <q-list style="max-width: min(32rem, 90vw)">
-              <q-item v-for="(issue, index) in issues" :key="index" clickable @click="showIssue(issue)">
+              <q-item v-for="[path, message] in issues" :key="path" clickable @click="showIssue(path)">
                 <q-item-section>
-                  <q-item-label>{{ getControlPath(issue).split('.').join(' → ') }}</q-item-label>
-                  <q-item-label caption class="text-negative">{{ issue.message }}</q-item-label>
+                  <q-item-label>{{ path.split('.').join(' → ') }}</q-item-label>
+                  <q-item-label caption class="text-negative">{{ message }}</q-item-label>
                 </q-item-section>
               </q-item>
             </q-list>
@@ -47,132 +68,161 @@
         </q-btn>
         <q-btn
           no-caps
-          :disable="saving || isLoadingState || loadFailed"
+          :disable="saving || loading || loadFailed"
           class="q-ml-sm"
           :label="$t('BTN_LABEL_RESET_CONFIG')"
-          @click="confirm_reset_config = true"
+          @click="confirmReset = true"
         />
-        <q-btn no-caps :disable="saving || isLoadingState" class="q-ml-sm" :label="$t('BTN_LABEL_RELOAD_CONFIG')" @click="updateFormSchema()" />
+        <q-btn no-caps :disable="saving || loading" class="q-ml-sm" :label="$t('BTN_LABEL_RELOAD_CONFIG')" @click="load" />
         <div class="q-ml-sm column">
-          <q-toggle v-model="autoReloadServicesOnSave" :disable="saving" :label="$t('Apply')">
-            <q-tooltip>{{ $t('Reload services on save to apply settings. Reloading might take some time.') }} </q-tooltip>
+          <q-toggle v-model="reload" :disable="saving" :label="$t('Apply')">
+            <q-tooltip>{{ $t('Reload services on save to apply settings. Reloading might take some time.') }}</q-tooltip>
           </q-toggle>
           <q-btn
             no-caps
             color="primary"
             :loading="saving"
-            :disable="isLoadingState || loadFailed"
+            :disable="loading || loadFailed"
             :label="$t('BTN_LABEL_PERSIST_CONFIG')"
-            @click="saveConfig()"
+            @click="save(false)"
           />
         </div>
       </div>
     </q-page-sticky>
 
-    <q-dialog v-model="confirm_reset_config">
+    <q-dialog v-model="confirmReset">
       <q-card class="q-pa-sm" style="min-width: 350px" flat>
         <q-card-section class="row items-center" style="flex-wrap: nowrap">
           <q-avatar icon="sym_o_delete" color="negative" text-color="white" />
           <p class="q-ml-sm">
             {{
               $t('Are you sure that you want to delete the configuration for {selected_configuration} and reset to the defaults?', {
-                selected_configuration: selected_configuration,
+                selected_configuration: section,
               })
             }}
           </p>
         </q-card-section>
-
         <q-card-actions align="right">
-          <q-btn no-caps v-close-popup flat :label="$t('BTN_LABEL_CANCEL')" color="primary" />
-          <q-btn no-caps v-close-popup :label="$t('yes, reset')" color="negative" @click="saveConfig(true)" />
+          <q-btn v-close-popup no-caps flat :label="$t('BTN_LABEL_CANCEL')" color="primary" />
+          <q-btn v-close-popup no-caps :label="$t('yes, reset')" color="negative" @click="save(true)" />
         </q-card-actions>
       </q-card>
     </q-dialog>
   </q-page>
 </template>
-<script setup lang="ts">
-import { computed, markRaw, nextTick, ref, provide, shallowRef, onBeforeMount, useTemplateRef, watch } from 'vue'
-import { JsonForms, type JsonFormsChangeEvent } from '@jsonforms/vue'
-import { generateDefaultUISchema, getControlPath } from '@jsonforms/core'
-import {
-  feedbackKey,
-  serverError,
-  unchangedServerErrors,
-  validationIssues,
-  type ConfigError,
-  type ValidationDetail,
-  defaultStyles,
-  mergeStyles,
-  createAjv,
-  quasarRenderers,
-} from '@/components/form'
-import { _fetch } from '@/util/fetch_api'
-import { useConfigurationStore } from '@/stores/configuration-store'
-import { useI18n } from 'vue-i18n'
-import { Notify, type QMenu } from 'quasar'
-import { useRoute, useRouter } from 'vue-router'
-import { useLocalStorage } from '@vueuse/core'
-import { UnauthorizedError } from '@/util/auth'
 
-const autoReloadServicesOnSave = useLocalStorage('autoReloadServicesOnSave', true)
+<script setup lang="ts">
+import { useLocalStorage } from '@vueuse/core'
+import get from 'lodash/get'
+import isEqual from 'lodash/isEqual'
+import { Notify, type QMenu } from 'quasar'
+import { computed, nextTick, onBeforeMount, provide, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
+import { errorPath, formKey, hasErrorsBelow, isHidden, type Obj, type Schema } from '@/components/schema-form/schema'
+import SchemaField from '@/components/schema-form/SchemaField.vue'
+import { useConfigurationStore } from '@/stores/configuration-store'
+import { UnauthorizedError } from '@/util/auth'
+import { _fetch } from '@/util/fetch_api'
+
 const route = useRoute()
 const router = useRouter()
+// the backend translates the texts of the schema and its messages
+const { t, locale } = useI18n()
+const lang = () => `lang=${encodeURIComponent(locale.value)}`
 const configurationStore = useConfigurationStore()
-const isLoadingState = ref(true)
-const confirm_reset_config = ref(false)
+const reload = useLocalStorage('autoReloadServicesOnSave', true)
 
 const configurables = ref<string[]>([])
-const selected_configuration = computed(() => (route.params.section as string) || 'app')
+const labels = ref<Record<string, string>>({})
+const section = computed(() => (route.params.section as string) || 'app')
+const schema = shallowRef<Schema>({})
+const configuration = ref<Obj>({})
+const loading = ref(true)
 const loadFailed = ref(false)
-
-const { t } = useI18n()
-const configuration = ref({})
 const saving = ref(false)
-const validationErrors = shallowRef<ConfigError[]>([])
-// JSON Forms compares additionalErrors and AJV by identity inside its reactive state.
-const serverErrors = ref<ConfigError[]>([])
+const confirmReset = ref(false)
+const drawer = ref(true)
+const target = ref<string>()
 const issueMenu = useTemplateRef<QMenu>('issueMenu')
-const target = shallowRef<{ path: string }>()
-const issues = computed(() => [...validationIssues(validationErrors.value), ...serverErrors.value])
-provide(feedbackKey, { target, issues })
 
-async function showIssue(issue: ConfigError) {
+// for configurations without a label: "photobooth.plugins.gpio_lights" -> "gpio lights"
+const sectionLabel = (name: string) => name.split('.').pop()!.replace(/_/g, ' ')
+const groups = computed(() => Object.entries(schema.value.properties ?? {}).filter(([, field]) => !isHidden(field)))
+const group = computed(() => (route.params.group as string) || groups.value[0]?.[0])
+
+function openSection(name: string) {
+  router.replace({ name: 'config', params: { section: name } })
+}
+function openGroup(name: string) {
+  return router.replace({ name: 'config', params: { section: section.value, group: name } })
+}
+
+// ---- server errors ----
+interface ServerError {
+  loc: (string | number)[]
+  msg: string
+  type: string
+  ctx?: Record<string, unknown> & { depends_on?: (string | number)[][] }
+}
+interface Issue {
+  path: string
+  detail: ServerError
+  /** an error stays visible until one of these values changes */
+  depends: string[]
+}
+const rejected = shallowRef<{ data: Obj; issues: Issue[] }>({ data: {}, issues: [] })
+
+// Pydantic builds these from a type and parameters, the backend translates its own messages.
+const templates: Record<string, string> = {
+  less_than_equal: 'Input should be less than or equal to {le}',
+  less_than: 'Input should be less than {lt}',
+  greater_than_equal: 'Input should be greater than or equal to {ge}',
+  greater_than: 'Input should be greater than {gt}',
+  multiple_of: 'Input should be a multiple of {multiple_of}',
+  int_parsing: 'Input should be a valid integer',
+  float_parsing: 'Input should be a valid number',
+  string_pattern_mismatch: "String should match pattern '{pattern}'",
+  string_too_short: 'String should have at least {min_length} characters',
+  string_too_long: 'String should have at most {max_length} characters',
+  too_short: 'At least {min_length} entries are required',
+  too_long: 'At most {max_length} entries are allowed',
+  missing: 'Field required',
+}
+const translateError = ({ type, msg, ctx }: ServerError) => (templates[type] ? t(templates[type], ctx ?? {}) : msg)
+
+const errors = computed(() => {
+  const { data, issues } = rejected.value
+  const valid = issues.filter(issue => issue.depends.every(path => isEqual(get(data, path), get(configuration.value, path))))
+  return Object.fromEntries(valid.map(issue => [issue.path, translateError(issue.detail)]))
+})
+const issues = computed(() => Object.entries(errors.value))
+
+provide(formKey, { errors, root: () => configuration.value, target })
+
+const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms))
+
+async function showIssue(path: string) {
   // Close first so Quasar restores focus to the menu button before we focus the field.
   issueMenu.value?.hide()
-  const path = getControlPath(issue)
-  target.value = { path }
+  const first = path.split('.')[0]
+  if (first !== group.value && groups.value.some(([name]) => name === first)) await openGroup(first)
+  target.value = path
   await nextTick()
+  // lists open one level after the other, give them time to render and expand
+  await sleep(400)
+  let segments = path.split('.')
+  let field: HTMLElement | null = null
+  while (!field && segments.length) {
+    field = document.querySelector<HTMLElement>(`[data-config-path="${CSS.escape(segments.join('.'))}"]`)
+    segments = segments.slice(0, -1)
+  }
   target.value = undefined
-  const field = document.querySelector<HTMLElement>('[data-config-path="' + CSS.escape(path) + '"]')
   field?.querySelector<HTMLElement>('input, textarea, [tabindex="0"]')?.focus({ preventScroll: true })
   field?.scrollIntoView({ block: 'center', behavior: 'smooth' })
 }
 
-const schema = ref({})
-const cuischema = ref(generateDefaultUISchema({}))
-const ajv = markRaw(
-  createAjv({
-    multipleOfPrecision: 2,
-    useDefaults: false,
-    removeAdditional: false,
-  })
-)
-const renderers = Object.freeze([...quasarRenderers])
-const myStyles = mergeStyles(defaultStyles, { control: { label: 'q-label' } })
-provide('styles', myStyles)
-
-function onChange(event: JsonFormsChangeEvent) {
-  if (serverErrors.value.length) serverErrors.value = unchangedServerErrors(serverErrors.value, configuration.value, event.data)
-  configuration.value = event.data
-  validationErrors.value = (event.errors ?? []).map(error => {
-    if (error.keyword === 'ui_schema_extra') return { ...error, message: t('Select an enabled entry.') }
-    if (error.keyword === 'requiresLongpress') return { ...error, message: t('System controls require longpress.') }
-    if (error.keyword === 'gpioBinding' && error.message) return { ...error, message: t(error.message) }
-    if (error.keyword === 'uniqueEnabled') return { ...error, message: t('This input is already assigned to an enabled trigger.') }
-    return error
-  })
-}
-
+// ---- load and save ----
 async function getJson(url: string) {
   const response = await _fetch(url)
   if (!response.ok) throw new Error(`${response.status} ${response.statusText}`)
@@ -189,7 +239,7 @@ function reportError(error: unknown, message: string) {
 
 onBeforeMount(async () => {
   try {
-    configurables.value = await getJson('/api/admin/config/list')
+    ;[configurables.value, labels.value] = await Promise.all([getJson('/api/admin/config/list'), getJson(`/api/admin/config/labels?${lang()}`)])
   } catch (error) {
     reportError(error, t('Could not load configuration list.'))
   }
@@ -198,76 +248,76 @@ onBeforeMount(async () => {
 // A section can be visited again while the first request is still in flight.
 let revision = 0
 let pendingWrite: Promise<Response> | undefined
-async function updateFormSchema() {
+async function load() {
   const request = ++revision
-  const url = `/api/admin/config/${selected_configuration.value}`
-  confirm_reset_config.value = false
+  const url = `/api/admin/config/${section.value}`
+  confirmReset.value = false
   target.value = undefined
-  serverErrors.value = []
-  validationErrors.value = []
-  isLoadingState.value = true
+  rejected.value = { data: {}, issues: [] }
+  loading.value = true
   loadFailed.value = false
   try {
     if (pendingWrite) await pendingWrite
     if (request !== revision) return
-    const [nextSchema, data] = await Promise.all([getJson(url + '/schema'), getJson(url)])
+    const [nextSchema, data] = await Promise.all([getJson(`${url}/schema?${lang()}`), getJson(url)])
     if (request !== revision) return
-    cuischema.value = generateDefaultUISchema(nextSchema, 'TopLevelNavigation')
-    schema.value = markRaw(nextSchema)
+    schema.value = nextSchema
     configuration.value = data
   } catch (error) {
     if (request !== revision) return
     loadFailed.value = true
     reportError(error, t('Could not load configuration.'))
   } finally {
-    if (request === revision) isLoadingState.value = false
+    if (request === revision) loading.value = false
   }
 }
-watch(selected_configuration, updateFormSchema, { immediate: true })
+// the router keeps the page while it is left, then there is nothing to load
+watch(section, () => route.name === 'config' && load(), { immediate: true })
 
-async function saveConfig(reset = false) {
+async function save(reset: boolean) {
   await nextTick()
-  if (saving.value || isLoadingState.value || loadFailed.value) return
-  if (!reset && validationErrors.value.length) {
-    Notify.create({ message: t('Check the highlighted settings before saving.'), color: 'negative' })
-    await showIssue(issues.value[0])
-    return
-  }
-
+  if (saving.value || loading.value || loadFailed.value) return
   saving.value = true
   const request = revision
-  const section = selected_configuration.value
-  const url = `/api/admin/config/${section}`
-  const reload = autoReloadServicesOnSave.value
+  const current = section.value
+  const url = `/api/admin/config/${current}`
+  const apply = reload.value
+  const data = configuration.value
   let persisted = false
   try {
     pendingWrite = reset
       ? _fetch(url, { method: 'DELETE' })
-      : _fetch(`${url}?reload=${reload}`, {
+      : _fetch(`${url}?reload=${apply}&${lang()}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(configuration.value),
+          body: JSON.stringify(data),
         })
     const response = await pendingWrite
     if (!reset && response.status === 422) {
-      const { detail }: { detail: ValidationDetail[] } = await response.json()
+      const { detail }: { detail: ServerError[] } = await response.json()
       if (request !== revision) return
       saving.value = false
-      serverErrors.value = detail.map(error => serverError(error, configuration.value))
-      if (serverErrors.value.length) await showIssue(serverErrors.value[0])
+      rejected.value = {
+        data,
+        issues: detail.map(error => {
+          const path = errorPath(error.loc, data)
+          return { path, detail: error, depends: [path, ...(error.ctx?.depends_on ?? []).map(p => p.join('.'))] }
+        }),
+      }
+      Notify.create({ message: t('Check the highlighted settings before saving.'), color: 'negative' })
+      if (issues.value.length) await showIssue(issues.value[0][0])
       return
     }
     if (!response.ok) throw new Error(`${response.status} ${response.statusText}`)
     persisted = true
     // Read back normalized values only after the write succeeded.
-    const [saved] = await Promise.all([getJson(url), section === 'app' ? configurationStore.refreshPublicConfig() : undefined])
+    const [saved] = await Promise.all([getJson(url), current === 'app' ? configurationStore.refreshPublicConfig() : undefined])
     if (request !== revision) return
     configuration.value = saved
-    serverErrors.value = []
-    target.value = undefined
+    rejected.value = { data: {}, issues: [] }
     const message = reset
       ? t('Configuration reset.')
-      : reload
+      : apply
         ? t('Configuration saved and applied by reloading services.')
         : t('Configuration saved.')
     Notify.create({ message, color: 'positive' })
@@ -282,14 +332,3 @@ async function saveConfig(reset = false) {
   }
 }
 </script>
-<style lang="scss">
-.control-wrapper {
-  margin-bottom: 10px;
-  grid-gap: 10px;
-}
-
-.control-wrapper .control-description-wrapper,
-.array-list-description {
-  color: $grey;
-}
-</style>

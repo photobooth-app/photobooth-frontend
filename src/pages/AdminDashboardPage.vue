@@ -544,7 +544,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { uniqueLabels } from '@/components/form/util/references'
+import { uniqueLabels } from '@/components/schema-form/references'
 import type { UsageStatsPublic } from '@/dto/generated'
 import { useMediacollectionStore } from '@/stores/mediacollection-store'
 import { useMainStore } from '@/stores/main-store'

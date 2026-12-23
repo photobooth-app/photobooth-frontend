@@ -19,11 +19,11 @@
 
 <script setup lang="ts">
 import { defineAsyncComponent, ref } from 'vue'
-import type { JsonSchema } from '@jsonforms/core'
+import type { Schema } from '@/components/schema-form/schema'
 import type { Processing } from './layout'
 
 const ActionEditor = defineAsyncComponent(() => import('./ActionEditor.vue'))
-defineProps<{ schema: JsonSchema; config: Processing; disabled?: boolean }>()
+defineProps<{ schema: Schema; config: Processing; disabled?: boolean }>()
 const emit = defineEmits<{ apply: [config: Processing] }>()
 const open = ref(false)
 

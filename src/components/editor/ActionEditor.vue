@@ -66,7 +66,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import cloneDeep from 'lodash/cloneDeep'
-import type { JsonSchema } from '@jsonforms/core'
+import type { Schema } from '@/components/schema-form/schema'
 import { type Processing, writeLayout } from './layout'
 import { provideEditor } from './useEditor'
 import EditorToolbar from './EditorToolbar.vue'
@@ -75,7 +75,7 @@ import EditorCanvas from './EditorCanvas.vue'
 import CanvasPanel from './CanvasPanel.vue'
 import CapturesPanel from './CapturesPanel.vue'
 import ElementsPanel from './ElementsPanel.vue'
-const { config, schema } = defineProps<{ config: Processing; schema: JsonSchema }>()
+const { config, schema } = defineProps<{ config: Processing; schema: Schema }>()
 const emit = defineEmits<{ apply: [config: Processing]; cancel: [] }>()
 const {
   draft,

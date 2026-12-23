@@ -11,14 +11,14 @@
 </template>
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { JsonSchema } from '@jsonforms/core'
+import type { Schema } from '@/components/schema-form/schema'
 import type { PluginFilters } from '@/dto/generated'
 import { useEditor } from './useEditor'
 
 const filter = defineModel<PluginFilters>()
 const { schema, single } = useEditor()
 const options = computed(() => {
-  const source = single ? schema : (schema.properties?.merge_definition?.items as JsonSchema)
+  const source = single ? schema : (schema.properties?.merge_definition?.items as Schema)
   const field = source?.properties?.image_filter
   return field?.enum ?? field?.oneOf?.map(option => option.const) ?? ['original']
 })

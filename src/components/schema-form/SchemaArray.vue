@@ -72,7 +72,6 @@
 </template>
 
 <script setup lang="ts">
-import type { JsonSchema } from '@jsonforms/core'
 import cloneDeep from 'lodash/cloneDeep'
 import get from 'lodash/get'
 import { copyToClipboard, Notify } from 'quasar'
@@ -80,7 +79,7 @@ import { computed, inject, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import EditorButton from '../editor/EditorButton.vue'
 import type { Processing } from '../editor/layout'
-import { newConfigId, referenceOptions } from '../form/util/references'
+import { newConfigId, referenceOptions } from './references'
 import { defaultValue, formKey, hasErrorsBelow, isBelow, itemLabel, joinPath, type Obj, type Schema } from './schema'
 import SchemaField from './SchemaField.vue'
 
@@ -183,8 +182,7 @@ function replaceRow(index: number, row: Obj) {
 const editorSchema = computed(() => {
   const processing = fields.value.processing
   const p = processing?.properties
-  if ((p?.merge_definition && p.canvas_width && p.canvas_elements) || (p?.img_frame && p.elements && p.elements_enable))
-    return processing as unknown as JsonSchema
+  if ((p?.merge_definition && p.canvas_width && p.canvas_elements) || (p?.img_frame && p.elements && p.elements_enable)) return processing
   return undefined
 })
 function applyLayout(index: number, processing: Processing) {

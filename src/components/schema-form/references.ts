@@ -1,4 +1,4 @@
-import { Resolve, type JsonSchema } from '@jsonforms/core'
+import get from 'lodash/get'
 
 interface Reference {
   fixed?: Record<string, Record<string, string>>
@@ -14,10 +14,6 @@ export interface FieldOptions {
   config_id?: boolean
   id_sources?: string[]
   reference?: Reference
-}
-
-export function fieldOptions(schema?: JsonSchema): FieldOptions | undefined {
-  return (schema as { ui_schema_extra?: FieldOptions } | undefined)?.ui_schema_extra
 }
 
 export function uniqueLabels(labels: string[], ids: string[]) {
@@ -37,10 +33,10 @@ export function uniqueLabels(labels: string[], ids: string[]) {
 export function referenceOptions(parent: unknown, ref: Reference, root: unknown) {
   const sources = ref.sources ? Object.entries(ref.sources) : [[ref.source!, '']]
   const options = sources.flatMap(([path, group]) => {
-    const rows = Resolve.data(ref.sources ? root : parent, path)
+    const rows: Record<string, string>[] = get(ref.sources ? root : parent, path)
     if (!Array.isArray(rows)) return []
     const labels = uniqueLabels(
-      rows.map(row => [row[ref.label], ref.secondary_label && Resolve.data(row, ref.secondary_label)].filter(Boolean).join(' · ')),
+      rows.map(row => [row[ref.label], ref.secondary_label && get(row, ref.secondary_label)].filter(Boolean).join(' · ')),
       rows.map(row => row[ref.value])
     )
     return rows.map((row, index) => ({

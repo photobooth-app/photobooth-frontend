@@ -1,4 +1,4 @@
-import { createDefaultValue, type JsonSchema } from '@jsonforms/core'
+import { defaultValue, type Schema } from '@/components/schema-form/schema'
 import type {
   SingleImageProcessing,
   CollageMergeDefinition as ApiCollageMergeDefinition,
@@ -17,14 +17,14 @@ export type CanvasElement = TextElementConfig | ImageElementConfig
 export const isImageElement = (element: CanvasElement): element is ImageElementConfig => element.type === 'image'
 
 /** Use the same defaults as Add and tab switching in the regular form. */
-export function layoutDefaults(schema: JsonSchema) {
-  const merge = schema.properties!.merge_definition?.items as JsonSchema
-  const elements = (schema.properties!.canvas_elements ?? schema.properties!.elements).items as JsonSchema
+export function layoutDefaults(schema: Schema) {
+  const merge = schema.properties!.merge_definition?.items as Schema
+  const elements = (schema.properties!.canvas_elements ?? schema.properties!.elements).items as Schema
   const variant = (type: string) => elements.oneOf!.find(entry => entry.properties?.type.const === type)!
   return {
-    newMergeDefinition: (): CollageMergeDefinition => createDefaultValue(merge, schema),
-    newText: (): TextElementConfig => createDefaultValue(variant('text'), schema),
-    newImageElement: (): ImageElementConfig => createDefaultValue(variant('image'), schema),
+    newMergeDefinition: () => defaultValue(merge) as CollageMergeDefinition,
+    newText: () => defaultValue(variant('text')) as TextElementConfig,
+    newImageElement: () => defaultValue(variant('image')) as ImageElementConfig,
   }
 }
 
