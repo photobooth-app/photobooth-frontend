@@ -10,7 +10,7 @@
     :disable="disable"
   />
 
-  <div v-else class="row q-col-gutter-sm q-mb-sm" :class="{ 'schema-field--locked': locked }" :data-config-path="path">
+  <div v-else class="row q-col-gutter-sm q-mb-md" :class="{ 'schema-field--locked': locked }" :data-config-path="path">
     <div v-if="!bare" class="col">
       <div>
         {{ label }}
