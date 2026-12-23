@@ -1,7 +1,7 @@
 import { defineStore, acceptHMRUpdate } from 'pinia'
 
 import type { MediaitemPublic } from '@/dto/generated'
-import { remoteProcedureCall } from '@/util/fetch_api'
+import { _fetch, remoteProcedureCall } from '@/util/fetch_api'
 const STATES = {
   //https://stackoverflow.com/a/75060220
   INIT: 0,
@@ -15,32 +15,36 @@ export const useMediacollectionStore = defineStore('mediacollection-store', {
     collection: [] as MediaitemPublic[],
 
     storeState: STATES.INIT,
+    changeCount: 0,
   }),
   actions: {
-    async initStore(forceReload = false) {
+    async initStore(forceReload = false, signal?: AbortSignal) {
       console.log('loading store')
       if (this.isLoaded && forceReload == false) {
         console.log('items loaded once already, skipping')
         return
       }
 
-      this.storeState = STATES.WIP
+      if (!this.isLoaded) this.storeState = STATES.WIP
 
-      await fetch('/api/mediacollection/')
-        .then(response => response.json())
-        .then(data => {
-          console.log('loadMediacollection finished successfully')
-          console.log(data)
-
-          this.collection = data
-
+      try {
+        // If a live event overtakes the snapshot, fetch again instead of undoing it.
+        while (!signal?.aborted) {
+          const before = this.changeCount
+          const response = await _fetch('/api/mediacollection/', { signal })
+          if (!response.ok) throw new Error(`${response.status} ${response.statusText}`)
+          const items = await response.json()
+          if (signal?.aborted) return
+          if (before !== this.changeCount) continue
+          this.collection = items
           this.storeState = STATES.DONE
-        })
-        .catch(e => {
-          console.log('loadMediacollection failed', e)
-          console.log(e)
-          this.storeState = STATES.ERROR
-        })
+          return
+        }
+      } catch (error) {
+        if (signal?.aborted) return
+        console.error('loadMediacollection failed', error)
+        if (!this.isLoaded) this.storeState = STATES.ERROR
+      }
     },
     getIndexOfItemId(id: string) {
       return this.collection.findIndex(item => item.id == id)
@@ -50,10 +54,12 @@ export const useMediacollectionStore = defineStore('mediacollection-store', {
     },
     // add new item on first position to store
     addMediaitem(mediaitem: MediaitemPublic) {
-      this.collection.unshift(mediaitem)
+      this.changeCount++
+      if (this.getIndexOfItemId(mediaitem.id) === -1) this.collection.unshift(mediaitem)
     },
     // update mediaitem in case there was server side processing. used to bust cache usually.
     updateMediaitem(mediaitem: MediaitemPublic) {
+      this.changeCount++
       const update_index = this.getIndexOfItemId(mediaitem.id)
       if (update_index > -1) {
         this.collection[update_index] = mediaitem
@@ -63,9 +69,9 @@ export const useMediacollectionStore = defineStore('mediacollection-store', {
     },
     // remove mediaitem from store
     removeMediaitem(mediaitem: MediaitemPublic) {
-      const removed_mediaitem = this.collection.splice(this.getIndexOfItemId(mediaitem.id), 1)
-      if (removed_mediaitem.length == 0) console.log('no item removed from collection, maybe it was deleted by UI earlier already')
-      else console.log(`${removed_mediaitem.length} mediaitem deleted`)
+      this.changeCount++
+      const index = this.getIndexOfItemId(mediaitem.id)
+      if (index !== -1) this.collection.splice(index, 1)
     },
     async deleteItem(id: string) {
       await remoteProcedureCall(`/api/mediacollection/${id}`, 'DELETE')
