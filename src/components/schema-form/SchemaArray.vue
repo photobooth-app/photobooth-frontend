@@ -13,16 +13,25 @@
         :label="$t('Duplicate ID – assign a new ID to this entry')"
         @click="repairId(index)"
       />
-      <q-expansion-item v-model="open[keys[index]]" expand-separator :data-config-path="joinPath(path, index)">
+      <q-expansion-item v-model="open[keys[index]]" switch-toggle-side expand-separator :data-config-path="joinPath(path, index)">
         <template #header>
           <q-item-section>
             <div class="row items-center q-gutter-x-xs">
               <span>{{ labels[index] }}</span>
-              <span v-if="idField" class="row items-center text-caption text-grey-7" @click.stop @keydown.stop @keyup.stop>
-                <code class="schema-array__id">{{ row[idField] }}</code>
-                <q-btn flat round dense size="sm" icon="sym_o_content_copy" :aria-label="$t('Copy ID')" @click="copyId(String(row[idField]))">
+              <span v-if="idField" @click.stop @keydown.stop @keyup.stop>
+                <q-chip
+                  clickable
+                  outline
+                  dense
+                  color="grey-6"
+                  class="q-my-none q-ml-sm"
+                  :aria-label="`${$t('Copy ID')}: ${row[idField]}`"
+                  @click="copyId(String(row[idField]))"
+                >
+                  <code class="schema-array__id">{{ row[idField] }}</code>
+                  <q-icon name="sym_o_content_copy" class="q-ml-xs" />
                   <q-tooltip>{{ $t('Copy this ID for API URLs and external services') }}</q-tooltip>
-                </q-btn>
+                </q-chip>
               </span>
               <q-icon v-if="hasErrorsBelow(form.errors.value, joinPath(path, index))" name="sym_o_error" color="negative" />
             </div>
@@ -201,7 +210,9 @@ async function copyId(id: string) {
 </script>
 
 <style scoped>
+/* stays selectable in case copying is not allowed, for example without https */
 .schema-array__id {
   user-select: all;
+  font-size: 12px;
 }
 </style>
