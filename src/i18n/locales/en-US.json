@@ -288,6 +288,7 @@
   "Image {number}": "Image {number}",
   "Move up": "Move up",
   "Move down": "Move down",
+  "Drag to reorder, or press Enter and use the arrow keys": "Drag to reorder, or press Enter and use the arrow keys",
   "Duplicate": "Duplicate",
   "Remove": "Remove",
   "The order defines which capture goes into which image.": "The order defines which capture goes into which image.",

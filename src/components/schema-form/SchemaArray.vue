@@ -4,67 +4,83 @@
     <div v-if="form.errors.value[path]" class="text-negative">{{ form.errors.value[path] }}</div>
     <DescriptionText :text="schema.description" />
 
-    <template v-for="(row, index) in rows" :key="keys[index]">
-      <q-btn
-        v-if="duplicateId(index)"
-        flat
-        no-caps
-        color="negative"
-        :label="$t('Duplicate ID – assign a new ID to this entry')"
-        @click="repairId(index)"
-      />
-      <q-expansion-item v-model="open[keys[index]]" switch-toggle-side expand-separator :data-config-path="joinPath(path, index)">
-        <template #header>
-          <q-item-section>
-            <div class="row items-center q-gutter-x-xs">
-              <span>{{ labels[index] }}</span>
-              <span v-if="idField" @click.stop @keydown.stop @keyup.stop>
-                <q-chip
-                  clickable
-                  outline
-                  dense
-                  color="grey-6"
-                  class="q-my-none q-ml-sm"
-                  :aria-label="`${$t('Copy ID')}: ${row[idField]}`"
-                  @click="copyId(String(row[idField]))"
-                >
-                  <code class="schema-array__id">{{ row[idField] }}</code>
-                  <q-icon name="sym_o_content_copy" class="q-ml-xs" />
-                  <q-tooltip>{{ $t('Copy this ID for API URLs and external services') }}</q-tooltip>
-                </q-chip>
-              </span>
-              <q-icon v-if="hasErrorsBelow(form.errors.value, joinPath(path, index))" name="sym_o_error" color="negative" />
-            </div>
-          </q-item-section>
-          <q-item-section side>
-            <div class="q-gutter-xs">
-              <EditorButton
-                v-if="editorSchema && row.processing"
-                :schema="editorSchema"
-                :config="row.processing as Processing"
-                @apply="config => applyLayout(index, config)"
-              />
-              <q-btn flat size="sm" icon="sym_o_move_up" :disable="index === 0" @click.stop="move(index, -1)" />
-              <q-btn flat size="sm" icon="sym_o_move_down" :disable="index === rows.length - 1" @click.stop="move(index, 1)" />
-              <q-btn flat size="sm" icon="sym_o_content_copy" :disable="disable || full" @click.stop="copy(row)" />
-              <q-btn flat size="sm" icon="sym_o_delete" :disable="rows.length <= (schema.minItems ?? 0)" @click.stop="remove(index)" />
-            </div>
-          </q-item-section>
-        </template>
+    <div ref="list">
+      <div v-for="(row, index) in rows" :key="keys[index]">
+        <q-btn
+          v-if="duplicateId(index)"
+          flat
+          no-caps
+          color="negative"
+          :label="$t('Duplicate ID – assign a new ID to this entry')"
+          @click="repairId(index)"
+        />
+        <q-expansion-item v-model="open[keys[index]]" switch-toggle-side expand-separator :data-config-path="joinPath(path, index)">
+          <template #header>
+            <q-item-section>
+              <div class="row items-center q-gutter-x-xs">
+                <span>{{ labels[index] }}</span>
+                <span v-if="idField" @click.stop @keydown.stop @keyup.stop>
+                  <q-chip
+                    clickable
+                    outline
+                    dense
+                    color="grey-6"
+                    class="q-my-none q-ml-sm"
+                    :aria-label="`${$t('Copy ID')}: ${row[idField]}`"
+                    @click="copyId(String(row[idField]))"
+                  >
+                    <code class="schema-array__id">{{ row[idField] }}</code>
+                    <q-icon name="sym_o_content_copy" class="q-ml-xs" />
+                    <q-tooltip>{{ $t('Copy this ID for API URLs and external services') }}</q-tooltip>
+                  </q-chip>
+                </span>
+                <q-icon v-if="hasErrorsBelow(form.errors.value, joinPath(path, index))" name="sym_o_error" color="negative" />
+              </div>
+            </q-item-section>
+            <q-item-section side>
+              <div class="q-gutter-xs">
+                <EditorButton
+                  v-if="editorSchema && row.processing"
+                  :schema="editorSchema"
+                  :config="row.processing as Processing"
+                  @apply="config => applyLayout(index, config)"
+                />
+                <q-btn flat size="sm" icon="sym_o_content_copy" :disable="disable || full" @click.stop="copy(row)" />
+                <q-btn flat size="sm" icon="sym_o_delete" :disable="rows.length <= (schema.minItems ?? 0)" @click.stop="remove(index)" />
+                <q-btn
+                  flat
+                  size="sm"
+                  icon="sym_o_drag_indicator"
+                  class="schema-array__handle"
+                  :color="grabbed === keys[index] ? 'primary' : undefined"
+                  :aria-label="$t('Drag to reorder, or press Enter and use the arrow keys')"
+                  :aria-pressed="grabbed === keys[index]"
+                  :disable="rows.length < 2"
+                  @click.stop="toggleGrab($event, index)"
+                  @keydown.up="moveGrabbed($event, index, -1)"
+                  @keydown.down="moveGrabbed($event, index, 1)"
+                  @keydown.esc="release"
+                  @keyup.stop
+                  @blur="grabbed = null"
+                />
+              </div>
+            </q-item-section>
+          </template>
 
-        <q-card-section v-if="open[keys[index]]">
-          <SchemaField
-            bare
-            :schema="schema.items!"
-            name=""
-            :path="joinPath(path, index)"
-            :disable="disable"
-            :model-value="row"
-            @update:model-value="value => replaceRow(index, value as Obj)"
-          />
-        </q-card-section>
-      </q-expansion-item>
-    </template>
+          <q-card-section v-if="open[keys[index]]">
+            <SchemaField
+              bare
+              :schema="schema.items!"
+              name=""
+              :path="joinPath(path, index)"
+              :disable="disable"
+              :model-value="row"
+              @update:model-value="value => replaceRow(index, value as Obj)"
+            />
+          </q-card-section>
+        </q-expansion-item>
+      </div>
+    </div>
 
     <div class="text-right q-mt-sm">
       <q-btn
@@ -81,10 +97,11 @@
 </template>
 
 <script setup lang="ts">
+import { insertNodeAt, removeNode, useSortable, type UseSortableOptions } from '@vueuse/integrations/useSortable'
 import cloneDeep from 'lodash/cloneDeep'
 import get from 'lodash/get'
 import { copyToClipboard, Notify } from 'quasar'
-import { computed, inject, ref, watch } from 'vue'
+import { computed, inject, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import EditorButton from '../editor/EditorButton.vue'
 import type { Processing } from '../editor/layout'
@@ -173,14 +190,56 @@ function remove(index: number) {
   model.value = rows.value.filter((_, i) => i !== index)
 }
 
-function move(index: number, offset: number) {
-  const swap = <T>(list: T[]) => {
+function move(from: number, to: number) {
+  if (to < 0 || to >= rows.value.length || from === to) return
+  const reorder = <T>(list: T[]) => {
     const next = [...list]
-    ;[next[index], next[index + offset]] = [next[index + offset], next[index]]
+    next.splice(to, 0, ...next.splice(from, 1))
     return next
   }
-  keys.value = swap(keys.value)
-  model.value = swap(rows.value)
+  keys.value = reorder(keys.value)
+  model.value = reorder(rows.value)
+}
+
+// sortablejs comes without types, so the parts used here are named
+type Sorted = { item: HTMLElement; from: HTMLElement; oldIndex?: number; newIndex?: number }
+const sortOptions = {
+  handle: '.schema-array__handle',
+  animation: 150,
+  // the browser's own drag and drop is unreliable on touch screens
+  forceFallback: true,
+  fallbackClass: 'schema-array__dragged',
+  onUpdate: (event: Sorted) => {
+    // the dragged element goes back first, Vue renders the new order itself
+    removeNode(event.item)
+    insertNodeAt(event.from, event.item, event.oldIndex!)
+    move(event.oldIndex!, event.newIndex!)
+  },
+}
+useSortable(useTemplateRef<HTMLElement>('list'), rows, sortOptions as UseSortableOptions)
+
+// Arrow keys move the focus in the keyboard navigation, so an entry is picked up with Enter before they move it.
+const grabbed = ref<number | null>(null)
+function toggleGrab(event: Event, index: number) {
+  // a click made by the keyboard has no click count
+  if ((event as MouseEvent).detail === 0) grabbed.value = grabbed.value === keys.value[index] ? null : keys.value[index]
+}
+function release(event: KeyboardEvent) {
+  if (grabbed.value === null) return
+  event.stopPropagation()
+  grabbed.value = null
+}
+async function moveGrabbed(event: KeyboardEvent, index: number, offset: number) {
+  const key = keys.value[index]
+  if (grabbed.value !== key) return
+  event.preventDefault()
+  event.stopPropagation()
+  const handle = event.currentTarget as HTMLElement
+  move(index, index + offset)
+  // moving the element drops the focus
+  await nextTick()
+  handle.focus()
+  grabbed.value = key
 }
 
 function replaceRow(index: number, row: Obj) {
@@ -214,5 +273,19 @@ async function copyId(id: string) {
 .schema-array__id {
   user-select: all;
   font-size: 12px;
+}
+
+.schema-array__handle {
+  cursor: grab;
+  touch-action: none;
+}
+
+/* the copy following the pointer needs a background of its own */
+.schema-array__dragged {
+  background: var(--q-dark-page);
+}
+
+:global(body.body--light .schema-array__dragged) {
+  background: white;
 }
 </style>
