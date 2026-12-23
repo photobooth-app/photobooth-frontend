@@ -19,7 +19,7 @@
   "Cover (crop to fill)": "Copertura (ritaglio da riempire)",
   "Contain (show entire image)": "Contiene (mostra l'intera immagine)",
   "Image filter": "Filtro immagine",
-  "Filter “{filter}” is unavailable. Photos will be processed without it.": "Filter “{filter}” is unavailable. Photos will be processed without it.",
+  "Filter “{filter}” is unavailable. Photos will be processed without it.": "Filtro “{filter}” non è disponibile. Le foto saranno elaborate senza di essa.",
   "Use Render preview to see the filter applied.": "Usa l'anteprima Render per vedere il filtro applicato.",
   "Camera": "Fotocamera",
   "Take another photo": "Scatta un'altra foto",

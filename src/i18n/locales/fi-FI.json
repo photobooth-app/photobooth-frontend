@@ -19,7 +19,7 @@
   "Cover (crop to fill)": "Peitä (täytettävä)",
   "Contain (show entire image)": "Sisältää (näytä koko kuva)",
   "Image filter": "Kuvan suodatin",
-  "Filter “{filter}” is unavailable. Photos will be processed without it.": "Filter “{filter}” is unavailable. Photos will be processed without it.",
+  "Filter “{filter}” is unavailable. Photos will be processed without it.": "Suodatin “{filter}” ei ole käytettävissä. Kuvat käsitellään ilman sitä.",
   "Use Render preview to see the filter applied.": "Käytä Renderin esikatselua nähdäksesi suodattimen käytössä.",
   "Camera": "Kamera",
   "Take another photo": "Ota toinen kuva",

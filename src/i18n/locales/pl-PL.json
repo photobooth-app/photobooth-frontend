@@ -19,7 +19,7 @@
   "Cover (crop to fill)": "Okładka (przytnij do wypełnienia)",
   "Contain (show entire image)": "Zawiera (pokaż cały obraz)",
   "Image filter": "Filtr obrazu",
-  "Filter “{filter}” is unavailable. Photos will be processed without it.": "Filter “{filter}” is unavailable. Photos will be processed without it.",
+  "Filter “{filter}” is unavailable. Photos will be processed without it.": "Filtr \"{filter}\" jest niedostępny. Zdjęcia będą przetwarzane bez niego.",
   "Use Render preview to see the filter applied.": "Użyj podglądu renderowania, aby zobaczyć zastosowany filtr.",
   "Camera": "Aparat",
   "Take another photo": "Zrób kolejne zdjęcie",
