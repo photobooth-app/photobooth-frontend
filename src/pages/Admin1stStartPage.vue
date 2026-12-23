@@ -1,26 +1,22 @@
-<!-- eslint-disable -->
 <template>
   <q-page id="admin-1ststart-page" padding>
-    <h3>1st Start</h3>
-    <h4>Standalone pages, slideshows</h4>
-    <p>
-      The standalone page links can be used on another device to show the gallery and let users browse their photos, print it without blocking the
-      photobooth.
-    </p>
+    <h3>{{ $t('1st Start') }}</h3>
+    <h4>{{ $t('admin1ststart.standalone_title') }}</h4>
+    <p>{{ $t('admin1ststart.standalone_intro') }}</p>
     <ul>
-      <li><a href="#/standalone/gallery" target="_blank">Standalone Gallery</a></li>
-      <li><a href="#/standalone/slideshow" target="_blank">Standalone Slideshow Random</a></li>
+      <li><a href="#/standalone/gallery" target="_blank">{{ $t('admin1ststart.standalone_gallery') }}</a></li>
+      <li><a href="#/standalone/slideshow" target="_blank">{{ $t('admin1ststart.standalone_slideshow') }}</a></li>
       <li>
-        <a href="#/standby/slideshow/random" target="_blank">Slideshow Random (opens after timeout automatically)</a>
+        <a href="#/standby/slideshow/random" target="_blank">{{ $t('admin1ststart.standby_slideshow') }}</a>
       </li>
     </ul>
-    <h4>REST-API</h4>
-    <p>
-      The photobooth comes with a REST-API. The frontend part of the app uses the same API. It's well documented and used to integrate further with
-      your own systems. Check the openapi documentation, it's interactive so easy to test.
-    </p>
-    Open the
-    <a href="/api/doc" target="_blank">API documentation of the photobooth-app</a>.
+    <h4>{{ $t('admin1ststart.api_title') }}</h4>
+    <p>{{ $t('admin1ststart.api_intro') }}</p>
+    <i18n-t keypath="admin1ststart.api_open" tag="p" scope="global">
+      <template #link>
+        <a href="/api/doc" target="_blank">{{ $t('admin1ststart.api_link') }}</a>
+      </template>
+    </i18n-t>
   </q-page>
 </template>
 

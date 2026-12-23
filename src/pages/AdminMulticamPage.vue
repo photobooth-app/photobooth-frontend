@@ -17,7 +17,7 @@
             href="https://photobooth-app.org/wigglegramcamera/"
             target="_blank"
             icon-right="sym_o_open_in_new"
-            label="Learn more"
+            :label="$t('Learn more')"
           >
           </q-btn>
         </div>
@@ -45,7 +45,7 @@
       <q-stepper v-else v-model="step" vertical animated flat class="q-pa-md q-mb-md">
         <div class="text-h5">{{ $t('Calibrate') }}</div>
 
-        <q-step :name="0" title="Set your calibration target" icon="sym_o_target" :done="step > 0">
+        <q-step :name="0" :title="$t('Set your calibration target')" icon="sym_o_target" :done="step > 0">
           <p>{{ $t('adminmulticampage.step0.paragraph1') }}</p>
           <p>{{ $t('adminmulticampage.step0.paragraph2') }}</p>
 
@@ -72,13 +72,13 @@
                 <q-btn color="accent" no-caps :label="$t('Generate your ChAruCo board')" @click="dialogCharucoGenerator = true" />
               </div>
               <div class="col q-gutter-sm" align="right">
-                <q-btn no-caps @click="step = 1" color="green" label="Start" icon-right="sym_o_arrow_right" />
+                <q-btn no-caps @click="step = 1" color="green" :label="$t('Start')" icon-right="sym_o_arrow_right" />
               </div>
             </div>
           </q-stepper-navigation>
         </q-step>
 
-        <q-step :name="1" title="Preflight check before starting the calibration" icon="sym_o_verified" :done="step > 1">
+        <q-step :name="1" :title="$t('Preflight check before starting the calibration')" icon="sym_o_verified" :done="step > 1">
           <p>{{ $t('adminmulticampage.step1.paragraph1') }}</p>
           <p>{{ $t('adminmulticampage.step1.paragraph2') }}</p>
 
@@ -110,7 +110,7 @@
           <q-stepper-navigation>
             <div class="row">
               <div class="col q-gutter-sm">
-                <q-btn flat no-caps color="green" label="Configure backends" icon-right="sym_o_open_in_new" to="/admin/config" />
+                <q-btn flat no-caps color="green" :label="$t('Configure backends')" icon-right="sym_o_open_in_new" to="/admin/config" />
               </div>
               <div class="col q-gutter-sm" align="right">
                 <q-btn flat no-caps @click="step = 0" color="green" :label="$t('BTN_LABEL_BACK')" icon="sym_o_arrow_left" />
@@ -120,11 +120,11 @@
           </q-stepper-navigation>
         </q-step>
 
-        <q-step :name="2" title="Capture images for calibration" icon="sym_o_camera" :done="step > 2">
+        <q-step :name="2" :title="$t('Capture images for calibration')" icon="sym_o_camera" :done="step > 2">
           <p>{{ $t('adminmulticampage.step2.paragraph1') }}</p>
           <p>{{ $t('adminmulticampage.step2.paragraph2') }}</p>
 
-          <q-btn no-caps class="q-mb-md" @click="capture" color="accent" label="Capture" :loading="loading" />
+          <q-btn no-caps class="q-mb-md" @click="capture" color="accent" :label="$t('Capture')" :loading="loading" />
 
           <div>
             <q-scroll-area class="q-mb-md" style="height: 220px; width: 100%" v-for="(node, node_idx) in multicamNodes" :key="node_idx">
@@ -161,7 +161,7 @@
           <q-stepper-navigation>
             <div class="row">
               <div class="col q-gutter-sm">
-                <q-btn no-caps @click="capture" color="accent" label="Capture" :loading="loading" />
+                <q-btn no-caps @click="capture" color="accent" :label="$t('Capture')" :loading="loading" />
               </div>
               <div class="col q-gutter-sm" align="right">
                 <q-btn flat no-caps @click="step = 1" color="green" :label="$t('BTN_LABEL_BACK')" icon="sym_o_arrow_left" />
@@ -171,7 +171,7 @@
           </q-stepper-navigation>
         </q-step>
 
-        <q-step :name="3" title="Calculate the new calibration data" icon="sym_o_calculate" :done="step > 3">
+        <q-step :name="3" :title="$t('Calculate the new calibration data')" icon="sym_o_calculate" :done="step > 3">
           <p>{{ $t('adminmulticampage.step3.paragraph1') }}</p>
           <p>{{ $t('adminmulticampage.step3.paragraph2') }}</p>
 
@@ -188,11 +188,11 @@
           </q-stepper-navigation>
         </q-step>
 
-        <q-step :name="4" title="Confirm the result" icon="sym_o_flag">
+        <q-step :name="4" :title="$t('Confirm the result')" icon="sym_o_flag">
           <p>{{ $t('adminmulticampage.step4.paragraph1') }}</p>
           <p>{{ $t('adminmulticampage.step4.paragraph2') }}</p>
 
-          <q-img v-if="wigglegramResult" :src="wigglegramResult" alt="Charuco Board" style="max-width: 600px; max-height: 400px" fit="contain" />
+          <q-img v-if="wigglegramResult" :src="wigglegramResult" :alt="$t('Wigglegram')" style="max-width: 600px; max-height: 400px" fit="contain" />
 
           <q-stepper-navigation>
             <div class="row">
@@ -222,6 +222,9 @@ import { useConfigurationStore } from '@/stores/configuration-store'
 import type { CalibrationRequest, CharucoBoardDefinition, WigglecamNodes } from '@/dto/generated'
 import CharucoGenerator from '@/components/CharucoGenerator.vue'
 import { Notify } from 'quasar'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 const configurationStore = useConfigurationStore()
 
 const dialogCharucoGenerator = ref(false)
@@ -245,7 +248,7 @@ async function loadImagePreview(image: string): Promise<string> {
 
   const response = await _fetch(`/api/admin/multicamera/file/${image}`)
   if (!response.ok) {
-    throw new Error(`Error loading image: ${response.status} ${response.statusText}`)
+    throw new Error(t('Error loading image: {status}', { status: `${response.status} ${response.statusText}` }))
   }
 
   const blob = await response.blob()
@@ -273,7 +276,7 @@ async function downloadImage(image: string) {
     console.error('Error downloading multicam image:', err)
     Notify.create({
       message: String(err),
-      caption: 'Request Error!',
+      caption: t('Request error'),
       color: 'negative',
     })
   }
@@ -332,11 +335,11 @@ async function postCalibration() {
     const result = await res.json()
     console.log('Calibration result:', result)
     if (!res.ok) {
-      throw new Error('Server returned code ' + res.status + ': ' + result['detail'])
+      throw new Error(t('Server returned code {status}: {detail}', { status: res.status, detail: result['detail'] }))
     }
 
     Notify.create({
-      message: 'Calibration finished and saved.',
+      message: t('Calibration finished and saved.'),
       color: 'positive',
     })
   } catch (err) {
@@ -345,7 +348,7 @@ async function postCalibration() {
 
     Notify.create({
       message: String(err),
-      caption: 'Error posting the calibration data',
+      caption: t('Error posting the calibration data'),
       color: 'negative',
     })
   } finally {
@@ -364,7 +367,7 @@ async function captureCreateWigglegram() {
 
     if (!response.ok) {
       const err_msg = await response.json()
-      throw new Error(`Request failed: ${err_msg['detail']}`)
+      throw new Error(t('Request failed: {detail}', { detail: err_msg['detail'] }))
     }
 
     const blob = await response.blob()
@@ -376,7 +379,7 @@ async function captureCreateWigglegram() {
 
     Notify.create({
       message: String(err),
-      caption: 'Error creating the wigglegram',
+      caption: t('Error creating the wigglegram'),
       color: 'negative',
     })
   } finally {

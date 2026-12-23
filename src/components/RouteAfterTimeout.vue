@@ -6,6 +6,9 @@
 import { useIdle, useIntervalFn, useTimestamp } from '@vueuse/core'
 import { computed, watch, onBeforeUnmount } from 'vue'
 import { useQuasar } from 'quasar'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 const $q = useQuasar()
 const props = defineProps({
   timeoutMs: {
@@ -15,7 +18,7 @@ const props = defineProps({
   },
   warningMessage: {
     type: String,
-    default: 'The application has been idle for a long time. Click anywhere to stay on this page...',
+    default: undefined,
   },
   warningTimeMs: {
     type: Number,
@@ -37,7 +40,7 @@ const emit = defineEmits<{
 function showNotification() {
   warningPopup = $q.notify({
     progress: true,
-    message: props.warningMessage,
+    message: props.warningMessage ?? t('MSG_WARN_BEFORE_IDLE_TIMEOUT'),
     type: 'info',
     multiLine: true,
     timeout: remainingTime.value,

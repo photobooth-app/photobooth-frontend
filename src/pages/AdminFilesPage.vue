@@ -35,7 +35,7 @@
         <q-card-section class="q-pt-none">
           <q-uploader
             flat
-            label="Upload Files"
+            :label="$t('Upload files')"
             url="/api/admin/files/file/upload"
             :form-fields="[{ name: 'upload_target_folder', value: folder_current }]"
             :headers="[{ name: 'authorization', value: `Bearer ${getAccessToken()}` }]"
@@ -49,7 +49,7 @@
         </q-card-section>
 
         <q-card-actions align="right" class="text-primary">
-          <q-btn no-caps v-close-popup flat label="Cancel" />
+          <q-btn no-caps v-close-popup flat :label="$t('BTN_LABEL_CANCEL')" />
         </q-card-actions>
       </q-card>
     </q-dialog>
@@ -58,7 +58,7 @@
       v-model:selected="selected"
       class="full-height"
       flat
-      title="File Browser"
+      :title="$t('File browser')"
       :pagination="pagination"
       :rows="folder_rows"
       :filter="filter"
@@ -133,9 +133,9 @@ export interface PathListItem {
 const folder_current = ref('')
 const folder_loading = ref(false)
 const folder_rows = ref([] as PathListItem[])
-const folder_columns = [
+const folder_columns = computed(() => [
   {
-    label: 'Type',
+    label: t('Type'),
     name: 'type',
     required: true,
     align: 'left' as AlignType,
@@ -143,28 +143,28 @@ const folder_columns = [
     style: 'width: 25px',
   },
   {
-    label: 'Name',
+    label: t('Name'),
     name: 'name',
     required: true,
     align: 'left' as AlignType,
     field: 'name',
   },
   {
-    label: 'Path',
+    label: t('Path'),
     name: 'filepath',
     required: true,
     align: 'left' as AlignType,
     field: 'filepath',
   },
   {
-    label: 'Size',
+    label: t('Size'),
     name: 'size',
     required: true,
     align: 'left' as AlignType,
     field: 'size',
     format: (val: number) => format.humanStorageSize(val, 0),
   },
-]
+])
 const selected = ref([])
 const filter = ref('')
 const dialog_create_new_folder = ref(false)
@@ -219,13 +219,13 @@ async function getFolderContent(folder = '') {
       folder_rows.value = json
     } else {
       console.error(json)
-      throw `Error ${response.status} getting listing. Please check logs.`
+      throw t('Error {status} getting the file list. Please check the logs.', { status: response.status })
     }
   } catch (error) {
     console.error(error)
     $q.notify({
       message: String(error),
-      caption: 'Request Error!',
+      caption: t('Request error'),
       color: 'negative',
     })
   }
@@ -246,7 +246,7 @@ async function createDownloadLink(type: 'file' | 'zip', selection: PathListItem 
 
   if (!response.ok) {
     console.error(json)
-    throw `Error ${response.status} preparing download. Please check logs.`
+    throw t('Error {status} preparing the download. Please check the logs.', { status: response.status })
   }
 
   return json.url
@@ -260,7 +260,7 @@ async function openFile(row: PathListItem) {
     console.error(error)
     $q.notify({
       message: String(error),
-      caption: 'Request Error!',
+      caption: t('Request error'),
       color: 'negative',
     })
   }
@@ -274,15 +274,15 @@ async function getZip(selected: PathListItem[] = []) {
     link.click()
 
     $q.notify({
-      message: 'Downloading ZIP file',
-      caption: 'Files',
+      message: t('Downloading ZIP file'),
+      caption: t('TAB_LABEL_FILES'),
       type: 'positive',
     })
   } catch (error) {
     console.error(error)
     $q.notify({
       message: String(error),
-      caption: 'Request Error!',
+      caption: t('Request error'),
       color: 'negative',
     })
   }
@@ -305,19 +305,19 @@ async function deleteItems(selected = []) {
       // if HTTP-status is 200-299
       // get the response body (the method explained below)
       $q.notify({
-        message: 'Selected items deleted.',
-        caption: 'Files',
+        message: t('Selected items deleted.'),
+        caption: t('TAB_LABEL_FILES'),
         type: 'positive',
       })
     } else {
       console.error(response)
-      throw `Error ${response.status} deleting items. Please check logs.`
+      throw t('Error {status} deleting items. Please check the logs.', { status: response.status })
     }
   } catch (error) {
     console.error(error)
     $q.notify({
       message: String(error),
-      caption: 'Request Error!',
+      caption: t('Request error'),
       color: 'negative',
     })
   }
@@ -350,8 +350,8 @@ async function createNewFolder(folder_name: string) {
       // if HTTP-status is 200-299
       // get the response body (the method explained below)
       $q.notify({
-        message: `Folder "${folder_name}" created.`,
-        caption: 'Files',
+        message: t('Folder "{name}" created.', { name: folder_name }),
+        caption: t('TAB_LABEL_FILES'),
         type: 'positive',
       })
 
@@ -359,13 +359,13 @@ async function createNewFolder(folder_name: string) {
       getFolderContent(folder_current.value)
     } else {
       console.error(json)
-      throw `Error ${response.status} while creating folder. Please check logs.`
+      throw t('Error {status} creating the folder. Please check the logs.', { status: response.status })
     }
   } catch (error) {
     console.error(error)
     $q.notify({
       message: String(error),
-      caption: 'Request Error!',
+      caption: t('Request error'),
       color: 'negative',
     })
   }

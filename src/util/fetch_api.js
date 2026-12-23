@@ -1,6 +1,7 @@
 import { Notify } from 'quasar'
 import { hasAccessToken, getAccessToken, authStateChange, UnauthorizedError } from './auth'
 import { set } from 'lodash'
+import { i18n } from '@/boot/i18n'
 const originalFetch = window.fetch.bind(window)
 
 async function _fetch(...args) {
@@ -20,7 +21,7 @@ async function _fetch(...args) {
   if (response.status == 401) {
     // could add redirect here?
     authStateChange(null) // change state to logout, so ui can require login again.
-    throw new UnauthorizedError('You are not authorized or authorization invalidated after timeout.')
+    throw new UnauthorizedError(i18n.global.t('You are not authorized, or your session has expired.'))
   }
 
   return response
@@ -36,13 +37,13 @@ async function remoteProcedureCall(url, method = 'GET') {
     })
     console.log(response)
     if (!response.ok) {
-      throw `Error: ${response.status} ${response.statusText}`
+      throw i18n.global.t('Error: {status}', { status: `${response.status} ${response.statusText}` })
     }
   } catch (error) {
     console.error(error)
     Notify.create({
       message: error,
-      caption: 'Request Error!',
+      caption: i18n.global.t('Request error'),
       color: 'negative',
     })
   }

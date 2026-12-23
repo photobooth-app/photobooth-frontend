@@ -16,12 +16,12 @@
     </q-card-section>
 
     <q-card-actions align="right" class="text-primary">
-      <q-btn no-caps flat label="Cancel" v-close-popup />
-      <q-btn color="green" no-caps label="Generate" @click="postBoardDefinition" :loading="loading" />
+      <q-btn no-caps flat :label="$t('BTN_LABEL_CANCEL')" v-close-popup />
+      <q-btn color="green" no-caps :label="$t('Generate')" @click="postBoardDefinition" :loading="loading" />
     </q-card-actions>
 
     <q-card-section v-if="imageUrl">
-      <q-img :src="imageUrl" alt="Charuco Board" style="max-width: 600px; max-height: 400px" fit="contain" />
+      <q-img :src="imageUrl" :alt="$t('ChArUco board')" style="max-width: 600px; max-height: 400px" fit="contain" />
     </q-card-section>
   </q-card>
 </template>
@@ -31,6 +31,9 @@ import { _fetch } from '@/util/fetch_api'
 import { ref } from 'vue'
 import type { CharucoBoardDefinition } from '@/dto/generated'
 import { Notify } from 'quasar'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 const props = withDefaults(defineProps<{ charucoBoardDefinition: CharucoBoardDefinition }>(), {
   charucoBoardDefinition: () => ({
     squares_x: 14,
@@ -60,7 +63,7 @@ async function postBoardDefinition() {
 
     if (!response.ok) {
       const err_msg = await response.json()
-      throw new Error(`Request failed: ${err_msg['detail']}`)
+      throw new Error(t('Request failed: {detail}', { detail: err_msg['detail'] }))
     }
 
     const blob = await response.blob()
@@ -72,7 +75,7 @@ async function postBoardDefinition() {
 
     Notify.create({
       message: String(err),
-      caption: 'Error generating the board',
+      caption: t('Error generating the board'),
       color: 'negative',
     })
   } finally {

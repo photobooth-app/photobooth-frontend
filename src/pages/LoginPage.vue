@@ -12,7 +12,7 @@
             v-model="user.password"
             filled
             type="password"
-            label="Password"
+            :label="$t('Password')"
             :inputmode="showKeyboard ? 'none' : undefined"
             :autofocus="showKeyboard"
           >
@@ -34,7 +34,7 @@
           <on-screen-keyboard v-model="user.password" v-model:mode="keyboardMode" :layout="keyboardLayout" @enter="submit" />
         </q-card-section>
         <q-card-section>
-          <q-btn rounded color="primary" label="Sign in" class="full-width" type="submit"></q-btn>
+          <q-btn rounded color="primary" :label="$t('Sign in')" class="full-width" type="submit"></q-btn>
         </q-card-section>
         <q-card-section class="text-center">
           <div class="">

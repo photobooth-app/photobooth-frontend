@@ -1,5 +1,6 @@
 import { SessionStorage } from 'quasar'
 import { Notify } from 'quasar'
+import { i18n } from '@/boot/i18n'
 
 export class UnauthorizedError extends Error {
   constructor(message = 'Unauthorized') {
@@ -28,7 +29,7 @@ export const logout = () => {
   authStateChange(null)
   Notify.create({
     type: 'info',
-    message: 'Logout successful',
+    message: i18n.global.t('Logout successful'),
   })
 }
 export const login = userdata => {
@@ -48,7 +49,7 @@ export const login = userdata => {
           return response.json()
         } else {
           authStateChange(null)
-          throw new Error('Failed to authenticate')
+          throw new Error(i18n.global.t('Failed to sign in'))
         }
       })
       .then(response_json_credentials => {

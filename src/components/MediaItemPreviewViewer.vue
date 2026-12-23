@@ -43,8 +43,7 @@
     ></video>
   </div>
 
-  <!--eslint-disable-next-line @intlify/vue-i18n/no-raw-text-->
-  <div v-else>Element not supported to display.</div>
+  <div v-else>{{ $t('This item cannot be displayed.') }}</div>
 </template>
 
 <script setup lang="ts">

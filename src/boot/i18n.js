@@ -66,4 +66,4 @@ export default ({ app }) => {
   // Tell app to use the I18n instance
   app.use(i18n)
 }
-export { enableInContextTranslation, disableInContextTranslation, getLanguageName, preferredLanguages }
+export { i18n, enableInContextTranslation, disableInContextTranslation, getLanguageName, preferredLanguages }

@@ -254,7 +254,7 @@ const doApplyFilter = async (id: string, filter: string) => {
       const msg = err instanceof Error ? err.message : String(err)
       $q.notify({
         message: msg,
-        caption: 'Request Error!',
+        caption: t('Request error'),
         color: 'negative',
       })
     }
@@ -295,7 +295,7 @@ const doShareActionWithParameters = async (action_id: string, input_data: unknow
     const msg = error instanceof Error ? error.message : String(error)
     $q.notify({
       message: msg,
-      caption: 'Request Error!',
+      caption: t('Request error'),
       color: 'negative',
     })
   }

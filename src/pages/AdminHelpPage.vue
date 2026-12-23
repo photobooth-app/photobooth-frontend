@@ -1,25 +1,28 @@
-<!-- eslint-disable -->
 <template>
   <q-page id="admin-help-page" padding>
-    <h4>Getting started?</h4>
-    <p>You made it here, so congrats: You got the app work on your computer 🎉. How to continue?</p>
+    <h4>{{ $t('adminhelp.title') }}</h4>
+    <p>{{ $t('adminhelp.intro') }}</p>
     <ul>
-      <li>
-        Maybe you want to setup the camera?
-        <a href="https://photobooth-app.org/setup/configuration/camera_setup">Move on to camera setup documentation</a>
-      </li>
-      <li>
-        Need some extras? Watch out for WLED integration, sync files and more
-        <a href="https://photobooth-app.org/extras/">extras</a>.
-      </li>
-      <li>
-        Got in trouble? Find help in the
-        <a href="https://photobooth-app.org/help/troubleshooting">troubleshooting guide</a>.
-      </li>
-      <li>
-        Still problems?
-        <a href="https://github.com/photobooth-app/photobooth-app/discussions">Reach out in a discussion</a>.
-      </li>
+      <i18n-t keypath="adminhelp.camera" tag="li" scope="global">
+        <template #link>
+          <a href="https://photobooth-app.org/setup/configuration/camera_setup">{{ $t('adminhelp.camera_link') }}</a>
+        </template>
+      </i18n-t>
+      <i18n-t keypath="adminhelp.extras" tag="li" scope="global">
+        <template #link>
+          <a href="https://photobooth-app.org/extras/">{{ $t('adminhelp.extras_link') }}</a>
+        </template>
+      </i18n-t>
+      <i18n-t keypath="adminhelp.trouble" tag="li" scope="global">
+        <template #link>
+          <a href="https://photobooth-app.org/help/troubleshooting">{{ $t('adminhelp.trouble_link') }}</a>
+        </template>
+      </i18n-t>
+      <i18n-t keypath="adminhelp.discussion" tag="li" scope="global">
+        <template #link>
+          <a href="https://github.com/photobooth-app/photobooth-app/discussions">{{ $t('adminhelp.discussion_link') }}</a>
+        </template>
+      </i18n-t>
     </ul>
   </q-page>
 </template>

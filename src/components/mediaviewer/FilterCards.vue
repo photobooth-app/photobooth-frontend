@@ -22,8 +22,7 @@
   </div>
   <div v-else class="text-center">
     <q-icon name="sym_o_mood_bad" size="xl"></q-icon>
-    <!-- eslint-disable-next-line @intlify/vue-i18n/no-raw-text -->
-    <p>No filter available.</p>
+    <p>{{ $t('No filter available.') }}</p>
   </div>
 </template>
 

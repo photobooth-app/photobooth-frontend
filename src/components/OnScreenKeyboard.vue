@@ -13,7 +13,7 @@
           { 'on-screen-keyboard__key--active': key.active, 'on-screen-keyboard__key--pressed': pressedId === key.id },
         ]"
         :style="{ flexGrow: key.grow ?? 1 }"
-        :aria-label="key.ariaLabel ?? key.label"
+        :aria-label="key.ariaLabel ? $t(key.ariaLabel) : key.label"
         @pointerdown.prevent="onPointerDown(key)"
         @pointerup="onPointerEnd"
         @pointercancel="onPointerEnd"

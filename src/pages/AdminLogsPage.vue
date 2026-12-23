@@ -41,6 +41,9 @@ import { ref } from 'vue'
 import { useMainStore } from '@/stores/main-store'
 import { _fetch } from '@/util/fetch_api'
 import { Notify, QBtn } from 'quasar'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
 
 const store = useMainStore()
 const downloading = ref(false)
@@ -67,7 +70,7 @@ async function downloadLogs() {
     console.error('Error downloading logs:', error)
     Notify.create({
       message: String(error),
-      caption: 'Request Error!',
+      caption: t('Request error'),
       color: 'negative',
     })
   } finally {
