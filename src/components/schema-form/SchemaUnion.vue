@@ -6,7 +6,7 @@
       <q-tab v-for="(variant, index) in schema.oneOf" :key="index" :name="index" :label="variant.title" :disable="disable" />
     </q-tabs>
     <q-card v-if="selected >= 0" flat class="q-pa-md">
-      <div v-if="schema.oneOf![selected].description" class="text-grey q-mb-md">{{ schema.oneOf![selected].description }}</div>
+      <DescriptionText v-if="schema.oneOf![selected].description" :text="schema.oneOf![selected].description" class="q-mb-md" />
       <!-- the key resets state like open list entries when the variant changes -->
       <SchemaObject :key="selected" v-model="model as Obj" :schema="schema.oneOf![selected]" :path="path" :disable="disable" />
     </q-card>

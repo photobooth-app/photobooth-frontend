@@ -10,7 +10,7 @@
     :disable="disable"
   />
 
-  <div v-else class="row q-col-gutter-sm q-mb-md" :class="{ 'schema-field--locked': locked }" :data-config-path="path">
+  <div v-else class="row q-col-gutter-sm q-mb-lg" :class="{ 'schema-field--locked': locked }" :data-config-path="path">
     <div v-if="!bare" class="col">
       <div>
         {{ label }}
@@ -21,7 +21,7 @@
           <q-tooltip>{{ $t('This setting is deprecated and may be removed in future versions.') }}</q-tooltip>
         </q-icon>
       </div>
-      <div class="text-grey">{{ field.description }}</div>
+      <DescriptionText :text="field.description" />
     </div>
 
     <div class="col">
@@ -146,6 +146,7 @@
 <script setup lang="ts">
 import { computed, inject, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import DescriptionText from './DescriptionText.vue'
 import { referenceOptions, validReference } from './references'
 import { defaultValue, fieldLabel, formKey, joinPath, normalize, type Obj, type Schema } from './schema'
 import SchemaArray from './SchemaArray.vue'

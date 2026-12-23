@@ -2,7 +2,7 @@
   <div :data-config-path="path" class="q-mb-md">
     <div class="text-h6">{{ title }}</div>
     <div v-if="form.errors.value[path]" class="text-negative">{{ form.errors.value[path] }}</div>
-    <div class="text-grey">{{ schema.description }}</div>
+    <DescriptionText :text="schema.description" />
 
     <template v-for="(row, index) in rows" :key="keys[index]">
       <q-btn
