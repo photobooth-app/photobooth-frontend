@@ -20,4 +20,4 @@ jobs:
       - name: Install Packages
         run: npm install
       - name: Lint
-        run: npm run lint
+        run: npm run lint:check
