@@ -47,7 +47,7 @@
               :mediaitem-id="currentMediaitem.id"
               :sliced-images="mediacollectionStore.collection"
               :processing-item-ids="processingItemIds"
-              @trigger-changed-item="onCarouselTransition"
+              @trigger-changed-item="onCarouselChange"
             />
           </template>
 
@@ -126,7 +126,6 @@ import { useRouter, useRoute } from 'vue-router'
 import { useQuasar } from 'quasar'
 import { type ShareSchema } from '@/components/ShareTriggerButtons.vue'
 import { remoteProcedureCall, _fetch } from '@/util/fetch_api.js'
-import { watchDebounced } from '@vueuse/core'
 import { default as MediaItemPreviewViewer } from '@/components/MediaItemPreviewViewer.vue'
 
 const { t } = useI18n()
@@ -146,7 +145,7 @@ const showDialogShareActionWithParameters = ref(false)
 const selectedShareId = ref('')
 const selectedShare = computed(() => configurationStore.configuration.share.actions.find(action => action.id === selectedShareId.value))
 const available_filter = ref([])
-const qrShareUrls = ref([])
+const qrShareUrls = ref<string[]>([])
 const props = defineProps<{
   startTimer: boolean
   itemPresenterMode?: boolean
@@ -173,7 +172,7 @@ onBeforeUnmount(() => {
   unmounted = true
   window.removeEventListener('keydown', cancelCountdownOnKeydown, { capture: true })
 })
-const onCarouselTransition = (newMediaitemId: string | number) => {
+const onCarouselChange = (newMediaitemId: string | number) => {
   selectedMediaitemId.value = newMediaitemId as string
 }
 const currentMediaitem = computed(() => (selectedMediaitemId.value ? getMediaitemById(selectedMediaitemId.value) : null))
@@ -183,24 +182,33 @@ const lastActionTriggerButton = computed<UiTrigger | null>(() => {
   if (!last || configurationStore.actionTargets.get(last.action_id) !== 'capture') return null
   return { ...last, title: t('Take one more!'), enabled: true }
 })
-watchDebounced(
-  currentMediaitem,
-  async () => {
-    if (!currentMediaitem.value) return
 
-    try {
-      const response = await _fetch(`/api/share/download/${currentMediaitem.value.id}`)
-      if (!response.ok) {
-        throw `Error: ${response.status} ${response.statusText}`
+// Clear the previous code on selection change. Only the new request is debounced.
+watch(
+  [() => currentMediaitem.value?.id, () => currentMediaitem.value?.revision, () => configurationStore.configuration.uisettings.gallery_show_qrcode],
+  ([id, , showQrCode], _, onCleanup) => {
+    qrShareUrls.value = []
+    if (!id || !showQrCode) return
+
+    const controller = new AbortController()
+    const { signal } = controller
+    const timer = setTimeout(async () => {
+      try {
+        const response = await _fetch(`/api/share/download/${id}`, { signal })
+        if (!response.ok) throw new Error(`${response.status} ${response.statusText}`)
+        const urls = await response.json()
+        if (!signal.aborted) qrShareUrls.value = urls
+      } catch (error) {
+        if (!signal.aborted) console.warn(error)
       }
-      qrShareUrls.value = await response.json()
-      console.log(qrShareUrls.value)
-    } catch (error) {
-      console.warn(error)
-    }
-  },
+    }, 600)
 
-  { debounce: 600 }
+    onCleanup(() => {
+      clearTimeout(timer)
+      controller.abort()
+    })
+  },
+  { immediate: true }
 )
 
 const currentMediaitemNumber = computed(() => {
