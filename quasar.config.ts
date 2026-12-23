@@ -24,8 +24,8 @@ export default defineConfig(ctx => {
     build: {
       allowOutsideProjectDistDir: true,
       target: {
-        browser: ['es2022', 'firefox115', 'chrome115', 'safari14'],
-        node: 'node20',
+        // browser: 'baseline-widely-available',
+        // node: 'node22'
       },
       typescript: {
         //configure vue-tsc here: for now strict is off until code is heavily refactored...
