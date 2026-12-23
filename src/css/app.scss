@@ -21,6 +21,13 @@ body {
   background: linear-gradient(120deg, rgba(245, 245, 245, 1) 0%, rgb(227, 229, 240) 50%, rgb(245, 245, 245) 100%);
 }
 
+// The admin panel is green like its header, whatever primary color the booth's user interface is set to.
+// Set on body, so that dialogs and drop-down lists follow, which are rendered outside of the layout.
+// The configured color is set inline on body, which only !important overrides.
+body:has(#admin-layout) {
+  --q-primary: #{$green} !important;
+}
+
 h1,
 h2,
 h3,
