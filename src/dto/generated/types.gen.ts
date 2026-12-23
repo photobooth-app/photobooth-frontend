@@ -367,6 +367,16 @@ export type CollageProcessing = {
 export type DisplayEnum = 'label' | 'checkbox' | 'toggle' | 'spinner';
 
 /**
+ * DownloadLink
+ */
+export type DownloadLink = {
+    /**
+     * Url
+     */
+    url: string;
+};
+
+/**
  * FrameOverlay
  */
 export type FrameOverlay = {
@@ -559,7 +569,7 @@ export type GroupCameraGphoto2 = {
      *
      * Choose the orientation of the camera. 0° is default orientation and applies no adjustment. The orientation will be set in the EXIF data so transformations are applied lossless.
      */
-    orientation: '1: 0°' | '2: 0° mirrored' | '3: 180°' | '4: 180° mirrored' | '5: 90°' | '6: 90° mirrored' | '7: 270°' | '8: 270° mirrored';
+    orientation: '1: 0°' | '2: 0° mirrored' | '3: 180°' | '4: 180° mirrored' | '5: 90° mirrored' | '6: 90°' | '7: 270° mirrored' | '8: 270°';
     /**
      * Camera Standby When Inactive
      *
@@ -603,7 +613,7 @@ export type GroupCameraOlympus = {
      *
      * Choose the orientation of the camera. 0° is default orientation and applies no adjustment. The orientation will be set in the EXIF data so transformations are applied lossless.
      */
-    orientation: '1: 0°' | '2: 0° mirrored' | '3: 180°' | '4: 180° mirrored' | '5: 90°' | '6: 90° mirrored' | '7: 270°' | '8: 270° mirrored';
+    orientation: '1: 0°' | '2: 0° mirrored' | '3: 180°' | '4: 180° mirrored' | '5: 90° mirrored' | '6: 90°' | '7: 270° mirrored' | '8: 270°';
     /**
      * Camera Standby When Inactive
      *
@@ -661,7 +671,7 @@ export type GroupCameraPicamera2 = {
      *
      * Choose the orientation of the camera. 0° is default orientation and applies no adjustment. The orientation will be set in the EXIF data so transformations are applied lossless.
      */
-    orientation: '1: 0°' | '2: 0° mirrored' | '3: 180°' | '4: 180° mirrored' | '5: 90°' | '6: 90° mirrored' | '7: 270°' | '8: 270° mirrored';
+    orientation: '1: 0°' | '2: 0° mirrored' | '3: 180°' | '4: 180° mirrored' | '5: 90° mirrored' | '6: 90°' | '7: 270° mirrored' | '8: 270°';
     /**
      * Camera Standby When Inactive
      *
@@ -767,7 +777,7 @@ export type GroupCameraPyav = {
      *
      * Choose the orientation of the camera. 0° is default orientation and applies no adjustment. The orientation will be set in the EXIF data so transformations are applied lossless.
      */
-    orientation: '1: 0°' | '2: 0° mirrored' | '3: 180°' | '4: 180° mirrored' | '5: 90°' | '6: 90° mirrored' | '7: 270°' | '8: 270° mirrored';
+    orientation: '1: 0°' | '2: 0° mirrored' | '3: 180°' | '4: 180° mirrored' | '5: 90° mirrored' | '6: 90°' | '7: 270° mirrored' | '8: 270°';
     /**
      * Camera Standby When Inactive
      *
@@ -837,7 +847,7 @@ export type GroupCameraV4L2 = {
      *
      * Choose the orientation of the camera. 0° is default orientation and applies no adjustment. The orientation will be set in the EXIF data so transformations are applied lossless.
      */
-    orientation: '1: 0°' | '2: 0° mirrored' | '3: 180°' | '4: 180° mirrored' | '5: 90°' | '6: 90° mirrored' | '7: 270°' | '8: 270° mirrored';
+    orientation: '1: 0°' | '2: 0° mirrored' | '3: 180°' | '4: 180° mirrored' | '5: 90° mirrored' | '6: 90°' | '7: 270° mirrored' | '8: 270°';
     /**
      * Camera Standby When Inactive
      *
@@ -913,7 +923,7 @@ export type GroupCameraVirtual = {
      *
      * Choose the orientation of the camera. 0° is default orientation and applies no adjustment. The orientation will be set in the EXIF data so transformations are applied lossless.
      */
-    orientation: '1: 0°' | '2: 0° mirrored' | '3: 180°' | '4: 180° mirrored' | '5: 90°' | '6: 90° mirrored' | '7: 270°' | '8: 270° mirrored';
+    orientation: '1: 0°' | '2: 0° mirrored' | '3: 180°' | '4: 180° mirrored' | '5: 90° mirrored' | '6: 90°' | '7: 270° mirrored' | '8: 270°';
     /**
      * Camera Standby When Inactive
      *
@@ -959,7 +969,7 @@ export type GroupCameraWigglecam = {
      *
      * Choose the orientation of the camera. 0° is default orientation and applies no adjustment. The orientation will be set in the EXIF data so transformations are applied lossless.
      */
-    orientation: '1: 0°' | '2: 0° mirrored' | '3: 180°' | '4: 180° mirrored' | '5: 90°' | '6: 90° mirrored' | '7: 270°' | '8: 270° mirrored';
+    orientation: '1: 0°' | '2: 0° mirrored' | '3: 180°' | '4: 180° mirrored' | '5: 90° mirrored' | '6: 90°' | '7: 270° mirrored' | '8: 270°';
     /**
      * Camera Standby When Inactive
      *
@@ -1341,7 +1351,7 @@ export type GroupUiSettings = {
     /**
      * Livestream Frame Overlay
      *
-     * test
+     * Overlay a frame image on top of the live preview stream.
      */
     livestream_frameoverlay: FrameOverlay;
     /**
@@ -2560,7 +2570,7 @@ export type VideoStreamApiAquisitionStreamMjpgGetData = {
         /**
          * Index Subdevice
          */
-        index_subdevice?: number;
+        index_subdevice?: number | null;
     };
     url: '/api/aquisition/stream.mjpg';
 };
@@ -2613,34 +2623,6 @@ export type ApiMulticamGetApiAquisitionMulticamGetResponses = {
 
 export type ApiMulticamGetApiAquisitionMulticamGetResponse = ApiMulticamGetApiAquisitionMulticamGetResponses[keyof ApiMulticamGetApiAquisitionMulticamGetResponses];
 
-export type ApiMulticamLoadfileGetApiAquisitionMulticamFilePathGetData = {
-    body?: never;
-    path: {
-        /**
-         * File Path
-         */
-        file_path: string;
-    };
-    query?: never;
-    url: '/api/aquisition/multicam/{file_path}';
-};
-
-export type ApiMulticamLoadfileGetApiAquisitionMulticamFilePathGetErrors = {
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type ApiMulticamLoadfileGetApiAquisitionMulticamFilePathGetError = ApiMulticamLoadfileGetApiAquisitionMulticamFilePathGetErrors[keyof ApiMulticamLoadfileGetApiAquisitionMulticamFilePathGetErrors];
-
-export type ApiMulticamLoadfileGetApiAquisitionMulticamFilePathGetResponses = {
-    /**
-     * Successful Response
-     */
-    200: unknown;
-};
-
 export type ApiCmdAquisitionCapturemodeGetApiAquisitionModeBackendIdModeGetData = {
     body?: never;
     path: {
@@ -2688,34 +2670,6 @@ export type ApiGetConfigCurrentActiveApiConfigGetResponses = {
 };
 
 export type ApiGetConfigCurrentActiveApiConfigGetResponse = ApiGetConfigCurrentActiveApiConfigGetResponses[keyof ApiGetConfigCurrentActiveApiConfigGetResponses];
-
-export type GetLogLatestApiDebugLogLatestGetData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/debug/log/latest';
-};
-
-export type GetLogLatestApiDebugLogLatestGetResponses = {
-    /**
-     * Successful Response
-     */
-    200: unknown;
-};
-
-export type ApiGalleryDeleteAllApiMediacollectionDeleteData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/mediacollection/';
-};
-
-export type ApiGalleryDeleteAllApiMediacollectionDeleteResponses = {
-    /**
-     * Successful Response
-     */
-    200: unknown;
-};
 
 export type ApiGetitemsApiMediacollectionGetData = {
     body?: never;
@@ -3147,34 +3101,6 @@ export type ApiCmdServiceApiSystemServiceParamGetResponses = {
     200: unknown;
 };
 
-export type ApiCmdSystemctlApiSystemSystemctlParamGetData = {
-    body?: never;
-    path: {
-        /**
-         * Param
-         */
-        param: 'restart' | 'stop' | 'start' | 'install' | 'uninstall';
-    };
-    query?: never;
-    url: '/api/system/systemctl/{param}';
-};
-
-export type ApiCmdSystemctlApiSystemSystemctlParamGetErrors = {
-    /**
-     * Validation Error
-     */
-    422: HttpValidationError;
-};
-
-export type ApiCmdSystemctlApiSystemSystemctlParamGetError = ApiCmdSystemctlApiSystemSystemctlParamGetErrors[keyof ApiCmdSystemctlApiSystemSystemctlParamGetErrors];
-
-export type ApiCmdSystemctlApiSystemSystemctlParamGetResponses = {
-    /**
-     * Successful Response
-     */
-    200: unknown;
-};
-
 export type LoginForAccessTokenApiAdminAuthTokenPostData = {
     body: BodyLoginForAccessTokenApiAdminAuthTokenPost;
     path?: never;
@@ -3224,20 +3150,6 @@ export type ApiGetConfigurablesApiAdminConfigListGetData = {
 };
 
 export type ApiGetConfigurablesApiAdminConfigListGetResponses = {
-    /**
-     * Successful Response
-     */
-    200: unknown;
-};
-
-export type ApiResetAllConfigApiAdminConfigDeleteData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/admin/config';
-};
-
-export type ApiResetAllConfigApiAdminConfigDeleteResponses = {
     /**
      * Successful Response
      */
@@ -3360,6 +3272,20 @@ export type ApiGetConfigSchemaApiAdminConfigConfigurableSchemaGetErrors = {
 export type ApiGetConfigSchemaApiAdminConfigConfigurableSchemaGetError = ApiGetConfigSchemaApiAdminConfigConfigurableSchemaGetErrors[keyof ApiGetConfigSchemaApiAdminConfigConfigurableSchemaGetErrors];
 
 export type ApiGetConfigSchemaApiAdminConfigConfigurableSchemaGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
+
+export type GetLogLatestApiAdminDebugLogLatestGetData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/admin/debug/log/latest';
+};
+
+export type GetLogLatestApiAdminDebugLogLatestGetResponses = {
     /**
      * Successful Response
      */
@@ -3653,31 +3579,58 @@ export type PostDeleteApiAdminFilesDeletePostResponses = {
 
 export type PostDeleteApiAdminFilesDeletePostResponse = PostDeleteApiAdminFilesDeletePostResponses[keyof PostDeleteApiAdminFilesDeletePostResponses];
 
-export type PostZipApiAdminFilesZipPostData = {
-    /**
-     * Selected Paths
-     */
-    body: Array<PathListItem>;
+export type PostDownloadFileApiAdminFilesDownloadFilePostData = {
+    body: PathListItem;
     path?: never;
     query?: never;
-    url: '/api/admin/files/zip';
+    url: '/api/admin/files/download/file';
 };
 
-export type PostZipApiAdminFilesZipPostErrors = {
+export type PostDownloadFileApiAdminFilesDownloadFilePostErrors = {
     /**
      * Validation Error
      */
     422: HttpValidationError;
 };
 
-export type PostZipApiAdminFilesZipPostError = PostZipApiAdminFilesZipPostErrors[keyof PostZipApiAdminFilesZipPostErrors];
+export type PostDownloadFileApiAdminFilesDownloadFilePostError = PostDownloadFileApiAdminFilesDownloadFilePostErrors[keyof PostDownloadFileApiAdminFilesDownloadFilePostErrors];
 
-export type PostZipApiAdminFilesZipPostResponses = {
+export type PostDownloadFileApiAdminFilesDownloadFilePostResponses = {
     /**
      * Successful Response
      */
-    200: unknown;
+    200: DownloadLink;
 };
+
+export type PostDownloadFileApiAdminFilesDownloadFilePostResponse = PostDownloadFileApiAdminFilesDownloadFilePostResponses[keyof PostDownloadFileApiAdminFilesDownloadFilePostResponses];
+
+export type PostDownloadZipApiAdminFilesDownloadZipPostData = {
+    /**
+     * Selected Paths
+     */
+    body: Array<PathListItem>;
+    path?: never;
+    query?: never;
+    url: '/api/admin/files/download/zip';
+};
+
+export type PostDownloadZipApiAdminFilesDownloadZipPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type PostDownloadZipApiAdminFilesDownloadZipPostError = PostDownloadZipApiAdminFilesDownloadZipPostErrors[keyof PostDownloadZipApiAdminFilesDownloadZipPostErrors];
+
+export type PostDownloadZipApiAdminFilesDownloadZipPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: DownloadLink;
+};
+
+export type PostDownloadZipApiAdminFilesDownloadZipPostResponse = PostDownloadZipApiAdminFilesDownloadZipPostResponses[keyof PostDownloadZipApiAdminFilesDownloadZipPostResponses];
 
 export type ApiClearrecycledirApiAdminFilesClearrecycledirGetData = {
     body?: never;
@@ -3694,6 +3647,34 @@ export type ApiClearrecycledirApiAdminFilesClearrecycledirGetResponses = {
 };
 
 export type ApiClearrecycledirApiAdminFilesClearrecycledirGetResponse = ApiClearrecycledirApiAdminFilesClearrecycledirGetResponses[keyof ApiClearrecycledirApiAdminFilesClearrecycledirGetResponses];
+
+export type GetDownloadApiAdminFilesDownloadTokenGetData = {
+    body?: never;
+    path: {
+        /**
+         * Token
+         */
+        token: string;
+    };
+    query?: never;
+    url: '/api/admin/files/download/{token}';
+};
+
+export type GetDownloadApiAdminFilesDownloadTokenGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type GetDownloadApiAdminFilesDownloadTokenGetError = GetDownloadApiAdminFilesDownloadTokenGetErrors[keyof GetDownloadApiAdminFilesDownloadTokenGetErrors];
+
+export type GetDownloadApiAdminFilesDownloadTokenGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
 
 export type ApiGetStatscounterResetActionApiAdminInformationCntrResetActionIdGetData = {
     body?: never;
@@ -3741,6 +3722,43 @@ export type ApiGetStatscounterResetAllApiAdminInformationCntrResetGetResponses =
 
 export type ApiGetStatscounterResetAllApiAdminInformationCntrResetGetResponse = ApiGetStatscounterResetAllApiAdminInformationCntrResetGetResponses[keyof ApiGetStatscounterResetAllApiAdminInformationCntrResetGetResponses];
 
+export type ApiGalleryDeleteAllApiAdminMediacollectionDeleteData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/admin/mediacollection/';
+};
+
+export type ApiGalleryDeleteAllApiAdminMediacollectionDeleteResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
+
+export type ApiGetCalibrationGenerateCharucoboardApiAdminMulticameraCalibrationCharucoPostData = {
+    body: CharucoBoardDefinition;
+    path?: never;
+    query?: never;
+    url: '/api/admin/multicamera/calibration/charuco';
+};
+
+export type ApiGetCalibrationGenerateCharucoboardApiAdminMulticameraCalibrationCharucoPostErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ApiGetCalibrationGenerateCharucoboardApiAdminMulticameraCalibrationCharucoPostError = ApiGetCalibrationGenerateCharucoboardApiAdminMulticameraCalibrationCharucoPostErrors[keyof ApiGetCalibrationGenerateCharucoboardApiAdminMulticameraCalibrationCharucoPostErrors];
+
+export type ApiGetCalibrationGenerateCharucoboardApiAdminMulticameraCalibrationCharucoPostResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
+
 export type ApiDeleteCalibrationDeleteApiAdminMulticameraCalibrationDeleteData = {
     body?: never;
     path?: never;
@@ -3749,20 +3767,6 @@ export type ApiDeleteCalibrationDeleteApiAdminMulticameraCalibrationDeleteData =
 };
 
 export type ApiDeleteCalibrationDeleteApiAdminMulticameraCalibrationDeleteResponses = {
-    /**
-     * Successful Response
-     */
-    200: unknown;
-};
-
-export type ApiGetCalibrationStatsApiAdminMulticameraCalibrationGetData = {
-    body?: never;
-    path?: never;
-    query?: never;
-    url: '/api/admin/multicamera/calibration';
-};
-
-export type ApiGetCalibrationStatsApiAdminMulticameraCalibrationGetResponses = {
     /**
      * Successful Response
      */
@@ -3792,23 +3796,28 @@ export type ApiPostCalibrateAllApiAdminMulticameraCalibrationPostResponses = {
     200: unknown;
 };
 
-export type ApiGetCalibrationGenerateCharucoboardApiAdminMulticameraCalibrationCharucoPostData = {
-    body: CharucoBoardDefinition;
-    path?: never;
+export type ApiMulticamLoadfileGetApiAdminMulticameraFileFilePathGetData = {
+    body?: never;
+    path: {
+        /**
+         * File Path
+         */
+        file_path: string;
+    };
     query?: never;
-    url: '/api/admin/multicamera/calibration/charuco';
+    url: '/api/admin/multicamera/file/{file_path}';
 };
 
-export type ApiGetCalibrationGenerateCharucoboardApiAdminMulticameraCalibrationCharucoPostErrors = {
+export type ApiMulticamLoadfileGetApiAdminMulticameraFileFilePathGetErrors = {
     /**
      * Validation Error
      */
     422: HttpValidationError;
 };
 
-export type ApiGetCalibrationGenerateCharucoboardApiAdminMulticameraCalibrationCharucoPostError = ApiGetCalibrationGenerateCharucoboardApiAdminMulticameraCalibrationCharucoPostErrors[keyof ApiGetCalibrationGenerateCharucoboardApiAdminMulticameraCalibrationCharucoPostErrors];
+export type ApiMulticamLoadfileGetApiAdminMulticameraFileFilePathGetError = ApiMulticamLoadfileGetApiAdminMulticameraFileFilePathGetErrors[keyof ApiMulticamLoadfileGetApiAdminMulticameraFileFilePathGetErrors];
 
-export type ApiGetCalibrationGenerateCharucoboardApiAdminMulticameraCalibrationCharucoPostResponses = {
+export type ApiMulticamLoadfileGetApiAdminMulticameraFileFilePathGetResponses = {
     /**
      * Successful Response
      */
@@ -3874,6 +3883,34 @@ export type ApiGetLimitscounterResetAllApiAdminShareCntrResetGetResponses = {
 };
 
 export type ApiGetLimitscounterResetAllApiAdminShareCntrResetGetResponse = ApiGetLimitscounterResetAllApiAdminShareCntrResetGetResponses[keyof ApiGetLimitscounterResetAllApiAdminShareCntrResetGetResponses];
+
+export type ApiCmdSystemctlApiAdminSystemSystemctlParamGetData = {
+    body?: never;
+    path: {
+        /**
+         * Param
+         */
+        param: 'restart' | 'stop' | 'start' | 'install' | 'uninstall';
+    };
+    query?: never;
+    url: '/api/admin/system/systemctl/{param}';
+};
+
+export type ApiCmdSystemctlApiAdminSystemSystemctlParamGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ApiCmdSystemctlApiAdminSystemSystemctlParamGetError = ApiCmdSystemctlApiAdminSystemSystemctlParamGetErrors[keyof ApiCmdSystemctlApiAdminSystemSystemctlParamGetErrors];
+
+export type ApiCmdSystemctlApiAdminSystemSystemctlParamGetResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
+};
 
 export type RenderLayoutApiAdminLayoutPreviewKindPostData = {
     body: BodyRenderLayoutApiAdminLayoutPreviewKindPost;

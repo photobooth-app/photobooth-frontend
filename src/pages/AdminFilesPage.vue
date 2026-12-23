@@ -203,9 +203,7 @@ const onNameClick = (row: PathListItem) => {
   if (row.is_dir) {
     folder_current.value = row.filepath
   } else {
-    _fetch(`/api/admin/files/file/${row.filepath}`, {})
-      .then(res => res.blob())
-      .then(blob => window.open(URL.createObjectURL(blob)))
+    openFile(row)
   }
 }
 
@@ -246,31 +244,51 @@ async function getFolderContent(folder = '') {
   folder_loading.value = false
 }
 
-async function getZip(selected = []) {
+// Files are opened by their server URL, so the browser streams them and gets the filename from the response headers.
+// The browser cannot send the access token itself, so request a short-lived download link first.
+async function createDownloadLink(type: 'file' | 'zip', selection: PathListItem | PathListItem[]): Promise<string> {
+  const response = await _fetch(`/api/admin/files/download/${type}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(selection),
+  })
+
+  const json = await response.json()
+
+  if (!response.ok) {
+    console.error(json)
+    throw `Error ${response.status} preparing download. Please check logs.`
+  }
+
+  return json.url
+}
+
+async function openFile(row: PathListItem) {
   try {
-    const response = await _fetch('/api/admin/files/zip', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(selected),
+    // the server decides whether the file is shown or downloaded
+    window.open(await createDownloadLink('file', row))
+  } catch (error) {
+    console.error(error)
+    $q.notify({
+      message: String(error),
+      caption: 'Request Error!',
+      color: 'negative',
     })
+  }
+}
 
-    if (response.ok) {
-      // if HTTP-status is 200-299
-      // get the response body (the method explained below)
-      $q.notify({
-        message: 'Downloading ZIP file',
-        caption: 'Files',
-        type: 'positive',
-      })
+async function getZip(selected: PathListItem[] = []) {
+  try {
+    const link = document.createElement('a')
+    link.href = await createDownloadLink('zip', selected)
+    link.download = '' // filename is taken from the response headers
+    link.click()
 
-      const blob = await response.blob()
-      const file = window.URL.createObjectURL(blob)
-      window.location.assign(file)
-    } else {
-      const json = await response.json()
-      console.error(json)
-      throw `Error ${response.status} creating zip. Please check logs.`
-    }
+    $q.notify({
+      message: 'Downloading ZIP file',
+      caption: 'Files',
+      type: 'positive',
+    })
   } catch (error) {
     console.error(error)
     $q.notify({
