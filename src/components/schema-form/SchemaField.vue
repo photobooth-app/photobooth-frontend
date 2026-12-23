@@ -75,7 +75,15 @@
               :model-value="item"
               @update:model-value="value => (model = (model as unknown[]).map((old, i) => (i === index ? value : old)))"
             />
-            <q-btn flat round icon="sym_o_delete" :disable="locked" @click="model = (model as unknown[]).filter((_, i) => i !== index)" />
+            <q-btn
+              flat
+              round
+              color="negative"
+              icon="sym_o_delete"
+              :aria-label="$t('Remove')"
+              :disable="locked"
+              @click="model = (model as unknown[]).filter((_, i) => i !== index)"
+            />
           </div>
           <q-btn
             flat

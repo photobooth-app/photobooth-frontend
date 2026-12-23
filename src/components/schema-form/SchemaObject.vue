@@ -1,6 +1,7 @@
 <template>
   <div :data-config-path="path">
-    <div v-if="title" class="text-h6 q-my-sm">{{ title }}</div>
+    <!-- padding adds to the space below the previous element, a margin would merge with it. No dot in the path: the page's title -->
+    <div v-if="title" class="text-h6 q-my-sm" :class="{ 'q-pt-sm': path.includes('.') }">{{ title }}</div>
     <div v-if="form.errors.value[path]" class="text-negative">{{ form.errors.value[path] }}</div>
     <SchemaField
       v-for="[name, field] in fields"

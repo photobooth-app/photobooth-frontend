@@ -1,11 +1,16 @@
 <template>
-  <div :data-config-path="path" class="q-mb-md">
-    <div class="text-h6">{{ title }}</div>
+  <div :data-config-path="path" class="q-mb-md" :class="{ 'q-pt-sm': path.includes('.') }">
+    <div class="row items-center q-gutter-x-sm">
+      <div class="text-h6">{{ title }}</div>
+      <q-btn flat round color="grey-6" icon="sym_o_add" :aria-label="$t('Add')" :disable="disable || full" @click="addEntry">
+        <q-tooltip>{{ $t('Add') }}</q-tooltip>
+      </q-btn>
+    </div>
     <div v-if="form.errors.value[path]" class="text-negative">{{ form.errors.value[path] }}</div>
     <DescriptionText :text="schema.description" />
 
     <div ref="list">
-      <div v-for="(row, index) in rows" :key="keys[index]">
+      <div v-for="(row, index) in rows" :key="keys[index]" class="schema-array__entry">
         <q-btn
           v-if="duplicateId(index)"
           flat
@@ -14,7 +19,15 @@
           :label="$t('Duplicate ID – assign a new ID to this entry')"
           @click="repairId(index)"
         />
-        <q-expansion-item v-model="open[keys[index]]" switch-toggle-side expand-separator :data-config-path="joinPath(path, index)">
+        <q-expansion-item
+          v-model="open[keys[index]]"
+          switch-toggle-side
+          expand-separator
+          :data-config-path="joinPath(path, index)"
+          header-style="border-radius: 5px"
+          :header-class="{ 'schema-array__new': highlighted === keys[index] }"
+          @after-show="scrollToAdded(index)"
+        >
           <template #header>
             <q-item-section>
               <div class="row items-center q-gutter-x-xs">
@@ -22,10 +35,9 @@
                 <span v-if="idField" @click.stop @keydown.stop @keyup.stop>
                   <q-chip
                     clickable
-                    outline
                     dense
-                    color="grey-6"
-                    class="q-my-none q-ml-sm"
+                    text-color="grey-6"
+                    class="schema-array__chip q-my-none q-ml-sm"
                     :aria-label="`${$t('Copy ID')}: ${row[idField]}`"
                     @click="copyId(String(row[idField]))"
                   >
@@ -46,7 +58,16 @@
                   @apply="config => applyLayout(index, config)"
                 />
                 <q-btn flat size="sm" icon="sym_o_content_copy" :disable="disable || full" @click.stop="copy(row)" />
-                <q-btn flat size="sm" icon="sym_o_delete" :disable="rows.length <= (schema.minItems ?? 0)" @click.stop="remove(index)" />
+                <q-btn
+                  flat
+                  size="sm"
+                  color="negative"
+                  icon="sym_o_delete"
+                  :aria-label="$t('Remove')"
+                  :disable="rows.length <= (schema.minItems ?? 0)"
+                  @click.stop="askRemove(index)"
+                  @keyup.stop
+                />
                 <q-btn
                   flat
                   size="sm"
@@ -82,17 +103,18 @@
       </div>
     </div>
 
-    <div class="text-right q-mt-sm">
-      <q-btn
-        rounded
-        unelevated
-        color="grey"
-        icon-right="sym_o_add"
-        :label="$t('Add')"
-        :disable="disable || full"
-        @click="add(defaultValue(schema.items!) as Obj)"
-      />
-    </div>
+    <q-dialog v-model="confirmRemove">
+      <q-card class="q-pa-sm" style="min-width: 350px" flat>
+        <q-card-section class="row items-center" style="flex-wrap: nowrap">
+          <q-avatar icon="sym_o_delete" color="negative" text-color="white" />
+          <span class="q-ml-sm">{{ $t('Are you sure you want to delete “{name}”?', { name: removing.name }) }}</span>
+        </q-card-section>
+        <q-card-actions align="right">
+          <q-btn v-close-popup no-caps flat :label="$t('BTN_LABEL_CANCEL')" color="primary" />
+          <q-btn v-close-popup no-caps :label="$t('Yes, delete')" color="negative" @click="removeConfirmed" />
+        </q-card-actions>
+      </q-card>
+    </q-dialog>
   </div>
 </template>
 
@@ -179,6 +201,25 @@ function add(row: Obj) {
   model.value = [...rows.value, row]
 }
 
+// A new entry is the only open one of its list. It is scrolled to and highlighted once it has its full height.
+let added: number | undefined
+const highlighted = ref<number>()
+async function addEntry() {
+  add(defaultValue(props.schema.items!) as Obj)
+  added = keys.value.at(-1)!
+  // opening it after it has been rendered closed makes it report when it is done
+  await nextTick()
+  open.value = { [added]: true }
+}
+function scrollToAdded(index: number) {
+  if (keys.value[index] !== added) return
+  highlighted.value = added
+  added = undefined
+  list.value?.children[index]?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  // the class goes again, moving the element would replay the animation
+  setTimeout(() => (highlighted.value = undefined), 2000)
+}
+
 function copy(row: Obj) {
   const duplicate = cloneDeep(row)
   if (typeof duplicate.name === 'string') duplicate.name += ' - copy'
@@ -188,6 +229,18 @@ function copy(row: Obj) {
 function remove(index: number) {
   keys.value = keys.value.filter((_, i) => i !== index)
   model.value = rows.value.filter((_, i) => i !== index)
+}
+
+// the entry is remembered by its key, its name stays readable while the dialog closes
+const confirmRemove = ref(false)
+const removing = ref({ key: -1, name: '' })
+function askRemove(index: number) {
+  removing.value = { key: keys.value[index], name: labels.value[index] }
+  confirmRemove.value = true
+}
+function removeConfirmed() {
+  const index = keys.value.indexOf(removing.value.key)
+  if (index !== -1) remove(index)
 }
 
 function move(from: number, to: number) {
@@ -216,7 +269,8 @@ const sortOptions = {
     move(event.oldIndex!, event.newIndex!)
   },
 }
-useSortable(useTemplateRef<HTMLElement>('list'), rows, sortOptions as UseSortableOptions)
+const list = useTemplateRef<HTMLElement>('list')
+useSortable(list, rows, sortOptions as UseSortableOptions)
 
 // Arrow keys move the focus in the keyboard navigation, so an entry is picked up with Enter before they move it.
 const grabbed = ref<number | null>(null)
@@ -270,9 +324,55 @@ async function copyId(id: string) {
 
 <style scoped>
 /* stays selectable in case copying is not allowed, for example without https */
+/* see-through, so it stays neutral in the light and the dark theme */
+.schema-array__chip {
+  background: rgba(128, 128, 128, 0.18);
+}
+
 .schema-array__id {
   user-select: all;
   font-size: 12px;
+}
+
+/* keeps a scrolled-to entry clear of the header at the top */
+.schema-array__entry {
+  scroll-margin-top: 72px;
+}
+
+/* the header is rendered by Quasar */
+:deep(.schema-array__new) {
+  animation: schema-array-flash 2s ease-out;
+}
+
+@keyframes schema-array-flash {
+  0%,
+  35% {
+    background: color-mix(in srgb, var(--q-primary) 35%, transparent);
+  }
+  100% {
+    background: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :deep(.schema-array__new) {
+    animation: none;
+    background: color-mix(in srgb, var(--q-primary) 35%, transparent);
+  }
+}
+
+/* an open entry keeps the background which Quasar shows while the mouse is over its header */
+:deep(.q-expansion-item--expanded > .q-expansion-item__container > .q-item > .q-focus-helper) {
+  background: currentcolor;
+  opacity: 0.15;
+}
+
+:deep(.q-expansion-item--expanded > .q-expansion-item__container > .q-item > .q-focus-helper::before) {
+  opacity: 0.1;
+}
+
+:deep(.q-expansion-item--expanded > .q-expansion-item__container > .q-item > .q-focus-helper::after) {
+  opacity: 0.4;
 }
 
 .schema-array__handle {
