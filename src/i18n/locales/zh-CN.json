@@ -19,6 +19,7 @@
   "Cover (crop to fill)": "封面(旋转至填充)",
   "Contain (show entire image)": "包含 (显示整个图像)",
   "Image filter": "图像过滤器",
+  "Filter “{filter}” is unavailable. Photos will be processed without it.": "Filter “{filter}” is unavailable. Photos will be processed without it.",
   "Use Render preview to see the filter applied.": "使用渲染预览查看过滤器应用。",
   "Camera": "摄像头",
   "Take another photo": "拍摄另一张照片",

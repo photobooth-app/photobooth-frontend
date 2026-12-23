@@ -19,6 +19,7 @@
   "Cover (crop to fill)": "カバー (クロップで埋める)",
   "Contain (show entire image)": "含まれている(画像全体を表示)",
   "Image filter": "画像フィルタ",
+  "Filter “{filter}” is unavailable. Photos will be processed without it.": "Filter “{filter}” is unavailable. Photos will be processed without it.",
   "Use Render preview to see the filter applied.": "レンダリングプレビューを使用してフィルターが適用されていることを確認します。",
   "Camera": "カメラ",
   "Take another photo": "別の写真を撮る",

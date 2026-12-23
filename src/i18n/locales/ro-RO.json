@@ -19,6 +19,7 @@
   "Cover (crop to fill)": "Copertă (crop de umplut)",
   "Contain (show entire image)": "Conține (arată întreaga imagine)",
   "Image filter": "Filtru imagine",
+  "Filter “{filter}” is unavailable. Photos will be processed without it.": "Filtru „{filter}” nu este disponibil. Fotografiile vor fi procesate fără ea.",
   "Use Render preview to see the filter applied.": "Utilizează previzualizarea randului pentru a vedea filtrul aplicat.",
   "Camera": "Cameră",
   "Take another photo": "Faceți o altă fotografie",

@@ -19,6 +19,7 @@
   "Cover (crop to fill)": "Kryt (plodina k plnění)",
   "Contain (show entire image)": "Obsahuje (zobrazit celý obrázek)",
   "Image filter": "Filtr obrázků",
+  "Filter “{filter}” is unavailable. Photos will be processed without it.": "Filtr „{filter}“ není k dispozici. Fotografie budou zpracovány bez něj.",
   "Use Render preview to see the filter applied.": "Použijte náhled pro vykreslení filtru.",
   "Camera": "Fotoaparát",
   "Take another photo": "Vyfotit další fotku",

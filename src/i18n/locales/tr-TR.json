@@ -19,6 +19,7 @@
   "Cover (crop to fill)": "Kapak (doldurmak için kırp)",
   "Contain (show entire image)": "İçerik (resmin tamamını göster)",
   "Image filter": "Görüntü filtresi",
+  "Filter “{filter}” is unavailable. Photos will be processed without it.": "Filter “{filter}” is unavailable. Photos will be processed without it.",
   "Use Render preview to see the filter applied.": "Filtrenin nasıl uygulandığını görmek için “Önizleme” seçeneğini kullanın.",
   "Camera": "Kamera",
   "Take another photo": "Bir fotoğraf daha çek",

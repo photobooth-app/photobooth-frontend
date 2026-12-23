@@ -19,6 +19,7 @@
   "Cover (crop to fill)": "Обкладинка (обрізати)",
   "Contain (show entire image)": "Містить (показати все зображення)",
   "Image filter": "Фільтр зображень",
+  "Filter “{filter}” is unavailable. Photos will be processed without it.": "Filter “{filter}” is unavailable. Photos will be processed without it.",
   "Use Render preview to see the filter applied.": "Використовуйте рендеринг для перегляду застосованого фільтру.",
   "Camera": "Камера",
   "Take another photo": "Зробити ще одне фото",
