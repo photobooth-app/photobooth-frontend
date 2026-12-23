@@ -19,6 +19,7 @@
   "Cover (crop to fill)": "crwdns1127:0crwdne1127:0",
   "Contain (show entire image)": "crwdns1129:0crwdne1129:0",
   "Image filter": "crwdns1131:0crwdne1131:0",
+  "Filter “{filter}” is unavailable. Photos will be processed without it.": "crwdns2991:0{filter}crwdne2991:0",
   "Use Render preview to see the filter applied.": "crwdns1133:0crwdne1133:0",
   "Camera": "crwdns1135:0crwdne1135:0",
   "Take another photo": "crwdns1137:0crwdne1137:0",

@@ -19,6 +19,7 @@
   "Cover (crop to fill)": "Omslag (beskära att fylla)",
   "Contain (show entire image)": "Innehåller (visa hela bilden)",
   "Image filter": "Bild filter",
+  "Filter “{filter}” is unavailable. Photos will be processed without it.": "Filter “{filter}” is unavailable. Photos will be processed without it.",
   "Use Render preview to see the filter applied.": "Använd Rendera förhandsgranskning för att se filtret tillämpas.",
   "Camera": "Kamera",
   "Take another photo": "Ta ett annat foto",

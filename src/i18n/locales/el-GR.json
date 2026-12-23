@@ -19,6 +19,7 @@
   "Cover (crop to fill)": "Κάλυψη (Περιστροφή για γέμισμα)",
   "Contain (show entire image)": "Περιέχει (εμφάνιση ολόκληρης της εικόνας)",
   "Image filter": "Φίλτρο εικόνας",
+  "Filter “{filter}” is unavailable. Photos will be processed without it.": "Filter “{filter}” is unavailable. Photos will be processed without it.",
   "Use Render preview to see the filter applied.": "Χρήση προεπισκόπησης απόδοσης για να δείτε την εφαρμογή του φίλτρου.",
   "Camera": "Κάμερα",
   "Take another photo": "Λήψη άλλης φωτογραφίας",

@@ -19,6 +19,7 @@
   "Cover (crop to fill)": "Capa (cortar para preencher)",
   "Contain (show entire image)": "Contém (mostrar imagem inteira)",
   "Image filter": "Filtro de imagem",
+  "Filter “{filter}” is unavailable. Photos will be processed without it.": "Filter “{filter}” is unavailable. Photos will be processed without it.",
   "Use Render preview to see the filter applied.": "Use a pré-visualização de Renderização para ver o filtro aplicado.",
   "Camera": "Câmera",
   "Take another photo": "Tirar outra foto",

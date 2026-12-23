@@ -19,6 +19,7 @@
   "Cover (crop to fill)": "Borító (kivágás a kép kitöltéséhez)",
   "Contain (show entire image)": "Tartalmazza (a teljes kép megjelenítése)",
   "Image filter": "Képszűrő",
+  "Filter “{filter}” is unavailable. Photos will be processed without it.": "Filter “{filter}” is unavailable. Photos will be processed without it.",
   "Use Render preview to see the filter applied.": "A „Render preview” funkcióval megtekintheti a szűrő hatását.",
   "Camera": "Fényképezőgép",
   "Take another photo": "Csinálj még egy fotót!",
