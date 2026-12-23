@@ -19,7 +19,7 @@
   "Cover (crop to fill)": "표지 (화면 전체에 맞게 자르기)",
   "Contain (show entire image)": "축소 (전체 이미지 보기)",
   "Image filter": "이미지 필터",
-  "Filter “{filter}” is unavailable. Photos will be processed without it.": "Filter “{filter}” is unavailable. Photos will be processed without it.",
+  "Filter “{filter}” is unavailable. Photos will be processed without it.": "“{filter}” 필터를 사용할 수 없습니다. 사진은 이 필터 없이 처리됩니다.",
   "Use Render preview to see the filter applied.": "‘렌더링 미리보기’를 사용하여 필터가 적용된 모습을 확인하세요.",
   "Camera": "카메라",
   "Take another photo": "사진을 한 장 더 찍어보세요",

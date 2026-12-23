@@ -19,7 +19,7 @@
   "Cover (crop to fill)": "Omslag (bijsnijden om te vullen)",
   "Contain (show entire image)": "Bevat (laat volledige afbeelding zien)",
   "Image filter": "Afbeelding filter",
-  "Filter “{filter}” is unavailable. Photos will be processed without it.": "Filter “{filter}” is unavailable. Photos will be processed without it.",
+  "Filter “{filter}” is unavailable. Photos will be processed without it.": "Filter \"{filter}\" is niet beschikbaar. Foto's worden zonder foto verwerkt.",
   "Use Render preview to see the filter applied.": "Gebruik weergavevoorbeeld om de filter toegepast te zien.",
   "Camera": "camera",
   "Take another photo": "Nog een foto maken",

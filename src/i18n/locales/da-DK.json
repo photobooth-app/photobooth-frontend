@@ -19,7 +19,7 @@
   "Cover (crop to fill)": "Dæk (afgrøde til udfyldning)",
   "Contain (show entire image)": "Indeholder (vis hele billede)",
   "Image filter": "Billede filter",
-  "Filter “{filter}” is unavailable. Photos will be processed without it.": "Filter “{filter}” is unavailable. Photos will be processed without it.",
+  "Filter “{filter}” is unavailable. Photos will be processed without it.": "Filtrer “{filter}” er ikke tilgængelig. Fotos vil blive behandlet uden det.",
   "Use Render preview to see the filter applied.": "Brug Render forhåndsvisning for at se filteret anvendt.",
   "Camera": "Kamera",
   "Take another photo": "Tag et andet billede",
