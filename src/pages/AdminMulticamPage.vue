@@ -372,7 +372,6 @@ async function captureCreateWigglegram() {
 
     const blob = await response.blob()
     wigglegramResult.value = URL.createObjectURL(blob)
-    loading.value = false
   } catch (err: unknown) {
     wigglegramResult.value = null
     console.warn(err)
@@ -383,7 +382,7 @@ async function captureCreateWigglegram() {
       color: 'negative',
     })
   } finally {
-    // commit('setLoading', false);
+    loading.value = false
   }
 }
 const multicamNodes = computed<WigglecamNodes[]>(() => {

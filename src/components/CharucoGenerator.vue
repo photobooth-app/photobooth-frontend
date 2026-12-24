@@ -68,7 +68,6 @@ async function postBoardDefinition() {
 
     const blob = await response.blob()
     imageUrl.value = URL.createObjectURL(blob)
-    loading.value = false
   } catch (err: unknown) {
     imageUrl.value = null
     console.warn(err)
@@ -79,7 +78,7 @@ async function postBoardDefinition() {
       color: 'negative',
     })
   } finally {
-    // commit('setLoading', false);
+    loading.value = false
   }
 }
 </script>
