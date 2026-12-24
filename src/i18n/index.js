@@ -7,6 +7,7 @@ import esES from './locales/es-ES.json'
 import fiFI from './locales/fi-FI.json'
 import frFR from './locales/fr-FR.json'
 import huHU from './locales/hu-HU.json'
+import idID from './locales/id-ID.json'
 import itIT from './locales/it-IT.json'
 import jaJP from './locales/ja-JP.json'
 import koKR from './locales/ko-KR.json'
@@ -32,6 +33,7 @@ export default {
   'fi-FI': fiFI,
   'fr-FR': frFR,
   'hu-HU': huHU,
+  'id-ID': idID,
   'it-IT': itIT,
   'ja-JP': jaJP,
   'ko-KR': koKR,
