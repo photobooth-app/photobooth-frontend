@@ -162,9 +162,14 @@
             </q-item>
           </q-list>
         </q-card-section>
-        <q-separator />
-        <q-card-actions align="right" vertical>
-          <q-btn no-caps flat color="green" @click="enableInContextTranslation()">{{ $t('Translate in context using Crowdin') }}</q-btn>
+        <q-card-actions align="right">
+          <a
+            class="text-green text-caption q-px-sm"
+            href="https://github.com/photobooth-app/photobooth-app/blob/main/CONTRIBUTING.md#help-translate-the-app"
+            target="_blank"
+          >
+            {{ $t('Learn how to help translating the app') }}
+          </a>
         </q-card-actions>
       </q-card>
 
@@ -472,7 +477,7 @@ import { useMainStore } from '@/stores/main-store'
 import { confirm, type ConfirmOptions } from '@/util/confirm'
 import { remoteProcedureCall } from '@/util/fetch_api.js'
 import { useI18n } from 'vue-i18n'
-import { getLanguageName, preferredLanguages, enableInContextTranslation } from '@/boot/i18n'
+import { getLanguageName, preferredLanguages } from '@/boot/i18n'
 import DashboardGenericStatsCard from '@/components/DashboardGenericStatsCard.vue'
 
 const { locale, t } = useI18n({ useScope: 'global' })
