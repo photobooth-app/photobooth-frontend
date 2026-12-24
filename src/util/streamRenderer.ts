@@ -531,11 +531,11 @@ self.onmessage = async (ev: MessageEvent<WorkerMessageUnion>) => {
         break
       }
     }
-
-    // Always send ready after handling
-    self.postMessage({ type: 'frame-finished' })
   } catch (e) {
     console.error('onmessage handler error', e)
+  } finally {
+    // the server sends one frame per ready, so report finished for frames only, but for every frame
+    if (data.type === 'frame') self.postMessage({ type: 'frame-finished' })
   }
 }
 

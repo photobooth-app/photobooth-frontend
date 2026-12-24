@@ -46,6 +46,9 @@ watchEffect(() => {
   }
 })
 
+// the server waits for a ready after each frame, a frame not processed needs to be acknowledged later
+let frameSkippedWhileHidden = false
+
 const {
   status: webSocketStreamStatus,
   open: openWebSocketStream,
@@ -70,8 +73,8 @@ const {
       '(only modern browser and secure contexts)'
     )
 
-    // should not be needed, as we shove down the first frame from backend to client anyways right after connect...
-    ws.send('ready')
+    // no ready here, the server sends the first frame right after connect
+    frameSkippedWhileHidden = false
   },
   onDisconnected() {
     console.log('stream disconnected from websocket')
@@ -86,6 +89,7 @@ const {
       console.log('The document was hidden while receiving a frame. The frame is not processed to save cpu.')
       // if paused, the app needs to ensure sending a ready via websocket, to resume streaming.
       // this means, postMessage does not trigger the onMessage to receive the ready flag back -> see visibilitychange
+      frameSkippedWhileHidden = true
       return
     }
 
@@ -117,9 +121,10 @@ watch(visibility, currentVisibility => {
   if (currentVisibility === 'hidden') {
     console.log('The document is now hidden!')
   } else {
-    console.log('The document is visible again, send a ready signal to resume streaming.')
-    if (webSocketStreamStatus.value == 'OPEN') {
-      wsRef.value?.send('ready')
+    console.log('The document is visible again.')
+    if (frameSkippedWhileHidden && webSocketStreamStatus.value == 'OPEN') {
+      frameSkippedWhileHidden = false
+      wsRef.value?.send('ready') // resume streaming
     }
   }
 })
