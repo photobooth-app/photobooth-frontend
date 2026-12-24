@@ -206,7 +206,9 @@ async function getFolderContent(folder = '') {
   selected.value = []
 
   try {
-    const response = await _fetch(`/api/admin/files/list/${folder}`, {
+    // encode each name, otherwise for example a # or ? would cut off the path
+    const encodedFolder = folder.split('/').map(encodeURIComponent).join('/')
+    const response = await _fetch(`/api/admin/files/list/${encodedFolder}`, {
       method: 'GET',
       headers: { 'Content-Type': 'application/json' },
     })
