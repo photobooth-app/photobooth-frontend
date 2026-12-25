@@ -81,6 +81,7 @@
         <q-step :name="1" :title="$t('Preflight check before starting the calibration')" icon="sym_o_verified" :done="step > 1">
           <p>{{ $t('adminmulticampage.step1.paragraph1') }}</p>
           <p>{{ $t('adminmulticampage.step1.paragraph2') }}</p>
+          <p>{{ $t('adminmulticampage.step1.paragraph3') }}</p>
 
           <q-markup-table flat bordered>
             <thead>

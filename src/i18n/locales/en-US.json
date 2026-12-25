@@ -255,7 +255,8 @@
     },
     "step1": {
       "paragraph1": "The following nodes are currently configured as multicamera backend: ",
-      "paragraph2": "Please confirm that the backend is set up correctly, as later changes invalidate the calibration."
+      "paragraph2": "Please confirm that the backend is set up correctly, as later changes invalidate the calibration.",
+      "paragraph3": "This also applies to the orientation of the cameras: if you change it in the settings, the calibration is no longer valid."
     },
     "step2": {
       "paragraph1": "Now capture images of the ChArUco board. Check that the images look good and that the board is near the center of the image, about 2 m from the camera array.",

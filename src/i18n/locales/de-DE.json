@@ -255,7 +255,8 @@
     },
     "step1": {
       "paragraph1": "Folgende Knoten sind derzeit als Mehrfachkamera-Backend konfiguriert: ",
-      "paragraph2": "Bitte stelle sicher, dass das Backend korrekt eingerichtet ist, da spätere Änderungen die Kalibrierung ungültig machen."
+      "paragraph2": "Bitte stelle sicher, dass das Backend korrekt eingerichtet ist, da spätere Änderungen die Kalibrierung ungültig machen.",
+      "paragraph3": "Das gilt auch für die Ausrichtung der Kameras: Wenn du sie in den Einstellungen änderst, ist die Kalibrierung nicht mehr gültig."
     },
     "step2": {
       "paragraph1": "Nimm nun Bilder des ChArUco-Boards auf. Prüfe, ob die Bilder gut aussehen und das Board ungefähr in der Bildmitte ist, etwa 2 m vom Kamera-Array entfernt.",
