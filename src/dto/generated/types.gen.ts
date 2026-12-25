@@ -613,6 +613,12 @@ export type GroupCameraGphoto2 = {
      */
     camera_model: string;
     /**
+     * Frame Rate
+     *
+     * How many live preview pictures per second are requested from the camera at most. Lower it to reduce the load, or if the camera reports 'Camera Not Ready' in the logs. Videos use the same pictures, so they get choppy at low values.
+     */
+    framerate: number;
+    /**
      * Parameters on Startup
      */
     parameterset_device_init: Array<Gphoto2Parameters>;
