@@ -45,11 +45,12 @@
 
       <SuggestInput
         v-else-if="field.list_api"
-        v-model="model as string | null"
+        :model-value="model == null ? null : String(model)"
         :url="field.list_api"
         :nullable="field.nullable"
         :error="!!message"
         :disable="locked"
+        @update:model-value="value => (isNumber ? setNumber(value ?? null) : (model = value))"
       />
 
       <template v-else-if="field.type === 'array'">
@@ -196,7 +197,7 @@ const localMessage = computed(() => {
   if (!isNumber.value) return ''
   const { minimum, maximum } = field.value
   const value = model.value
-  if (value === '') return t('Enter a number.')
+  if (typeof value === 'string') return t('Enter a number.')
   if (typeof value !== 'number') return ''
   if (minimum !== undefined && value < minimum) return t('Minimum: {value}', { value: minimum })
   if (maximum !== undefined && value > maximum) return t('Maximum: {value}', { value: maximum })
@@ -219,7 +220,8 @@ const controlProps = computed(() => ({ error: !!message.value, disable: locked.v
 
 // Keep a blank until corrected, so the backend reports it instead of restoring a default.
 function setNumber(value: string | number | null) {
-  model.value = value === '' || value == null ? (field.value.nullable ? null : '') : Number(value)
+  const number = Number(value)
+  model.value = value === '' || value == null ? (field.value.nullable ? null : '') : Number.isNaN(number) ? value : number
 }
 </script>
 

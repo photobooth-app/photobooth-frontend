@@ -368,6 +368,20 @@ export type CollageProcessing = {
 };
 
 /**
+ * DiscoveredCamera
+ */
+export type DiscoveredCamera = {
+    /**
+     * Value
+     */
+    value: string;
+    /**
+     * Label
+     */
+    label: string;
+};
+
+/**
  * DisplayEnum
  */
 export type DisplayEnum = 'label' | 'checkbox' | 'toggle' | 'spinner';
@@ -592,6 +606,12 @@ export type GroupCameraGphoto2 = {
      * Backend Type
      */
     backend_type: 'Gphoto2';
+    /**
+     * Camera Model
+     *
+     * Only needed to choose between several connected cameras. If empty, the first camera found is used.
+     */
+    camera_model: string;
     /**
      * Parameters on Startup
      */
@@ -3359,23 +3379,37 @@ export type ApiGetSerialPortsApiAdminEnumerateSerialportsGetResponses = {
 
 export type ApiGetSerialPortsApiAdminEnumerateSerialportsGetResponse = ApiGetSerialPortsApiAdminEnumerateSerialportsGetResponses[keyof ApiGetSerialPortsApiAdminEnumerateSerialportsGetResponses];
 
-export type ApiGetUsbcamerasApiAdminEnumerateUsbcamerasGetData = {
+export type ApiGetCamerasApiAdminEnumerateCamerasBackendTypeGetData = {
     body?: never;
-    path?: never;
+    path: {
+        /**
+         * Backend Type
+         */
+        backend_type: string;
+    };
     query?: never;
-    url: '/api/admin/enumerate/usbcameras';
+    url: '/api/admin/enumerate/cameras/{backend_type}';
 };
 
-export type ApiGetUsbcamerasApiAdminEnumerateUsbcamerasGetResponses = {
+export type ApiGetCamerasApiAdminEnumerateCamerasBackendTypeGetErrors = {
     /**
-     * Response Api Get Usbcameras Api Admin Enumerate Usbcameras Get
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ApiGetCamerasApiAdminEnumerateCamerasBackendTypeGetError = ApiGetCamerasApiAdminEnumerateCamerasBackendTypeGetErrors[keyof ApiGetCamerasApiAdminEnumerateCamerasBackendTypeGetErrors];
+
+export type ApiGetCamerasApiAdminEnumerateCamerasBackendTypeGetResponses = {
+    /**
+     * Response Api Get Cameras Api Admin Enumerate Cameras  Backend Type  Get
      *
      * Successful Response
      */
-    200: Array<string>;
+    200: Array<DiscoveredCamera>;
 };
 
-export type ApiGetUsbcamerasApiAdminEnumerateUsbcamerasGetResponse = ApiGetUsbcamerasApiAdminEnumerateUsbcamerasGetResponses[keyof ApiGetUsbcamerasApiAdminEnumerateUsbcamerasGetResponses];
+export type ApiGetCamerasApiAdminEnumerateCamerasBackendTypeGetResponse = ApiGetCamerasApiAdminEnumerateCamerasBackendTypeGetResponses[keyof ApiGetCamerasApiAdminEnumerateCamerasBackendTypeGetResponses];
 
 export type GetSearchApiAdminEnumerateUserfilesGetData = {
     body?: never;
