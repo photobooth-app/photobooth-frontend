@@ -438,5 +438,27 @@
     "api_open": "Deschide {link}.",
     "api_link": "documentația API a photobooth-app"
   },
-  "Error loading the data from the server to initialize the app! Check the browser console for errors.": "Eroare la încărcarea de pe server a datelor necesare pornirii aplicației! Verifică erorile în consola browserului."
+  "Error loading the data from the server to initialize the app! Check the browser console for errors.": "Eroare la încărcarea de pe server a datelor necesare pornirii aplicației! Verifică erorile în consola browserului.",
+  "Calibrate audio delay with a phone": "Calibrează întârzierea audio cu un telefon",
+  "Calibrate audio delay": "Calibrează întârzierea audio",
+  "1. Scan the code with a phone and start the test video there. The phone needs internet.": "1. Scanează codul cu un telefon și pornește acolo videoclipul de test. Telefonul are nevoie de internet.",
+  "2. Turn up the volume of the phone and hold its screen in front of the camera.": "2. Mărește volumul telefonului și ține ecranul lui în fața camerei.",
+  "Live preview": "Previzualizare live",
+  "3. Record. This takes about ten seconds and nothing is added to the gallery.": "3. Înregistrează. Durează circa zece secunde și nu se adaugă nimic în galerie.",
+  "The photobooth records with the saved settings. Save changes to the camera settings first. The value is only valid for the camera and microphone in use now.": "Cabina foto înregistrează cu setările salvate. Salvează mai întâi modificările din setările camerei. Valoarea este valabilă doar pentru camera și microfonul folosite acum.",
+  "Start recording": "Începe înregistrarea",
+  "Record again": "Înregistrează din nou",
+  "Recording, keep the phone in front of the camera …": "Se înregistrează, ține telefonul în fața camerei …",
+  "Analyzing …": "Se analizează …",
+  "The sound is heard {ms} ms after the picture.": "Sunetul se aude cu {ms} ms după imagine.",
+  "The sound is heard {ms} ms before the picture.": "Sunetul se aude cu {ms} ms înaintea imaginii.",
+  "Audio Delay should be {value} ms.": "Întârzierea audio ar trebui să fie de {value} ms.",
+  "The microphone delivered no sound. Start the test video with the volume turned up, or check the sound settings of the system.": "Microfonul nu a transmis niciun sunet. Pornește videoclipul de test cu volumul mărit sau verifică setările de sunet ale sistemului.",
+  "The test video was not heard. Start it on the phone and turn up the volume.": "Videoclipul de test nu s-a auzit. Pornește-l pe telefon și mărește volumul.",
+  "The sound does not match the test video. Keep the room quiet and try again.": "Sunetul nu se potrivește cu videoclipul de test. Păstrează liniștea în încăpere și încearcă din nou.",
+  "No flashing screen was found. Hold the screen of the phone in front of the camera.": "Nu a fost găsit niciun ecran care clipește. Ține ecranul telefonului în fața camerei.",
+  "The flashes were seen too rarely. Keep the whole screen in the picture.": "Clipirile au fost văzute prea rar. Ține tot ecranul în imagine.",
+  "The single measurements do not agree. Hold the phone still and try again.": "Măsurătorile nu se potrivesc între ele. Ține telefonul nemișcat și încearcă din nou.",
+  "Sound and picture are {ms} ms apart, more than the setting can compensate.": "Sunetul și imaginea sunt decalate cu {ms} ms, mai mult decât poate compensa setarea.",
+  "The photobooth is busy.": "Cabina foto este ocupată."
 }

@@ -438,5 +438,27 @@
     "api_open": "Buka {link}.",
     "api_link": "dokumentasi API photobooth-app"
   },
-  "Error loading the data from the server to initialize the app! Check the browser console for errors.": "Gagal memuat data dari server untuk menginisialisasi aplikasi! Periksa kesalahan di konsol browser."
+  "Error loading the data from the server to initialize the app! Check the browser console for errors.": "Gagal memuat data dari server untuk menginisialisasi aplikasi! Periksa kesalahan di konsol browser.",
+  "Calibrate audio delay with a phone": "Kalibrasi penundaan audio dengan ponsel",
+  "Calibrate audio delay": "Kalibrasi penundaan audio",
+  "1. Scan the code with a phone and start the test video there. The phone needs internet.": "1. Pindai kode dengan ponsel dan putar video uji di sana. Ponsel membutuhkan internet.",
+  "2. Turn up the volume of the phone and hold its screen in front of the camera.": "2. Naikkan volume ponsel dan pegang layarnya di depan kamera.",
+  "Live preview": "Pratinjau langsung",
+  "3. Record. This takes about ten seconds and nothing is added to the gallery.": "3. Rekam. Ini memakan waktu sekitar sepuluh detik dan tidak ada yang ditambahkan ke galeri.",
+  "The photobooth records with the saved settings. Save changes to the camera settings first. The value is only valid for the camera and microphone in use now.": "Photobooth merekam dengan pengaturan yang tersimpan. Simpan dulu perubahan pada pengaturan kamera. Nilai ini hanya berlaku untuk kamera dan mikrofon yang dipakai sekarang.",
+  "Start recording": "Mulai merekam",
+  "Record again": "Rekam lagi",
+  "Recording, keep the phone in front of the camera …": "Sedang merekam, tahan ponsel di depan kamera …",
+  "Analyzing …": "Menganalisis …",
+  "The sound is heard {ms} ms after the picture.": "Suara terdengar {ms} md setelah gambar.",
+  "The sound is heard {ms} ms before the picture.": "Suara terdengar {ms} md sebelum gambar.",
+  "Audio Delay should be {value} ms.": "Penundaan audio sebaiknya {value} md.",
+  "The microphone delivered no sound. Start the test video with the volume turned up, or check the sound settings of the system.": "Mikrofon tidak mengirim suara. Putar video uji dengan volume dinaikkan, atau periksa pengaturan suara sistem.",
+  "The test video was not heard. Start it on the phone and turn up the volume.": "Video uji tidak terdengar. Putar di ponsel dan naikkan volumenya.",
+  "The sound does not match the test video. Keep the room quiet and try again.": "Suara tidak cocok dengan video uji. Jaga ruangan tetap tenang dan coba lagi.",
+  "No flashing screen was found. Hold the screen of the phone in front of the camera.": "Tidak ditemukan layar yang berkedip. Pegang layar ponsel di depan kamera.",
+  "The flashes were seen too rarely. Keep the whole screen in the picture.": "Kedipan terlalu jarang terlihat. Pastikan seluruh layar masuk dalam gambar.",
+  "The single measurements do not agree. Hold the phone still and try again.": "Hasil pengukuran tidak saling cocok. Tahan ponsel tetap diam dan coba lagi.",
+  "Sound and picture are {ms} ms apart, more than the setting can compensate.": "Suara dan gambar berselisih {ms} md, lebih dari yang bisa dikompensasi pengaturan.",
+  "The photobooth is busy.": "Photobooth sedang sibuk."
 }

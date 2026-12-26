@@ -438,5 +438,27 @@
     "api_open": "{link}を開く。",
     "api_link": "photobooth-app の API ドキュメント"
   },
-  "Error loading the data from the server to initialize the app! Check the browser console for errors.": "アプリの初期化に必要なデータをサーバーから読み込めませんでした。ブラウザのコンソールでエラーを確認してください。"
+  "Error loading the data from the server to initialize the app! Check the browser console for errors.": "アプリの初期化に必要なデータをサーバーから読み込めませんでした。ブラウザのコンソールでエラーを確認してください。",
+  "Calibrate audio delay with a phone": "スマートフォンで音声の遅延を調整",
+  "Calibrate audio delay": "音声の遅延を調整",
+  "1. Scan the code with a phone and start the test video there. The phone needs internet.": "1. スマートフォンでコードを読み取り、テスト動画を再生します。スマートフォンにはインターネット接続が必要です。",
+  "2. Turn up the volume of the phone and hold its screen in front of the camera.": "2. スマートフォンの音量を上げ、画面をカメラの前にかざします。",
+  "Live preview": "ライブビュー",
+  "3. Record. This takes about ten seconds and nothing is added to the gallery.": "3. 録画します。10秒ほどかかり、ギャラリーには何も追加されません。",
+  "The photobooth records with the saved settings. Save changes to the camera settings first. The value is only valid for the camera and microphone in use now.": "フォトブースは保存済みの設定で録画します。先にカメラ設定の変更を保存してください。この値は現在使用中のカメラとマイクにのみ有効です。",
+  "Start recording": "録画を開始",
+  "Record again": "もう一度録画",
+  "Recording, keep the phone in front of the camera …": "録画中です。スマートフォンをカメラの前に保ってください …",
+  "Analyzing …": "解析中 …",
+  "The sound is heard {ms} ms after the picture.": "音声は映像の{ms}ミリ秒後に聞こえます。",
+  "The sound is heard {ms} ms before the picture.": "音声は映像の{ms}ミリ秒前に聞こえます。",
+  "Audio Delay should be {value} ms.": "音声の遅延は{value}ミリ秒にする必要があります。",
+  "The microphone delivered no sound. Start the test video with the volume turned up, or check the sound settings of the system.": "マイクから音声が届きませんでした。音量を上げてテスト動画を再生するか、システムのサウンド設定を確認してください。",
+  "The test video was not heard. Start it on the phone and turn up the volume.": "テスト動画の音が聞こえませんでした。スマートフォンで再生し、音量を上げてください。",
+  "The sound does not match the test video. Keep the room quiet and try again.": "音声がテスト動画と一致しません。部屋を静かにして、もう一度お試しください。",
+  "No flashing screen was found. Hold the screen of the phone in front of the camera.": "点滅する画面が見つかりませんでした。スマートフォンの画面をカメラの前にかざしてください。",
+  "The flashes were seen too rarely. Keep the whole screen in the picture.": "点滅が検出される回数が少なすぎます。画面全体が映るようにしてください。",
+  "The single measurements do not agree. Hold the phone still and try again.": "各測定の結果が一致しません。スマートフォンを動かさずに、もう一度お試しください。",
+  "Sound and picture are {ms} ms apart, more than the setting can compensate.": "音声と映像が{ms}ミリ秒ずれています。設定で補正できる範囲を超えています。",
+  "The photobooth is busy.": "フォトブースは使用中です。"
 }

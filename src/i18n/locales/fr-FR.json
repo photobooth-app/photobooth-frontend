@@ -438,5 +438,27 @@
     "api_open": "Ouvre la {link}.",
     "api_link": "documentation de l'API de photobooth-app"
   },
-  "Error loading the data from the server to initialize the app! Check the browser console for errors.": "Erreur lors du chargement des données du serveur pour initialiser l'application ! Consulte la console du navigateur."
+  "Error loading the data from the server to initialize the app! Check the browser console for errors.": "Erreur lors du chargement des données du serveur pour initialiser l'application ! Consulte la console du navigateur.",
+  "Calibrate audio delay with a phone": "Calibrer le décalage du son avec un téléphone",
+  "Calibrate audio delay": "Calibrer le décalage du son",
+  "1. Scan the code with a phone and start the test video there. The phone needs internet.": "1. Scanne le code avec un téléphone et lance la vidéo de test sur celui-ci. Le téléphone a besoin d'Internet.",
+  "2. Turn up the volume of the phone and hold its screen in front of the camera.": "2. Monte le volume du téléphone et place son écran devant la caméra.",
+  "Live preview": "Aperçu en direct",
+  "3. Record. This takes about ten seconds and nothing is added to the gallery.": "3. Enregistre. Cela prend environ dix secondes et rien n'est ajouté à la galerie.",
+  "The photobooth records with the saved settings. Save changes to the camera settings first. The value is only valid for the camera and microphone in use now.": "Le photobooth enregistre avec les réglages sauvegardés. Sauvegarde d'abord les modifications des réglages de la caméra. La valeur n'est valable que pour la caméra et le micro utilisés actuellement.",
+  "Start recording": "Démarrer l'enregistrement",
+  "Record again": "Enregistrer à nouveau",
+  "Recording, keep the phone in front of the camera …": "Enregistrement en cours, garde le téléphone devant la caméra …",
+  "Analyzing …": "Analyse en cours …",
+  "The sound is heard {ms} ms after the picture.": "Le son est entendu {ms} ms après l'image.",
+  "The sound is heard {ms} ms before the picture.": "Le son est entendu {ms} ms avant l'image.",
+  "Audio Delay should be {value} ms.": "Le décalage du son devrait être de {value} ms.",
+  "The microphone delivered no sound. Start the test video with the volume turned up, or check the sound settings of the system.": "Le micro n'a fourni aucun son. Lance la vidéo de test avec le volume monté ou vérifie les réglages audio du système.",
+  "The test video was not heard. Start it on the phone and turn up the volume.": "La vidéo de test n'a pas été entendue. Lance-la sur le téléphone et monte le volume.",
+  "The sound does not match the test video. Keep the room quiet and try again.": "Le son ne correspond pas à la vidéo de test. Garde la pièce au calme et réessaie.",
+  "No flashing screen was found. Hold the screen of the phone in front of the camera.": "Aucun écran clignotant n'a été trouvé. Place l'écran du téléphone devant la caméra.",
+  "The flashes were seen too rarely. Keep the whole screen in the picture.": "Les flashs ont été vus trop rarement. Garde tout l'écran dans l'image.",
+  "The single measurements do not agree. Hold the phone still and try again.": "Les mesures ne concordent pas entre elles. Tiens le téléphone immobile et réessaie.",
+  "Sound and picture are {ms} ms apart, more than the setting can compensate.": "Le son et l'image sont décalés de {ms} ms, plus que ce que le réglage peut compenser.",
+  "The photobooth is busy.": "Le photobooth est occupé."
 }

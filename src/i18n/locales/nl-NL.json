@@ -438,5 +438,27 @@
     "api_open": "Open de {link}.",
     "api_link": "API-documentatie van photobooth-app"
   },
-  "Error loading the data from the server to initialize the app! Check the browser console for errors.": "Fout bij het laden van de gegevens van de server om de app te starten! Controleer de browserconsole op fouten."
+  "Error loading the data from the server to initialize the app! Check the browser console for errors.": "Fout bij het laden van de gegevens van de server om de app te starten! Controleer de browserconsole op fouten.",
+  "Calibrate audio delay with a phone": "Audiovertraging kalibreren met een telefoon",
+  "Calibrate audio delay": "Audiovertraging kalibreren",
+  "1. Scan the code with a phone and start the test video there. The phone needs internet.": "1. Scan de code met een telefoon en start daar de testvideo. De telefoon heeft internet nodig.",
+  "2. Turn up the volume of the phone and hold its screen in front of the camera.": "2. Zet het volume van de telefoon hoger en houd het scherm voor de camera.",
+  "Live preview": "Livevoorbeeld",
+  "3. Record. This takes about ten seconds and nothing is added to the gallery.": "3. Neem op. Dit duurt ongeveer tien seconden en er wordt niets aan de galerij toegevoegd.",
+  "The photobooth records with the saved settings. Save changes to the camera settings first. The value is only valid for the camera and microphone in use now.": "De photobooth neemt op met de opgeslagen instellingen. Sla wijzigingen in de camera-instellingen eerst op. De waarde geldt alleen voor de camera en microfoon die je nu gebruikt.",
+  "Start recording": "Opname starten",
+  "Record again": "Opnieuw opnemen",
+  "Recording, keep the phone in front of the camera …": "Bezig met opnemen, houd de telefoon voor de camera …",
+  "Analyzing …": "Bezig met analyseren …",
+  "The sound is heard {ms} ms after the picture.": "Het geluid is {ms} ms na het beeld te horen.",
+  "The sound is heard {ms} ms before the picture.": "Het geluid is {ms} ms vóór het beeld te horen.",
+  "Audio Delay should be {value} ms.": "De audiovertraging moet {value} ms zijn.",
+  "The microphone delivered no sound. Start the test video with the volume turned up, or check the sound settings of the system.": "De microfoon heeft geen geluid geleverd. Start de testvideo met het volume omhoog of controleer de geluidsinstellingen van het systeem.",
+  "The test video was not heard. Start it on the phone and turn up the volume.": "De testvideo was niet te horen. Start hem op de telefoon en zet het volume hoger.",
+  "The sound does not match the test video. Keep the room quiet and try again.": "Het geluid komt niet overeen met de testvideo. Zorg voor stilte in de ruimte en probeer het opnieuw.",
+  "No flashing screen was found. Hold the screen of the phone in front of the camera.": "Er is geen knipperend scherm gevonden. Houd het scherm van de telefoon voor de camera.",
+  "The flashes were seen too rarely. Keep the whole screen in the picture.": "De flitsen werden te weinig gezien. Houd het hele scherm in beeld.",
+  "The single measurements do not agree. Hold the phone still and try again.": "De afzonderlijke metingen komen niet overeen. Houd de telefoon stil en probeer het opnieuw.",
+  "Sound and picture are {ms} ms apart, more than the setting can compensate.": "Geluid en beeld liggen {ms} ms uit elkaar, meer dan de instelling kan compenseren.",
+  "The photobooth is busy.": "De photobooth is bezet."
 }

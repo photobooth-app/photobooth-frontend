@@ -438,5 +438,27 @@
     "api_open": "打开{link}。",
     "api_link": "photobooth-app 的 API 文档"
   },
-  "Error loading the data from the server to initialize the app! Check the browser console for errors.": "从服务器加载初始化应用所需的数据时出错！请查看浏览器控制台中的错误信息。"
+  "Error loading the data from the server to initialize the app! Check the browser console for errors.": "从服务器加载初始化应用所需的数据时出错！请查看浏览器控制台中的错误信息。",
+  "Calibrate audio delay with a phone": "用手机校准音频延迟",
+  "Calibrate audio delay": "校准音频延迟",
+  "1. Scan the code with a phone and start the test video there. The phone needs internet.": "1. 用手机扫描二维码，并在手机上播放测试视频。手机需要联网。",
+  "2. Turn up the volume of the phone and hold its screen in front of the camera.": "2. 调高手机音量，并把手机屏幕对着摄像头。",
+  "Live preview": "实时取景",
+  "3. Record. This takes about ten seconds and nothing is added to the gallery.": "3. 录制。大约需要十秒，不会向图库添加任何内容。",
+  "The photobooth records with the saved settings. Save changes to the camera settings first. The value is only valid for the camera and microphone in use now.": "拍照亭使用已保存的设置进行录制。请先保存对相机设置的更改。该数值仅适用于当前使用的摄像头和麦克风。",
+  "Start recording": "开始录制",
+  "Record again": "重新录制",
+  "Recording, keep the phone in front of the camera …": "正在录制，请让手机保持在摄像头前 …",
+  "Analyzing …": "正在分析 …",
+  "The sound is heard {ms} ms after the picture.": "声音比画面晚 {ms} 毫秒。",
+  "The sound is heard {ms} ms before the picture.": "声音比画面早 {ms} 毫秒。",
+  "Audio Delay should be {value} ms.": "音频延迟应为 {value} 毫秒。",
+  "The microphone delivered no sound. Start the test video with the volume turned up, or check the sound settings of the system.": "麦克风没有传来声音。请调高音量后播放测试视频，或检查系统的声音设置。",
+  "The test video was not heard. Start it on the phone and turn up the volume.": "没有听到测试视频。请在手机上播放它并调高音量。",
+  "The sound does not match the test video. Keep the room quiet and try again.": "声音与测试视频不一致。请保持房间安静后重试。",
+  "No flashing screen was found. Hold the screen of the phone in front of the camera.": "未找到闪烁的屏幕。请把手机屏幕对着摄像头。",
+  "The flashes were seen too rarely. Keep the whole screen in the picture.": "检测到的闪烁次数太少。请让整个屏幕保持在画面中。",
+  "The single measurements do not agree. Hold the phone still and try again.": "各次测量结果不一致。请拿稳手机后重试。",
+  "Sound and picture are {ms} ms apart, more than the setting can compensate.": "声音与画面相差 {ms} 毫秒，超出了该设置可补偿的范围。",
+  "The photobooth is busy.": "拍照亭正忙。"
 }
