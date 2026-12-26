@@ -775,12 +775,6 @@ export type GroupCameraPicamera2 = {
      */
     framerate_video_mode: number;
     /**
-     * Frame Skip Count
-     *
-     * Only every n-th frame is sent to the live preview: 1 = every frame, 2 = every second frame. Higher values save CPU/GPU on the photobooth and on client devices.
-     */
-    frame_skip_count: number;
-    /**
      * Optimized Lowlight Short Exposure
      *
      * In low light, raise the gain (ISO) before lengthening the exposure time, so moving people don't blur.
@@ -862,12 +856,6 @@ export type GroupCameraPyav = {
      * Scale down the video and live preview resolution by this factor. Higher values save CPU.
      */
     preview_resolution_reduce_factor: 1 | 2 | 4 | 8;
-    /**
-     * Frame Skip Count
-     *
-     * Only every n-th frame is sent to the live preview: 1 = every frame, 2 = every second frame. Higher values save CPU/GPU on the photobooth and on client devices.
-     */
-    frame_skip_count: number;
 };
 
 /**
@@ -920,6 +908,12 @@ export type GroupCameraV4L2 = {
      * Camera resolution height in normal mode for preview and videos. Low resolution recommended to save resources.
      */
     CAM_RESOLUTION_HEIGHT: number;
+    /**
+     * Frame Rate
+     *
+     * Maximum number of frames per second processed for live preview and video recording. Lower values reduce CPU usage but make motion less smooth.
+     */
+    framerate: number;
     /**
      * Switch To High Resolution For Stills
      *
