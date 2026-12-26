@@ -438,5 +438,27 @@
     "api_open": "Otevři: {link}.",
     "api_link": "dokumentace API aplikace photobooth-app"
   },
-  "Error loading the data from the server to initialize the app! Check the browser console for errors.": "Chyba při načítání dat ze serveru pro spuštění aplikace! Zkontroluj chyby v konzoli prohlížeče."
+  "Error loading the data from the server to initialize the app! Check the browser console for errors.": "Chyba při načítání dat ze serveru pro spuštění aplikace! Zkontroluj chyby v konzoli prohlížeče.",
+  "Calibrate audio delay with a phone": "Zkalibrovat zpoždění zvuku pomocí telefonu",
+  "Calibrate audio delay": "Zkalibrovat zpoždění zvuku",
+  "1. Scan the code with a phone and start the test video there. The phone needs internet.": "1. Naskenuj kód telefonem a spusť na něm testovací video. Telefon potřebuje internet.",
+  "2. Turn up the volume of the phone and hold its screen in front of the camera.": "2. Zesil hlasitost telefonu a podrž jeho obrazovku před fotoaparátem.",
+  "Live preview": "Živý náhled",
+  "3. Record. This takes about ten seconds and nothing is added to the gallery.": "3. Nahraj. Trvá to asi deset sekund a do galerie se nic nepřidá.",
+  "The photobooth records with the saved settings. Save changes to the camera settings first. The value is only valid for the camera and microphone in use now.": "Fotokoutek nahrává s uloženým nastavením. Nejdřív ulož změny v nastavení fotoaparátu. Hodnota platí jen pro právě používaný fotoaparát a mikrofon.",
+  "Start recording": "Spustit nahrávání",
+  "Record again": "Nahrát znovu",
+  "Recording, keep the phone in front of the camera …": "Nahrává se, drž telefon před fotoaparátem …",
+  "Analyzing …": "Vyhodnocuje se …",
+  "The sound is heard {ms} ms after the picture.": "Zvuk je slyšet {ms} ms po obrazu.",
+  "The sound is heard {ms} ms before the picture.": "Zvuk je slyšet {ms} ms před obrazem.",
+  "Audio Delay should be {value} ms.": "Zpoždění zvuku by mělo být {value} ms.",
+  "The microphone delivered no sound. Start the test video with the volume turned up, or check the sound settings of the system.": "Mikrofon nedodal žádný zvuk. Spusť testovací video se zesílenou hlasitostí nebo zkontroluj nastavení zvuku v systému.",
+  "The test video was not heard. Start it on the phone and turn up the volume.": "Testovací video nebylo slyšet. Spusť ho na telefonu a zesil hlasitost.",
+  "The sound does not match the test video. Keep the room quiet and try again.": "Zvuk neodpovídá testovacímu videu. Zajisti v místnosti ticho a zkus to znovu.",
+  "No flashing screen was found. Hold the screen of the phone in front of the camera.": "Nebyla nalezena žádná blikající obrazovka. Podrž obrazovku telefonu před fotoaparátem.",
+  "The flashes were seen too rarely. Keep the whole screen in the picture.": "Záblesky byly vidět příliš zřídka. Drž v záběru celou obrazovku.",
+  "The single measurements do not agree. Hold the phone still and try again.": "Jednotlivá měření se neshodují. Drž telefon v klidu a zkus to znovu.",
+  "Sound and picture are {ms} ms apart, more than the setting can compensate.": "Zvuk a obraz dělí {ms} ms, víc, než dokáže nastavení vyrovnat.",
+  "The photobooth is busy.": "Fotokoutek je zaneprázdněný."
 }

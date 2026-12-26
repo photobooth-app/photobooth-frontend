@@ -438,5 +438,27 @@
     "api_open": "Avaa {link}.",
     "api_link": "photobooth-appin API-dokumentaatio"
   },
-  "Error loading the data from the server to initialize the app! Check the browser console for errors.": "Virhe sovelluksen käynnistykseen tarvittavien tietojen lataamisessa palvelimelta! Tarkista virheet selaimen konsolista."
+  "Error loading the data from the server to initialize the app! Check the browser console for errors.": "Virhe sovelluksen käynnistykseen tarvittavien tietojen lataamisessa palvelimelta! Tarkista virheet selaimen konsolista.",
+  "Calibrate audio delay with a phone": "Kalibroi äänen viive puhelimella",
+  "Calibrate audio delay": "Kalibroi äänen viive",
+  "1. Scan the code with a phone and start the test video there. The phone needs internet.": "1. Skannaa koodi puhelimella ja käynnistä testivideo siinä. Puhelin tarvitsee internetyhteyden.",
+  "2. Turn up the volume of the phone and hold its screen in front of the camera.": "2. Lisää puhelimen äänenvoimakkuutta ja pidä sen näyttö kameran edessä.",
+  "Live preview": "Livenäkymä",
+  "3. Record. This takes about ten seconds and nothing is added to the gallery.": "3. Nauhoita. Tämä kestää noin kymmenen sekuntia, eikä galleriaan lisätä mitään.",
+  "The photobooth records with the saved settings. Save changes to the camera settings first. The value is only valid for the camera and microphone in use now.": "Valokuvakoppi nauhoittaa tallennetuilla asetuksilla. Tallenna ensin kameran asetuksiin tehdyt muutokset. Arvo pätee vain nyt käytössä oleville kameralle ja mikrofonille.",
+  "Start recording": "Aloita nauhoitus",
+  "Record again": "Nauhoita uudelleen",
+  "Recording, keep the phone in front of the camera …": "Nauhoitetaan, pidä puhelin kameran edessä …",
+  "Analyzing …": "Analysoidaan …",
+  "The sound is heard {ms} ms after the picture.": "Ääni kuuluu {ms} ms kuvan jälkeen.",
+  "The sound is heard {ms} ms before the picture.": "Ääni kuuluu {ms} ms ennen kuvaa.",
+  "Audio Delay should be {value} ms.": "Äänen viiveen pitäisi olla {value} ms.",
+  "The microphone delivered no sound. Start the test video with the volume turned up, or check the sound settings of the system.": "Mikrofonista ei tullut ääntä. Käynnistä testivideo äänenvoimakkuus kovalla tai tarkista järjestelmän ääniasetukset.",
+  "The test video was not heard. Start it on the phone and turn up the volume.": "Testivideota ei kuulunut. Käynnistä se puhelimessa ja lisää äänenvoimakkuutta.",
+  "The sound does not match the test video. Keep the room quiet and try again.": "Ääni ei vastaa testivideota. Pidä huone hiljaisena ja yritä uudelleen.",
+  "No flashing screen was found. Hold the screen of the phone in front of the camera.": "Vilkkuvaa näyttöä ei löytynyt. Pidä puhelimen näyttö kameran edessä.",
+  "The flashes were seen too rarely. Keep the whole screen in the picture.": "Välähdyksiä nähtiin liian harvoin. Pidä koko näyttö kuvassa.",
+  "The single measurements do not agree. Hold the phone still and try again.": "Yksittäiset mittaukset eivät vastaa toisiaan. Pidä puhelin paikallaan ja yritä uudelleen.",
+  "Sound and picture are {ms} ms apart, more than the setting can compensate.": "Äänen ja kuvan ero on {ms} ms, enemmän kuin asetuksella voi korjata.",
+  "The photobooth is busy.": "Valokuvakoppi on varattu."
 }

@@ -438,5 +438,27 @@
     "api_open": "{link} sayfasını aç.",
     "api_link": "photobooth-app API belgeleri"
   },
-  "Error loading the data from the server to initialize the app! Check the browser console for errors.": "Uygulamayı başlatmak için sunucudan veri yüklenirken hata oluştu! Tarayıcı konsolundaki hatalara bak."
+  "Error loading the data from the server to initialize the app! Check the browser console for errors.": "Uygulamayı başlatmak için sunucudan veri yüklenirken hata oluştu! Tarayıcı konsolundaki hatalara bak.",
+  "Calibrate audio delay with a phone": "Ses gecikmesini bir telefonla kalibre et",
+  "Calibrate audio delay": "Ses gecikmesini kalibre et",
+  "1. Scan the code with a phone and start the test video there. The phone needs internet.": "1. Kodu bir telefonla tara ve test videosunu orada başlat. Telefonun internete ihtiyacı var.",
+  "2. Turn up the volume of the phone and hold its screen in front of the camera.": "2. Telefonun sesini aç ve ekranını kameranın önünde tut.",
+  "Live preview": "Canlı görüntü",
+  "3. Record. This takes about ten seconds and nothing is added to the gallery.": "3. Kaydet. Yaklaşık on saniye sürer ve galeriye hiçbir şey eklenmez.",
+  "The photobooth records with the saved settings. Save changes to the camera settings first. The value is only valid for the camera and microphone in use now.": "Fotoğraf kabini kayıtlı ayarlarla kayıt yapar. Önce kamera ayarlarındaki değişiklikleri kaydet. Değer yalnızca şu anda kullanılan kamera ve mikrofon için geçerlidir.",
+  "Start recording": "Kaydı başlat",
+  "Record again": "Yeniden kaydet",
+  "Recording, keep the phone in front of the camera …": "Kaydediliyor, telefonu kameranın önünde tut …",
+  "Analyzing …": "Analiz ediliyor …",
+  "The sound is heard {ms} ms after the picture.": "Ses, görüntüden {ms} ms sonra duyuluyor.",
+  "The sound is heard {ms} ms before the picture.": "Ses, görüntüden {ms} ms önce duyuluyor.",
+  "Audio Delay should be {value} ms.": "Ses gecikmesi {value} ms olmalı.",
+  "The microphone delivered no sound. Start the test video with the volume turned up, or check the sound settings of the system.": "Mikrofondan ses gelmedi. Test videosunu sesi açıkken başlat veya sistemin ses ayarlarını kontrol et.",
+  "The test video was not heard. Start it on the phone and turn up the volume.": "Test videosu duyulmadı. Telefonda başlat ve sesi yükselt.",
+  "The sound does not match the test video. Keep the room quiet and try again.": "Ses test videosuyla eşleşmiyor. Odanın sessiz olmasını sağla ve tekrar dene.",
+  "No flashing screen was found. Hold the screen of the phone in front of the camera.": "Yanıp sönen ekran bulunamadı. Telefonun ekranını kameranın önünde tut.",
+  "The flashes were seen too rarely. Keep the whole screen in the picture.": "Yanıp sönmeler çok seyrek görüldü. Ekranın tamamını görüntüde tut.",
+  "The single measurements do not agree. Hold the phone still and try again.": "Ölçümler birbiriyle uyuşmuyor. Telefonu sabit tut ve tekrar dene.",
+  "Sound and picture are {ms} ms apart, more than the setting can compensate.": "Ses ile görüntü arasında {ms} ms fark var, bu ayarın telafi edebileceğinden fazla.",
+  "The photobooth is busy.": "Fotoğraf kabini meşgul."
 }

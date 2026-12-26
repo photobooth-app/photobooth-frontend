@@ -438,5 +438,27 @@
     "api_open": "Öppna {link}.",
     "api_link": "API-dokumentationen för photobooth-app"
   },
-  "Error loading the data from the server to initialize the app! Check the browser console for errors.": "Fel när data skulle hämtas från servern för att starta appen! Kontrollera felen i webbläsarkonsolen."
+  "Error loading the data from the server to initialize the app! Check the browser console for errors.": "Fel när data skulle hämtas från servern för att starta appen! Kontrollera felen i webbläsarkonsolen.",
+  "Calibrate audio delay with a phone": "Kalibrera ljudfördröjningen med en telefon",
+  "Calibrate audio delay": "Kalibrera ljudfördröjningen",
+  "1. Scan the code with a phone and start the test video there. The phone needs internet.": "1. Skanna koden med en telefon och starta testvideon där. Telefonen behöver internet.",
+  "2. Turn up the volume of the phone and hold its screen in front of the camera.": "2. Höj volymen på telefonen och håll dess skärm framför kameran.",
+  "Live preview": "Livevisning",
+  "3. Record. This takes about ten seconds and nothing is added to the gallery.": "3. Spela in. Det tar ungefär tio sekunder och inget läggs till i galleriet.",
+  "The photobooth records with the saved settings. Save changes to the camera settings first. The value is only valid for the camera and microphone in use now.": "Fotobåset spelar in med de sparade inställningarna. Spara först ändringar i kamerainställningarna. Värdet gäller bara för den kamera och mikrofon som används nu.",
+  "Start recording": "Starta inspelning",
+  "Record again": "Spela in igen",
+  "Recording, keep the phone in front of the camera …": "Spelar in, håll telefonen framför kameran …",
+  "Analyzing …": "Analyserar …",
+  "The sound is heard {ms} ms after the picture.": "Ljudet hörs {ms} ms efter bilden.",
+  "The sound is heard {ms} ms before the picture.": "Ljudet hörs {ms} ms före bilden.",
+  "Audio Delay should be {value} ms.": "Ljudfördröjningen bör vara {value} ms.",
+  "The microphone delivered no sound. Start the test video with the volume turned up, or check the sound settings of the system.": "Mikrofonen gav inget ljud. Starta testvideon med höjd volym eller kontrollera systemets ljudinställningar.",
+  "The test video was not heard. Start it on the phone and turn up the volume.": "Testvideon hördes inte. Starta den på telefonen och höj volymen.",
+  "The sound does not match the test video. Keep the room quiet and try again.": "Ljudet stämmer inte med testvideon. Håll det tyst i rummet och försök igen.",
+  "No flashing screen was found. Hold the screen of the phone in front of the camera.": "Ingen blinkande skärm hittades. Håll telefonens skärm framför kameran.",
+  "The flashes were seen too rarely. Keep the whole screen in the picture.": "Blinkningarna syntes för sällan. Håll hela skärmen i bild.",
+  "The single measurements do not agree. Hold the phone still and try again.": "De enskilda mätningarna stämmer inte överens. Håll telefonen stilla och försök igen.",
+  "Sound and picture are {ms} ms apart, more than the setting can compensate.": "Ljud och bild ligger {ms} ms ifrån varandra, mer än inställningen kan kompensera.",
+  "The photobooth is busy.": "Fotobåset är upptaget."
 }

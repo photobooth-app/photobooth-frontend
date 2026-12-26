@@ -438,5 +438,27 @@
     "api_open": "Άνοιξε: {link}.",
     "api_link": "τεκμηρίωση API του photobooth-app"
   },
-  "Error loading the data from the server to initialize the app! Check the browser console for errors.": "Σφάλμα κατά τη φόρτωση των δεδομένων από τον διακομιστή για την εκκίνηση της εφαρμογής! Δες τα σφάλματα στην κονσόλα του προγράμματος περιήγησης."
+  "Error loading the data from the server to initialize the app! Check the browser console for errors.": "Σφάλμα κατά τη φόρτωση των δεδομένων από τον διακομιστή για την εκκίνηση της εφαρμογής! Δες τα σφάλματα στην κονσόλα του προγράμματος περιήγησης.",
+  "Calibrate audio delay with a phone": "Βαθμονόμηση της καθυστέρησης ήχου με κινητό",
+  "Calibrate audio delay": "Βαθμονόμηση της καθυστέρησης ήχου",
+  "1. Scan the code with a phone and start the test video there. The phone needs internet.": "1. Σάρωσε τον κωδικό με ένα κινητό και ξεκίνησε εκεί το δοκιμαστικό βίντεο. Το κινητό χρειάζεται internet.",
+  "2. Turn up the volume of the phone and hold its screen in front of the camera.": "2. Δυνάμωσε την ένταση του κινητού και κράτα την οθόνη του μπροστά στην κάμερα.",
+  "Live preview": "Ζωντανή προβολή",
+  "3. Record. This takes about ten seconds and nothing is added to the gallery.": "3. Κάνε εγγραφή. Διαρκεί περίπου δέκα δευτερόλεπτα και τίποτα δεν προστίθεται στη γκαλερί.",
+  "The photobooth records with the saved settings. Save changes to the camera settings first. The value is only valid for the camera and microphone in use now.": "Το photobooth κάνει εγγραφή με τις αποθηκευμένες ρυθμίσεις. Αποθήκευσε πρώτα τις αλλαγές στις ρυθμίσεις κάμερας. Η τιμή ισχύει μόνο για την κάμερα και το μικρόφωνο που χρησιμοποιούνται τώρα.",
+  "Start recording": "Έναρξη εγγραφής",
+  "Record again": "Νέα εγγραφή",
+  "Recording, keep the phone in front of the camera …": "Γίνεται εγγραφή, κράτα το κινητό μπροστά στην κάμερα …",
+  "Analyzing …": "Γίνεται ανάλυση …",
+  "The sound is heard {ms} ms after the picture.": "Ο ήχος ακούγεται {ms} ms μετά την εικόνα.",
+  "The sound is heard {ms} ms before the picture.": "Ο ήχος ακούγεται {ms} ms πριν από την εικόνα.",
+  "Audio Delay should be {value} ms.": "Η καθυστέρηση ήχου πρέπει να είναι {value} ms.",
+  "The microphone delivered no sound. Start the test video with the volume turned up, or check the sound settings of the system.": "Το μικρόφωνο δεν έδωσε ήχο. Ξεκίνησε το δοκιμαστικό βίντεο με δυνατή ένταση ή έλεγξε τις ρυθμίσεις ήχου του συστήματος.",
+  "The test video was not heard. Start it on the phone and turn up the volume.": "Το δοκιμαστικό βίντεο δεν ακούστηκε. Ξεκίνησέ το στο κινητό και δυνάμωσε την ένταση.",
+  "The sound does not match the test video. Keep the room quiet and try again.": "Ο ήχος δεν ταιριάζει με το δοκιμαστικό βίντεο. Κράτα τον χώρο ήσυχο και δοκίμασε ξανά.",
+  "No flashing screen was found. Hold the screen of the phone in front of the camera.": "Δεν βρέθηκε οθόνη που αναβοσβήνει. Κράτα την οθόνη του κινητού μπροστά στην κάμερα.",
+  "The flashes were seen too rarely. Keep the whole screen in the picture.": "Οι αναλαμπές φάνηκαν πολύ σπάνια. Κράτα ολόκληρη την οθόνη μέσα στην εικόνα.",
+  "The single measurements do not agree. Hold the phone still and try again.": "Οι επιμέρους μετρήσεις δεν συμφωνούν. Κράτα το κινητό ακίνητο και δοκίμασε ξανά.",
+  "Sound and picture are {ms} ms apart, more than the setting can compensate.": "Ο ήχος και η εικόνα απέχουν {ms} ms, περισσότερο από όσο μπορεί να αντισταθμίσει η ρύθμιση.",
+  "The photobooth is busy.": "Το photobooth είναι απασχολημένο."
 }
