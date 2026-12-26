@@ -98,10 +98,6 @@ export type AppConfig = {
  */
 export type AudioDelayInfo = {
     /**
-     * Booth Url
-     */
-    booth_url: string;
-    /**
      * Docs Url
      */
     docs_url: string;

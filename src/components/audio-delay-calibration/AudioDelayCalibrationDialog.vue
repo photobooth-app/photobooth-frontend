@@ -6,14 +6,11 @@
     </q-card-section>
 
     <q-card-section class="q-pt-none">
-      <div class="q-mb-sm">{{ $t('1. Open the test video on a phone and start it there.') }}</div>
-      <div class="row q-col-gutter-md justify-center text-center">
-        <div v-for="code in codes" :key="code.title" class="col-12 col-sm-6">
-          <div class="text-subtitle2">{{ code.title }}</div>
-          <qrcode-vue :value="code.url" :size="160" :margin="2" level="M" render-as="svg" />
-          <div class="text-caption" style="word-break: break-all">
-            <a :href="code.url" target="_blank" rel="noopener" class="text-primary">{{ code.url }}</a>
-          </div>
+      <div class="q-mb-sm">{{ $t('1. Scan the code with a phone and start the test video there. The phone needs internet.') }}</div>
+      <div v-if="info" class="text-center">
+        <qrcode-vue :value="info.docs_url" :size="160" :margin="2" level="M" render-as="svg" />
+        <div class="text-caption" style="word-break: break-all">
+          <a :href="info.docs_url" target="_blank" rel="noopener" class="text-primary">{{ info.docs_url }}</a>
         </div>
       </div>
     </q-card-section>
@@ -78,14 +75,6 @@ const recording = ref(false)
 const progress = ref(0)
 const preview = useTemplateRef<HTMLImageElement>('preview')
 let timer: ReturnType<typeof setInterval> | undefined
-
-const codes = computed(() => {
-  if (!info.value) return []
-  return [
-    { title: t('From this photobooth (same network)'), url: info.value.booth_url },
-    { title: t('From the documentation (needs internet)'), url: info.value.docs_url },
-  ]
-})
 
 const success = computed(() => {
   const { audio_delay, offset_ms } = measurement.value ?? {}
