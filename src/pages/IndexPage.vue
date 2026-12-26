@@ -99,7 +99,10 @@
 
     <!-- video state controls -->
     <q-page-sticky v-if="stateStore.isStateRecording" id="frontpage-indicator-recording" position="top-right" :offset="[25, 25]" align="center">
-      <q-spinner-puff color="red" size="12em" thickness="20" />
+      <div class="relative-position">
+        <q-spinner-puff color="red" size="12em" thickness="20" />
+        <q-icon v-if="stateStore.jobmodel.records_audio" name="sym_o_mic" color="white" size="4em" class="absolute-center" />
+      </div>
     </q-page-sticky>
     <q-page-sticky v-if="stateStore.isStateRecording" id="frontpage-indicator-stop-recording" position="bottom" :offset="[0, 25]" align="center">
       <q-btn stack rounded no-caps color="negative" class="action-button glass-effect" @click="stopRecordingVideo()">

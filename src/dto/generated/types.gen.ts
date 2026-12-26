@@ -1065,6 +1065,12 @@ export type GroupCameras = {
      */
     countdown_camera_capture_offset: number;
     /**
+     * Audio Delay
+     *
+     * Delays the audio of videos by this many milliseconds. Increase it if you hear something before you see it, because the camera delivers its pictures later than the microphone.
+     */
+    audio_delay: number;
+    /**
      * Photos
      *
      * Choose the camera that captures photos, including individual shots for collages and animations.
@@ -1588,6 +1594,10 @@ export type MediaitemPublic = {
      * Show In Gallery
      */
     show_in_gallery: boolean;
+    /**
+     * Has Audio
+     */
+    has_audio: boolean;
 };
 
 /**
@@ -2347,6 +2357,10 @@ export type UiJobModel = {
      * Preview Capture Id
      */
     preview_capture_id?: string | null;
+    /**
+     * Records Audio
+     */
+    records_audio?: boolean;
 };
 
 /**
@@ -2519,6 +2533,12 @@ export type VideoProcessing = {
      * Video frame rate (frames per second).
      */
     video_framerate: number;
+    /**
+     * Record Audio
+     *
+     * Record audio with the default microphone of the system. Boomerang videos have no audio.
+     */
+    record_audio: boolean;
 };
 
 /**

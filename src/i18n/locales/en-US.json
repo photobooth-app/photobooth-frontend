@@ -203,10 +203,13 @@
   "Frontend build date": "Frontend build date",
   "No results": "No results",
   "Stop recording": "Stop recording",
+  "Turn sound off": "Turn sound off",
+  "Turn sound on": "Turn sound on",
   "translatedFrontendNotifications": {
     "processing": {
       "machine_occupied": "⌛ There is already a job running. Please wait until it has finished.",
-      "job_failed": "😔 Error processing the job. Please try again."
+      "job_failed": "😔 Error processing the job. Please try again.",
+      "audio_missing": "🎤 The video has no sound. Please check the microphone."
     },
     "share": {
       "service_disabled": "Sharing is disabled. Please enable it in the admin configuration first.",

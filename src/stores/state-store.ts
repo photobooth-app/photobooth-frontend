@@ -16,6 +16,7 @@ export const useStateStore = defineStore('state-store', {
       preview_capture_id: null,
       captures_definition: null,
       frame_overlay: null,
+      records_audio: false,
     } as UiJobModel,
   }),
   actions: {},

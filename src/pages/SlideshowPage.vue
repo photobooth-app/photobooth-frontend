@@ -1,7 +1,7 @@
 <template>
   <q-page id="slideshow-page" class="row justify-center items-center flex flex-center absolute-full">
     <div v-if="mediacollectionStore.collection_number_of_items > 0" class="full-height full-width">
-      <MediaItemPreviewViewer :item="currentMediaitem" />
+      <MediaItemPreviewViewer :item="currentMediaitem" hide-sound-button />
     </div>
     <div v-else class="full-height"><ItemNotAvailableError /></div>
   </q-page>

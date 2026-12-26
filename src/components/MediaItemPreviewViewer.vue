@@ -28,12 +28,13 @@
 
     <div v-if="imageLoadFailed" class="absolute-center text-center" role="alert">{{ $t('Error loading image.') }}</div>
   </div>
-  <div v-else-if="item && isVideo(item.processed)" class="full-height">
+  <div v-else-if="item && isVideo(item.processed)" class="full-height relative-position">
+    <!-- starts muted, browsers only play videos automatically then -->
     <video
       :draggable="false"
       :src="`/media/preview/${item.id}?${item.revision}`"
       class="rounded-borders full-height full-width"
-      muted
+      :muted="!soundOn"
       autoplay
       style="object-fit: contain; max-width: 100%; max-height: 100%"
       loop
@@ -41,6 +42,17 @@
       controlslist="nofullscreen nodownload noremoteplayback noplaybackrate"
       disablepictureinpicture
     ></video>
+
+    <q-btn
+      v-if="item.has_audio && !hideSoundButton"
+      round
+      size="lg"
+      color="primary"
+      class="absolute-bottom-right q-ma-md glass-effect"
+      :icon="soundOn ? 'sym_o_volume_up' : 'sym_o_volume_off'"
+      :aria-label="soundOn ? $t('Turn sound off') : $t('Turn sound on')"
+      @click.stop="soundOn = !soundOn"
+    />
   </div>
 
   <div v-else>{{ $t('This item cannot be displayed.') }}</div>
@@ -56,7 +68,15 @@ const props = defineProps<{
   item?: MediaitemPublic
   src?: string
   isProcessing?: boolean
+  hideSoundButton?: boolean
 }>()
+
+const soundOn = ref(false)
+// the next item starts muted again
+watch(
+  () => props.item?.id,
+  () => (soundOn.value = false)
+)
 
 const isImagePreview = computed(() => Boolean(props.src) || Boolean(props.item && isImage(props.item.processed)))
 const previewSrc = computed(() => props.src ?? (props.item ? `/media/preview/${props.item.id}?${props.item.revision}` : null))
