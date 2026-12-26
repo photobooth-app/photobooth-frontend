@@ -203,10 +203,13 @@
   "Frontend build date": "Data kompilacji frontendu",
   "No results": "Brak wyników",
   "Stop recording": "Zatrzymaj nagrywanie",
+  "Turn sound off": "Turn sound off",
+  "Turn sound on": "Turn sound on",
   "translatedFrontendNotifications": {
     "processing": {
       "machine_occupied": "⌛ Inne zadanie jest już w toku. Poczekaj, aż się zakończy.",
-      "job_failed": "😔 Błąd podczas przetwarzania zadania. Spróbuj ponownie."
+      "job_failed": "😔 Błąd podczas przetwarzania zadania. Spróbuj ponownie.",
+      "audio_missing": "🎤 The video has no sound. Please check the microphone."
     },
     "share": {
       "service_disabled": "Udostępnianie jest wyłączone. Włącz je najpierw w konfiguracji administratora.",

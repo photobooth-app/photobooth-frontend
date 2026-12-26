@@ -203,10 +203,13 @@
   "Frontend build date": "Date de build du Frontend",
   "No results": "Aucun résultat",
   "Stop recording": "Arrêter l'enregistrement",
+  "Turn sound off": "Turn sound off",
+  "Turn sound on": "Turn sound on",
   "translatedFrontendNotifications": {
     "processing": {
       "machine_occupied": "⌛ Une tâche est déjà en cours. Patiente jusqu'à ce qu'elle soit terminée.",
-      "job_failed": "😔 Erreur lors du traitement de la tâche. Réessaie."
+      "job_failed": "😔 Erreur lors du traitement de la tâche. Réessaie.",
+      "audio_missing": "🎤 The video has no sound. Please check the microphone."
     },
     "share": {
       "service_disabled": "Le partage est désactivé. Active-le d'abord dans la configuration d'administration.",

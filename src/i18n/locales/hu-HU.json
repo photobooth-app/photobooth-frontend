@@ -203,10 +203,13 @@
   "Frontend build date": "A frontend build dátuma",
   "No results": "Nincs eredmény",
   "Stop recording": "Felvétel leállítása",
+  "Turn sound off": "Turn sound off",
+  "Turn sound on": "Turn sound on",
   "translatedFrontendNotifications": {
     "processing": {
       "machine_occupied": "⌛ Már fut egy feladat. Várj, amíg befejeződik.",
-      "job_failed": "😔 Hiba a feladat feldolgozásakor. Próbáld újra."
+      "job_failed": "😔 Hiba a feladat feldolgozásakor. Próbáld újra.",
+      "audio_missing": "🎤 The video has no sound. Please check the microphone."
     },
     "share": {
       "service_disabled": "A megosztás ki van kapcsolva. Előbb kapcsold be az admin beállításokban.",
