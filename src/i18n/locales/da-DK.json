@@ -203,10 +203,13 @@
   "Frontend build date": "Frontend byggedato",
   "No results": "Ingen resultater",
   "Stop recording": "Stop optagelse",
+  "Turn sound off": "Turn sound off",
+  "Turn sound on": "Turn sound on",
   "translatedFrontendNotifications": {
     "processing": {
       "machine_occupied": "⌛ Der kører allerede et job. Vent, indtil det er færdigt.",
-      "job_failed": "😔 Fejl under behandling af jobbet. Prøv igen."
+      "job_failed": "😔 Fejl under behandling af jobbet. Prøv igen.",
+      "audio_missing": "🎤 The video has no sound. Please check the microphone."
     },
     "share": {
       "service_disabled": "Deling er deaktiveret. Aktivér den først i administratorkonfigurationen.",

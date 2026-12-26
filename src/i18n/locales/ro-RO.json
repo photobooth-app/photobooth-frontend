@@ -203,10 +203,13 @@
   "Frontend build date": "Data compilării frontendului",
   "No results": "Niciun rezultat",
   "Stop recording": "Oprește înregistrarea",
+  "Turn sound off": "Turn sound off",
+  "Turn sound on": "Turn sound on",
   "translatedFrontendNotifications": {
     "processing": {
       "machine_occupied": "⌛ Există deja o sarcină în execuție. Așteaptă să se termine.",
-      "job_failed": "😔 Eroare la procesarea sarcinii. Încearcă din nou."
+      "job_failed": "😔 Eroare la procesarea sarcinii. Încearcă din nou.",
+      "audio_missing": "🎤 The video has no sound. Please check the microphone."
     },
     "share": {
       "service_disabled": "Distribuirea este dezactivată. Activeaz-o mai întâi în configurația de administrare.",

@@ -203,10 +203,13 @@
   "Frontend build date": "Дата збірки фронтенду",
   "No results": "Немає результатів",
   "Stop recording": "Зупинити запис",
+  "Turn sound off": "Turn sound off",
+  "Turn sound on": "Turn sound on",
   "translatedFrontendNotifications": {
     "processing": {
       "machine_occupied": "⌛ Інше завдання вже виконується. Зачекай, доки воно завершиться.",
-      "job_failed": "😔 Помилка обробки завдання. Спробуй ще раз."
+      "job_failed": "😔 Помилка обробки завдання. Спробуй ще раз.",
+      "audio_missing": "🎤 The video has no sound. Please check the microphone."
     },
     "share": {
       "service_disabled": "Поширення вимкнено. Спочатку увімкни його в конфігурації адміністратора.",

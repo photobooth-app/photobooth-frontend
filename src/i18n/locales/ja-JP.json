@@ -203,10 +203,13 @@
   "Frontend build date": "フロントエンドのビルド日",
   "No results": "結果がありません",
   "Stop recording": "録画を停止",
+  "Turn sound off": "Turn sound off",
+  "Turn sound on": "Turn sound on",
   "translatedFrontendNotifications": {
     "processing": {
       "machine_occupied": "⌛ すでにジョブが実行されています。完了するまでお待ちください。",
-      "job_failed": "😔 処理に失敗しました。もう一度お試しください。"
+      "job_failed": "😔 処理に失敗しました。もう一度お試しください。",
+      "audio_missing": "🎤 The video has no sound. Please check the microphone."
     },
     "share": {
       "service_disabled": "共有は無効になっています。先に管理者設定で有効にしてください。",
