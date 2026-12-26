@@ -154,6 +154,7 @@
       <div v-else class="text-warning">{{ $t('This field type is not supported.') }}</div>
 
       <div v-if="message" class="text-negative text-caption">{{ message }}</div>
+      <AudioDelayCalibrationButton v-if="field.ui_schema_extra?.calibration === 'audio_delay'" :disabled="locked" @apply="value => (model = value)" />
     </div>
   </div>
 </template>
@@ -161,6 +162,7 @@
 <script setup lang="ts">
 import { computed, inject, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import AudioDelayCalibrationButton from '@/components/audio-delay-calibration/AudioDelayCalibrationButton.vue'
 import ImageFilterSelect from '@/components/ImageFilterSelect.vue'
 import DescriptionText from './DescriptionText.vue'
 import { referenceOptions, validReference } from './references'

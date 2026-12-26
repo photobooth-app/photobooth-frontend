@@ -25,7 +25,7 @@ export interface Schema {
   list_api?: string
   computeIntense?: boolean
   deprecated?: boolean
-  ui_schema_extra?: FieldOptions & { slider?: boolean; enabled_if?: string; label?: string; filter_options?: string[] }
+  ui_schema_extra?: FieldOptions & { slider?: boolean; enabled_if?: string; label?: string; filter_options?: string[]; calibration?: 'audio_delay' }
   /** set by normalize() */
   nullable?: boolean
 }
