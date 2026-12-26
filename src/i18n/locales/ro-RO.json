@@ -255,7 +255,8 @@
     },
     "step1": {
       "paragraph1": "Următoarele noduri sunt configurate acum ca backend pentru camere multiple: ",
-      "paragraph2": "Confirmă că backendul este configurat corect, deoarece modificările ulterioare invalidează calibrarea."
+      "paragraph2": "Confirmă că backendul este configurat corect, deoarece modificările ulterioare invalidează calibrarea.",
+      "paragraph3": "Același lucru e valabil și pentru orientarea camerelor: dacă o modifici în setări, calibrarea nu mai este valabilă."
     },
     "step2": {
       "paragraph1": "Acum fotografiază tabla ChArUco. Verifică să arate bine imaginile și tabla să fie aproape de centrul imaginii, la circa 2 m de șirul de camere.",

@@ -255,7 +255,8 @@
     },
     "step1": {
       "paragraph1": "Följande noder är just nu konfigurerade som backend för flera kameror: ",
-      "paragraph2": "Bekräfta att backend är rätt inställd, eftersom senare ändringar gör kalibreringen ogiltig."
+      "paragraph2": "Bekräfta att backend är rätt inställd, eftersom senare ändringar gör kalibreringen ogiltig.",
+      "paragraph3": "Det gäller även kamerornas orientering: om du ändrar den i inställningarna är kalibreringen inte längre giltig."
     },
     "step2": {
       "paragraph1": "Ta nu bilder av ChArUco-tavlan. Kontrollera att bilderna ser bra ut och att tavlan är nära bildens mitt, ungefär 2 m från kamerorna.",

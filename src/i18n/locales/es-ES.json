@@ -255,7 +255,8 @@
     },
     "step1": {
       "paragraph1": "Los siguientes nodos están configurados actualmente como backend multicámara: ",
-      "paragraph2": "Confirma que el backend está bien configurado, ya que los cambios posteriores invalidan la calibración."
+      "paragraph2": "Confirma que el backend está bien configurado, ya que los cambios posteriores invalidan la calibración.",
+      "paragraph3": "Esto también vale para la orientación de las cámaras: si la cambias en los ajustes, la calibración deja de ser válida."
     },
     "step2": {
       "paragraph1": "Ahora captura imágenes del tablero ChArUco. Comprueba que las imágenes se vean bien y que el tablero esté cerca del centro de la imagen, a unos 2 m del conjunto de cámaras.",

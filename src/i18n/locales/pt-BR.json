@@ -255,7 +255,8 @@
     },
     "step1": {
       "paragraph1": "Os seguintes nós estão configurados atualmente como backend multicâmera: ",
-      "paragraph2": "Confirme que o backend está configurado corretamente, pois alterações posteriores invalidam a calibração."
+      "paragraph2": "Confirme que o backend está configurado corretamente, pois alterações posteriores invalidam a calibração.",
+      "paragraph3": "Isso também vale para a orientação das câmeras: se você a alterar nas configurações, a calibração deixa de ser válida."
     },
     "step2": {
       "paragraph1": "Agora capture imagens do tabuleiro ChArUco. Verifique se as imagens estão boas e se o tabuleiro está perto do centro da imagem, a cerca de 2 m das câmeras.",

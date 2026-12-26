@@ -255,7 +255,8 @@
     },
     "step1": {
       "paragraph1": "Node berikut saat ini dikonfigurasi sebagai backend multikamera: ",
-      "paragraph2": "Pastikan backend sudah diatur dengan benar, karena perubahan setelahnya akan membuat kalibrasi tidak berlaku."
+      "paragraph2": "Pastikan backend sudah diatur dengan benar, karena perubahan setelahnya akan membuat kalibrasi tidak berlaku.",
+      "paragraph3": "Ini juga berlaku untuk orientasi kamera: jika kamu mengubahnya di pengaturan, kalibrasi tidak berlaku lagi."
     },
     "step2": {
       "paragraph1": "Sekarang ambil gambar papan ChArUco. Pastikan gambarnya bagus dan papan berada di dekat tengah gambar, sekitar 2 m dari susunan kamera.",

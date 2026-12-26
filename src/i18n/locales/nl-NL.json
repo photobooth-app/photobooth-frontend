@@ -255,7 +255,8 @@
     },
     "step1": {
       "paragraph1": "De volgende nodes zijn momenteel als multicamera-backend geconfigureerd: ",
-      "paragraph2": "Bevestig dat de backend juist is ingesteld, want latere wijzigingen maken de kalibratie ongeldig."
+      "paragraph2": "Bevestig dat de backend juist is ingesteld, want latere wijzigingen maken de kalibratie ongeldig.",
+      "paragraph3": "Dit geldt ook voor de oriëntatie van de camera's: als je die in de instellingen wijzigt, is de kalibratie niet meer geldig."
     },
     "step2": {
       "paragraph1": "Maak nu opnames van het ChArUco-bord. Controleer of de beelden er goed uitzien en of het bord zich rond het midden van het beeld bevindt, op ongeveer 2 m van de camera-array.",
