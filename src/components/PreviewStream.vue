@@ -1,6 +1,6 @@
 <template>
   <div class="canvas-stack">
-    <canvas id="canvas-stream" v-show="!stalled"></canvas>
+    <canvas id="canvas-stream" v-show="!stalled || (holdLastFrame && frameRendered)"></canvas>
     <!-- canvas kept on dom because it's not expensive and keeps the stream worker simple as we just don't process the data -->
     <canvas id="canvas-blurred" v-show="enableBlurredBackgroundStream"></canvas>
   </div>
@@ -24,6 +24,7 @@ const props = defineProps<{
   blurredbackgroundHighFramerate?: boolean
   frameOverlay: UiFrameOverlay | null
   fixedSize: Size2D | null
+  holdLastFrame?: boolean // keep showing the last frame although no new ones arrive
 }>()
 
 // fixes https://github.com/photobooth-app/photobooth-app/issues/613, relative ws URLs seem to be an addition in 2024,
@@ -34,6 +35,7 @@ const visibility = useDocumentVisibility()
 const streamRenderer = new Worker(new URL('@/util/streamRenderer.ts', import.meta.url), { type: 'module' })
 const streamRendererImageDecoderMode = typeof ImageDecoder !== 'undefined'
 const { stalled, markFrameReceived } = useStallDetector(2000)
+const frameRendered = ref(false) // an empty canvas is never held
 
 watchEffect(() => {
   if (props.frameOverlay && props.frameOverlay.image) {
@@ -108,6 +110,7 @@ streamRenderer.onmessage = ev => {
   const msg = ev.data
   if (msg?.type === 'frame-finished') {
     // worker finished rendering the last frame
+    frameRendered.value = true
     if (webSocketStreamStatus.value == 'OPEN') {
       wsRef.value?.send('ready')
     }
