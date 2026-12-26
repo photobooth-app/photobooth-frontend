@@ -1,5 +1,5 @@
 <template>
-  <q-card class="column no-wrap" style="width: 640px; max-width: 95vw">
+  <q-card flat class="column no-wrap" style="width: 640px; max-width: 95vw">
     <q-card-section class="row items-center no-wrap">
       <div class="text-h6 col">{{ $t('Calibrate audio delay') }}</div>
       <q-btn flat round dense icon="sym_o_close" :aria-label="$t('Close')" :disable="recording" @click="emit('close')" />
@@ -27,6 +27,11 @@
 
     <q-card-section class="q-pt-none">
       <div class="q-mb-sm">{{ $t('3. Record. This takes about ten seconds and nothing is added to the gallery.') }}</div>
+      <div class="text-caption q-mb-sm">{{
+        $t(
+          'The photobooth records with the saved settings. Save changes to the camera settings first. The value is only valid for the camera and microphone in use now.'
+        )
+      }}</div>
 
       <template v-if="recording">
         <q-linear-progress :value="progress" :indeterminate="progress >= 1" size="8px" class="q-mb-sm" />
