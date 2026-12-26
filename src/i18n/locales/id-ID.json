@@ -203,10 +203,13 @@
   "Frontend build date": "Tanggal build frontend",
   "No results": "Tidak ada hasil",
   "Stop recording": "Hentikan perekaman",
+  "Turn sound off": "Matikan suara",
+  "Turn sound on": "Nyalakan suara",
   "translatedFrontendNotifications": {
     "processing": {
       "machine_occupied": "⌛ Masih ada tugas yang berjalan. Tunggu hingga selesai.",
-      "job_failed": "😔 Terjadi kesalahan saat memproses tugas. Coba lagi."
+      "job_failed": "😔 Terjadi kesalahan saat memproses tugas. Coba lagi.",
+      "audio_missing": "🎤 Video tidak ada suaranya. Periksa mikrofonnya."
     },
     "share": {
       "service_disabled": "Fitur berbagi nonaktif. Aktifkan dulu di konfigurasi admin.",

@@ -203,10 +203,13 @@
   "Frontend build date": "Frontend derleme tarihi",
   "No results": "Sonuç yok",
   "Stop recording": "Kaydı durdur",
+  "Turn sound off": "Sesi kapat",
+  "Turn sound on": "Sesi aç",
   "translatedFrontendNotifications": {
     "processing": {
       "machine_occupied": "⌛ Zaten çalışan bir iş var. Lütfen bitene kadar bekle.",
-      "job_failed": "😔 İş işlenirken hata oluştu. Lütfen tekrar dene."
+      "job_failed": "😔 İş işlenirken hata oluştu. Lütfen tekrar dene.",
+      "audio_missing": "🎤 Videoda ses yok. Lütfen mikrofonu kontrol et."
     },
     "share": {
       "service_disabled": "Paylaşım devre dışı. Lütfen önce yönetici yapılandırmasında etkinleştir.",

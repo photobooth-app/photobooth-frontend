@@ -203,10 +203,13 @@
   "Frontend build date": "Datum sestavení frontendu",
   "No results": "Žádné výsledky",
   "Stop recording": "Zastavit nahrávání",
+  "Turn sound off": "Vypnout zvuk",
+  "Turn sound on": "Zapnout zvuk",
   "translatedFrontendNotifications": {
     "processing": {
       "machine_occupied": "⌛ Jiná úloha už běží. Počkej, než se dokončí.",
-      "job_failed": "😔 Chyba při zpracování úlohy. Zkus to znovu."
+      "job_failed": "😔 Chyba při zpracování úlohy. Zkus to znovu.",
+      "audio_missing": "🎤 Video nemá zvuk. Zkontroluj mikrofon."
     },
     "share": {
       "service_disabled": "Sdílení je vypnuté. Nejdřív ho zapni v konfiguraci administrátora.",

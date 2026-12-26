@@ -203,10 +203,13 @@
   "Frontend build date": "Builddatum van de frontend",
   "No results": "Geen resultaten",
   "Stop recording": "Opname stoppen",
+  "Turn sound off": "Geluid uitzetten",
+  "Turn sound on": "Geluid aanzetten",
   "translatedFrontendNotifications": {
     "processing": {
       "machine_occupied": "⌛ Er loopt al een taak. Wacht tot die klaar is.",
-      "job_failed": "😔 Fout bij het verwerken van de taak. Probeer het opnieuw."
+      "job_failed": "😔 Fout bij het verwerken van de taak. Probeer het opnieuw.",
+      "audio_missing": "🎤 De video heeft geen geluid. Controleer de microfoon."
     },
     "share": {
       "service_disabled": "Delen is uitgeschakeld. Schakel het eerst in bij de beheerconfiguratie.",

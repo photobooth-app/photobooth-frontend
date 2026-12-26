@@ -203,10 +203,13 @@
   "Frontend build date": "Frontend-Builddatum",
   "No results": "Keine Ergebnisse",
   "Stop recording": "Aufnahme stoppen",
+  "Turn sound off": "Ton ausschalten",
+  "Turn sound on": "Ton einschalten",
   "translatedFrontendNotifications": {
     "processing": {
       "machine_occupied": "⌛ Es läuft bereits ein Job. Bitte warte, bis er fertig ist.",
-      "job_failed": "😔 Fehler beim Verarbeiten des Jobs. Bitte versuche es erneut."
+      "job_failed": "😔 Fehler beim Verarbeiten des Jobs. Bitte versuche es erneut.",
+      "audio_missing": "🎤 Das Video hat keinen Ton. Bitte prüfe das Mikrofon."
     },
     "share": {
       "service_disabled": "Teilen ist deaktiviert. Bitte aktiviere es zuerst in der Admin-Konfiguration.",

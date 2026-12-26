@@ -203,10 +203,13 @@
   "Frontend build date": "Fecha de compilación del frontend",
   "No results": "Sin resultados",
   "Stop recording": "Detener grabación",
+  "Turn sound off": "Desactivar sonido",
+  "Turn sound on": "Activar sonido",
   "translatedFrontendNotifications": {
     "processing": {
       "machine_occupied": "⌛ Ya hay un trabajo en ejecución. Espera a que termine.",
-      "job_failed": "😔 Error al procesar el trabajo. Inténtalo de nuevo."
+      "job_failed": "😔 Error al procesar el trabajo. Inténtalo de nuevo.",
+      "audio_missing": "🎤 El vídeo no tiene sonido. Comprueba el micrófono."
     },
     "share": {
       "service_disabled": "Compartir está desactivado. Actívalo primero en la configuración de administración.",

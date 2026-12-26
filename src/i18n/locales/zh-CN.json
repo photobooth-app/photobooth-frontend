@@ -203,10 +203,13 @@
   "Frontend build date": "前端构建日期",
   "No results": "没有结果",
   "Stop recording": "停止录制",
+  "Turn sound off": "关闭声音",
+  "Turn sound on": "打开声音",
   "translatedFrontendNotifications": {
     "processing": {
       "machine_occupied": "⌛ 已有任务正在运行，请等待其完成。",
-      "job_failed": "😔 处理任务时出错，请重试。"
+      "job_failed": "😔 处理任务时出错，请重试。",
+      "audio_missing": "🎤 视频没有声音。请检查麦克风。"
     },
     "share": {
       "service_disabled": "分享功能已停用。请先在管理员配置中启用。",

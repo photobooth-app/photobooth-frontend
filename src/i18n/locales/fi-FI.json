@@ -203,10 +203,13 @@
   "Frontend build date": "Frontendin koontipäivä",
   "No results": "Ei tuloksia",
   "Stop recording": "Lopeta nauhoitus",
+  "Turn sound off": "Mykistä ääni",
+  "Turn sound on": "Kytke ääni päälle",
   "translatedFrontendNotifications": {
     "processing": {
       "machine_occupied": "⌛ Työtä on jo käynnissä. Odota kunnes se on valmis.",
-      "job_failed": "😔 Virhe työn käsittelyssä. Yritä uudelleen."
+      "job_failed": "😔 Virhe työn käsittelyssä. Yritä uudelleen.",
+      "audio_missing": "🎤 Videossa ei ole ääntä. Tarkista mikrofoni."
     },
     "share": {
       "service_disabled": "Jakaminen on poistettu käytöstä. Ota se ensin käyttöön ylläpidon asetuksissa.",
