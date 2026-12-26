@@ -255,7 +255,8 @@
     },
     "step1": {
       "paragraph1": "Jelenleg a következő csomópontok vannak többkamerás backendként beállítva: ",
-      "paragraph2": "Erősítsd meg, hogy a backend helyesen van beállítva, mert a későbbi módosítások érvénytelenítik a kalibrációt."
+      "paragraph2": "Erősítsd meg, hogy a backend helyesen van beállítva, mert a későbbi módosítások érvénytelenítik a kalibrációt.",
+      "paragraph3": "Ez a kamerák tájolására is érvényes: ha a beállításokban módosítod, a kalibráció érvényét veszti."
     },
     "step2": {
       "paragraph1": "Most készíts képeket a ChArUco-tábláról. Ellenőrizd, hogy a képek jók-e, és a tábla a kép közepe közelében van-e, a kameráktól nagyjából 2 m-re.",

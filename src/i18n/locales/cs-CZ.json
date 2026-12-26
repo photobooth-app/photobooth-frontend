@@ -255,7 +255,8 @@
     },
     "step1": {
       "paragraph1": "Jako backend pro více fotoaparátů jsou nyní nastaveny tyto uzly: ",
-      "paragraph2": "Potvrď, že je backend nastaven správně, protože pozdější změny zneplatní kalibraci."
+      "paragraph2": "Potvrď, že je backend nastaven správně, protože pozdější změny zneplatní kalibraci.",
+      "paragraph3": "Platí to i pro orientaci fotoaparátů: pokud ji změníš v nastavení, kalibrace už neplatí."
     },
     "step2": {
       "paragraph1": "Teď pořiď snímky desky ChArUco. Zkontroluj, že snímky vypadají dobře a že deska je blízko středu obrazu, asi 2 m od sestavy fotoaparátů.",

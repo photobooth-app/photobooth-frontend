@@ -255,7 +255,8 @@
     },
     "step1": {
       "paragraph1": "Jako backend dla wielu aparatów skonfigurowane są obecnie następujące węzły: ",
-      "paragraph2": "Potwierdź, że backend jest poprawnie skonfigurowany, ponieważ późniejsze zmiany unieważniają kalibrację."
+      "paragraph2": "Potwierdź, że backend jest poprawnie skonfigurowany, ponieważ późniejsze zmiany unieważniają kalibrację.",
+      "paragraph3": "Dotyczy to też orientacji aparatów: jeśli zmienisz ją w ustawieniach, kalibracja przestanie być ważna."
     },
     "step2": {
       "paragraph1": "Teraz zrób zdjęcia tablicy ChArUco. Sprawdź, czy zdjęcia wyglądają dobrze i czy tablica jest blisko środka kadru, około 2 m od zestawu aparatów.",

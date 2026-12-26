@@ -255,7 +255,8 @@
     },
     "step1": {
       "paragraph1": "Følgende noder er i øjeblikket konfigureret som multikamera-backend: ",
-      "paragraph2": "Bekræft, at backenden er sat korrekt op, da senere ændringer gør kalibreringen ugyldig."
+      "paragraph2": "Bekræft, at backenden er sat korrekt op, da senere ændringer gør kalibreringen ugyldig.",
+      "paragraph3": "Det gælder også kameraernes orientering: Hvis du ændrer den i indstillingerne, er kalibreringen ikke længere gyldig."
     },
     "step2": {
       "paragraph1": "Tag nu billeder af ChArUco-brættet. Tjek, at billederne ser gode ud, og at brættet er tæt på midten af billedet, ca. 2 m fra kameraerne.",

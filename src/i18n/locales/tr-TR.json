@@ -255,7 +255,8 @@
     },
     "step1": {
       "paragraph1": "Şu anda aşağıdaki düğümler çoklu kamera arka ucu olarak yapılandırılmış: ",
-      "paragraph2": "Sonradan yapılan değişiklikler kalibrasyonu geçersiz kılacağı için arka ucun doğru kurulduğunu onayla."
+      "paragraph2": "Sonradan yapılan değişiklikler kalibrasyonu geçersiz kılacağı için arka ucun doğru kurulduğunu onayla.",
+      "paragraph3": "Bu, kameraların yönü için de geçerli: ayarlardan yönü değiştirirsen kalibrasyon artık geçerli olmaz."
     },
     "step2": {
       "paragraph1": "Şimdi ChArUco tahtasının fotoğraflarını çek. Görüntülerin iyi göründüğünü ve tahtanın görüntünün ortasına yakın, kamera dizisine yaklaşık 2 m uzaklıkta olduğunu kontrol et.",

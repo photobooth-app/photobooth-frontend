@@ -255,7 +255,8 @@
     },
     "step1": {
       "paragraph1": "Seuraavat solmut on tällä hetkellä määritetty monikamerataustaosaksi: ",
-      "paragraph2": "Vahvista, että backend on määritetty oikein, sillä myöhemmät muutokset mitätöivät kalibroinnin."
+      "paragraph2": "Vahvista, että backend on määritetty oikein, sillä myöhemmät muutokset mitätöivät kalibroinnin.",
+      "paragraph3": "Tämä koskee myös kameroiden suuntaa: jos muutat sitä asetuksissa, kalibrointi ei ole enää voimassa."
     },
     "step2": {
       "paragraph1": "Ota nyt kuvia ChArUco-taulusta. Tarkista, että kuvat näyttävät hyviltä ja että taulu on lähellä kuvan keskikohtaa noin 2 m päässä kameroista.",

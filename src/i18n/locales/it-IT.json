@@ -255,7 +255,8 @@
     },
     "step1": {
       "paragraph1": "I seguenti nodi sono attualmente configurati come backend multicamera: ",
-      "paragraph2": "Conferma che il backend è configurato correttamente, perché modifiche successive invalidano la calibrazione."
+      "paragraph2": "Conferma che il backend è configurato correttamente, perché modifiche successive invalidano la calibrazione.",
+      "paragraph3": "Vale anche per l'orientamento delle fotocamere: se lo modifichi nelle impostazioni, la calibrazione non è più valida."
     },
     "step2": {
       "paragraph1": "Ora acquisisci le immagini della scacchiera ChArUco. Controlla che le immagini siano buone e che la scacchiera sia vicino al centro dell'immagine, a circa 2 m dalle fotocamere.",

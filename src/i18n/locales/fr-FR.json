@@ -255,7 +255,8 @@
     },
     "step1": {
       "paragraph1": "Les nœuds suivants sont actuellement configurés comme backend multicaméra : ",
-      "paragraph2": "Confirme que le backend est correctement configuré, car toute modification ultérieure invalide la calibration."
+      "paragraph2": "Confirme que le backend est correctement configuré, car toute modification ultérieure invalide la calibration.",
+      "paragraph3": "Cela vaut aussi pour l'orientation des caméras : si tu la modifies dans les paramètres, la calibration n'est plus valide."
     },
     "step2": {
       "paragraph1": "Prends maintenant des photos de la mire ChArUco. Vérifie que les images sont nettes et que la mire se trouve près du centre de l'image, à environ 2 m du réseau de caméras.",
