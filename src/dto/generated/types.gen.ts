@@ -921,6 +921,12 @@ export type GroupCameraV4L2 = {
      */
     CAM_RESOLUTION_HEIGHT: number;
     /**
+     * Frame Rate
+     *
+     * Maximum number of frames per second processed for live preview and video recording. Lower values reduce CPU usage but make motion less smooth.
+     */
+    framerate: number;
+    /**
      * Switch To High Resolution For Stills
      *
      * For photos, reopen the camera at the higher resolution below and grab a single frame.
