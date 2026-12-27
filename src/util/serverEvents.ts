@@ -16,7 +16,7 @@ import type {
   SseEventTranslateableFrontendNotification,
 } from '@/dto/generated'
 
-// The data each event carries. The generated SseEventDb* types wrap the item in `mediaitem`, the stream does not.
+// The data each event carries.
 type ServerEvents = {
   DbInsert: MediaitemPublic
   DbUpdate: MediaitemPublic
@@ -50,18 +50,15 @@ export function useServerEvents() {
     }
   })
 
-  let hasConnected = false
   watch(status, (stat, _, onCleanup) => {
     console.info('SSE connection status now', stat)
     if (stat !== 'OPEN') return
 
-    // The event stream does not replay gallery changes missed while offline.
-    if (hasConnected) {
-      const controller = new AbortController()
-      onCleanup(() => controller.abort())
-      void mediacollectionStore.initStore(true, controller.signal)
-    }
-    hasConnected = true
+    // The event stream does not replay missed gallery changes: those while offline, and on the
+    // first connection those since the collection was loaded.
+    const controller = new AbortController()
+    onCleanup(() => controller.abort())
+    void mediacollectionStore.initStore(true, controller.signal)
   })
 
   function on<K extends keyof ServerEvents>(name: K, handler: (data: ServerEvents[K]) => void) {
