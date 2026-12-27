@@ -24,7 +24,9 @@ function resolvePreferredLocale(preferredLocale) {
   if (Object.keys(messages).includes(preferredLocale)) return preferredLocale
 
   // if no exact match, maybe at least the base lang is avail?
-  const baseLang = preferredLocale.split('-')[0]
+  let baseLang = preferredLocale.split('-')[0]
+  // browsers may report the macrolanguage "no", the Norwegian texts are Bokmål
+  if (baseLang === 'no') baseLang = 'nb'
   const fallbackLang = Object.keys(messages).find(key => key.startsWith(baseLang))
   if (fallbackLang) return fallbackLang
 

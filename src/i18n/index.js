@@ -11,8 +11,8 @@ import idID from './locales/id-ID.json'
 import itIT from './locales/it-IT.json'
 import jaJP from './locales/ja-JP.json'
 import koKR from './locales/ko-KR.json'
+import nbNO from './locales/nb-NO.json'
 import nlNL from './locales/nl-NL.json'
-import noNO from './locales/no-NO.json'
 import plPL from './locales/pl-PL.json'
 import ptBR from './locales/pt-BR.json'
 import ptPT from './locales/pt-PT.json'
@@ -36,8 +36,8 @@ export default {
   'it-IT': itIT,
   'ja-JP': jaJP,
   'ko-KR': koKR,
+  'nb-NO': nbNO,
   'nl-NL': nlNL,
-  'no-NO': noNO,
   'pl-PL': plPL,
   'pt-BR': ptBR,
   'pt-PT': ptPT,
