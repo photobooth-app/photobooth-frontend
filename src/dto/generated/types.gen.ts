@@ -1995,6 +1995,15 @@ export type SingleImageProcessing = {
 };
 
 /**
+ * SseEventDbClear
+ *
+ * all mediaitems were deleted at once, clients shall reload their collection
+ */
+export type SseEventDbClear = {
+    [key: string]: unknown;
+};
+
+/**
  * SseEventDbInsert
  */
 export type SseEventDbInsert = {
@@ -3124,7 +3133,7 @@ export type SubscribeApiSseGetResponses = {
      *
      * Successful Response
      */
-    200: SseEventTranslateableFrontendNotification | SseEventProcessStateinfo | SseEventDbInsert | SseEventDbUpdate | SseEventDbRemove | SseEventLogRecord | SseEventOnetimeInformationRecord | SseEventIntervalInformationRecord;
+    200: SseEventTranslateableFrontendNotification | SseEventProcessStateinfo | SseEventDbInsert | SseEventDbUpdate | SseEventDbRemove | SseEventDbClear | SseEventLogRecord | SseEventOnetimeInformationRecord | SseEventIntervalInformationRecord;
 };
 
 export type SubscribeApiSseGetResponse = SubscribeApiSseGetResponses[keyof SubscribeApiSseGetResponses];

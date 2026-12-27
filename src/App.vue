@@ -140,6 +140,11 @@ useEventListener<MessageEvent>(eventSource, 'DbRemove', evt => {
   mediacollectionStore.removeMediaitem(_mediaitem)
 })
 
+useEventListener<MessageEvent>(eventSource, 'DbClear', () => {
+  console.log('collection was cleared, reloading')
+  void mediacollectionStore.reloadCollection()
+})
+
 useEventListener<MessageEvent>(eventSource, 'OnetimeInformationRecord', evt => {
   Object.assign(store.information_onetime, JSON.parse(evt.data))
 })

@@ -73,6 +73,11 @@ export const useMediacollectionStore = defineStore('mediacollection-store', {
       const index = this.getIndexOfItemId(mediaitem.id)
       if (index !== -1) this.collection.splice(index, 1)
     },
+    // all items were deleted at once on the server
+    async reloadCollection() {
+      this.changeCount++
+      await this.initStore(true)
+    },
     async deleteItem(id: string) {
       await remoteProcedureCall(`/api/mediacollection/${id}`, 'DELETE')
     },
@@ -81,8 +86,7 @@ export const useMediacollectionStore = defineStore('mediacollection-store', {
       await remoteProcedureCall('/api/admin/mediacollection/', 'DELETE')
 
       await this.initStore(true)
-      // updated store only on the device invoking the action.
-      // other devices still have the old DB - since we consider this as admin function only it is ok for now.
+      // other devices reload on the DbClear event.
     },
   },
   getters: {
