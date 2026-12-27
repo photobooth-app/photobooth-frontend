@@ -68,26 +68,21 @@
         </q-btn>
         <q-btn no-caps :disable="saving || loading || loadFailed" class="q-ml-sm" :label="$t('BTN_LABEL_RESET_CONFIG')" @click="askReset" />
         <q-btn no-caps :disable="saving || loading" class="q-ml-sm" :label="$t('BTN_LABEL_RELOAD_CONFIG')" @click="load" />
-        <div class="q-ml-sm column">
-          <q-toggle v-model="reload" :disable="saving" :label="$t('Apply')">
-            <q-tooltip>{{ $t('Reload services on save to apply settings. Reloading might take some time.') }}</q-tooltip>
-          </q-toggle>
-          <q-btn
-            no-caps
-            color="primary"
-            :loading="saving"
-            :disable="loading || loadFailed"
-            :label="$t('BTN_LABEL_PERSIST_CONFIG')"
-            @click="save(false)"
-          />
-        </div>
+        <q-btn
+          no-caps
+          color="primary"
+          class="q-ml-sm"
+          :loading="saving"
+          :disable="loading || loadFailed"
+          :label="$t('BTN_LABEL_PERSIST_CONFIG')"
+          @click="save(false)"
+        />
       </div>
     </q-page-sticky>
   </q-page>
 </template>
 
 <script setup lang="ts">
-import { useLocalStorage } from '@vueuse/core'
 import get from 'lodash/get'
 import isEqual from 'lodash/isEqual'
 import { Notify, type QMenu } from 'quasar'
@@ -107,7 +102,6 @@ const router = useRouter()
 const { t, locale } = useI18n()
 const lang = () => `lang=${encodeURIComponent(locale.value)}`
 const configurationStore = useConfigurationStore()
-const reload = useLocalStorage('autoReloadServicesOnSave', true)
 
 const configurables = ref<string[]>([])
 const labels = ref<Record<string, string>>({})
@@ -262,13 +256,12 @@ async function save(reset: boolean) {
   const request = revision
   const current = section.value
   const url = `/api/admin/config/${current}`
-  const apply = reload.value
   const data = configuration.value
   let persisted = false
   try {
     pendingWrite = reset
       ? _fetch(url, { method: 'DELETE' })
-      : _fetch(`${url}?reload=${apply}&${lang()}`, {
+      : _fetch(`${url}?${lang()}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(data),
@@ -296,12 +289,7 @@ async function save(reset: boolean) {
     if (request !== revision) return
     configuration.value = saved
     rejected.value = { data: {}, issues: [] }
-    const message = reset
-      ? t('Configuration reset.')
-      : apply
-        ? t('Configuration saved and applied by reloading services.')
-        : t('Configuration saved.')
-    Notify.create({ message, color: 'positive' })
+    Notify.create({ message: reset ? t('Configuration reset.') : t('Configuration saved.'), color: 'positive' })
   } catch (error) {
     if (request !== revision) return
     // Never replace the editor or the store with an error response.
