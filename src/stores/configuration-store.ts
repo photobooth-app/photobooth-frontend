@@ -16,12 +16,20 @@ export const useConfigurationStore = defineStore('configuration-store', {
     configuration: {} as AppConfig,
 
     storeState: STATES.INIT,
+
+    // responses may arrive out of order, an older one must not replace a newer one.
+    requestCount: 0,
+    appliedRequest: 0,
   }),
   actions: {
     async refreshPublicConfig() {
+      const request = ++this.requestCount
       const response = await fetch('/api/config')
       if (!response.ok) throw new Error(`${response.status} ${response.statusText}`)
-      this.configuration = await response.json()
+      const configuration = await response.json()
+      if (request < this.appliedRequest) return
+      this.appliedRequest = request
+      this.configuration = configuration
 
       // apply theme settings
       setCssVar('primary', this.configuration.uisettings.PRIMARY_COLOR)

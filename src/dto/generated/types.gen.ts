@@ -1995,6 +1995,15 @@ export type SingleImageProcessing = {
 };
 
 /**
+ * SseEventConfigChanged
+ *
+ * the app configuration was saved or reset, clients shall reload the public config
+ */
+export type SseEventConfigChanged = {
+    [key: string]: unknown;
+};
+
+/**
  * SseEventDbClear
  *
  * all mediaitems were deleted at once, clients shall reload their collection
@@ -3112,7 +3121,7 @@ export type SubscribeApiSseGetResponses = {
      *
      * Successful Response
      */
-    200: SseEventTranslateableFrontendNotification | SseEventProcessStateinfo | MediaitemPublic | SseEventDbClear | SseEventLogRecord | SseEventOnetimeInformationRecord | SseEventIntervalInformationRecord;
+    200: SseEventTranslateableFrontendNotification | SseEventProcessStateinfo | MediaitemPublic | SseEventDbClear | SseEventConfigChanged | SseEventLogRecord | SseEventOnetimeInformationRecord | SseEventIntervalInformationRecord;
 };
 
 export type SubscribeApiSseGetResponse = SubscribeApiSseGetResponses[keyof SubscribeApiSseGetResponses];

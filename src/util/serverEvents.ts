@@ -6,6 +6,7 @@ import { useQuasar } from 'quasar'
 import { useEventListener, useEventSource } from '@vueuse/core'
 import { useMainStore } from '@/stores/main-store'
 import { useStateStore } from '@/stores/state-store'
+import { useConfigurationStore } from '@/stores/configuration-store'
 import { useMediacollectionStore } from '@/stores/mediacollection-store'
 import type {
   MediaitemPublic,
@@ -22,6 +23,7 @@ type ServerEvents = {
   DbUpdate: MediaitemPublic
   DbRemove: MediaitemPublic
   DbClear: object
+  ConfigChanged: object
   ProcessStateinfo: SseEventProcessStateinfo | Record<string, never>
   LogRecord: SseEventLogRecord
   OnetimeInformationRecord: SseEventOnetimeInformationRecord
@@ -35,6 +37,7 @@ export function useServerEvents() {
   const mainStore = useMainStore()
   const stateStore = useStateStore()
   const mediacollectionStore = useMediacollectionStore()
+  const configurationStore = useConfigurationStore()
 
   const { status, error, eventSource, open } = useEventSource('/api/sse', [], {
     autoReconnect: {
@@ -50,12 +53,18 @@ export function useServerEvents() {
     }
   })
 
+  // a failed request keeps the configuration loaded before
+  function reloadConfiguration() {
+    configurationStore.refreshPublicConfig().catch(error => console.error('Failed to reload configuration', error))
+  }
+
   watch(status, (stat, _, onCleanup) => {
     console.info('SSE connection status now', stat)
     if (stat !== 'OPEN') return
 
-    // The event stream does not replay missed gallery changes: those while offline, and on the
-    // first connection those since the collection was loaded.
+    // The event stream does not replay missed changes: those while offline, and on the first
+    // connection those since the data was loaded.
+    reloadConfiguration()
     const controller = new AbortController()
     onCleanup(() => controller.abort())
     void mediacollectionStore.initStore(true, controller.signal)
@@ -90,6 +99,7 @@ export function useServerEvents() {
   on('DbUpdate', mediacollectionStore.updateMediaitem)
   on('DbRemove', mediacollectionStore.removeMediaitem)
   on('DbClear', mediacollectionStore.reloadCollection)
+  on('ConfigChanged', reloadConfiguration)
   on('ProcessStateinfo', stateStore.applyStateinfo)
   on('LogRecord', mainStore.addLogRecord)
   on('OnetimeInformationRecord', info => Object.assign(mainStore.information_onetime, info))
