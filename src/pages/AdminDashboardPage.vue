@@ -119,45 +119,34 @@
       <q-card flat class="q-mr-md q-mb-md column">
         <q-card-section style="flex-grow: 1">
           <q-list>
-            <q-item-label header>{{ $t('Language') }}</q-item-label>
+            <q-item-label header>{{ $t('Settings for this browser') }}</q-item-label>
             <q-item>
               <q-item-section>
-                <q-item-label caption>{{ $t('Selected language') }}</q-item-label>
-                <!-- eslint-disable-next-line @intlify/vue-i18n/no-raw-text -->
-                <q-item-label>{{ getLanguageName(locale) }}, {{ locale }}</q-item-label>
-              </q-item-section>
-              <q-item-section side>
-                <q-btn
-                  flat
+                <q-item-label caption>{{ $t('Language') }}</q-item-label>
+                <q-select
+                  v-model="storedLocale"
+                  :options="languageOptions"
+                  :display-value="languageLabel(locale)"
+                  :hint="storedLocale ? undefined : $t('Automatically from the browser ({languages})', { languages: browserLanguages })"
+                  :aria-label="$t('Language')"
+                  style="min-width: 16rem"
                   color="green"
-                  round
-                  icon="sym_o_translate"
-                  href="https://github.com/photobooth-app/photobooth-app/blob/main/CONTRIBUTING.md#help-translate-the-app"
-                  target="_blank"
-                >
-                  <q-tooltip class="">{{ $t('Learn how to help translating the app') }}</q-tooltip>
-                </q-btn>
+                  dense
+                  emit-value
+                  map-options
+                  clearable
+                  bottom-slots
+                />
               </q-item-section>
             </q-item>
 
-            <q-item>
+            <q-item tag="label">
               <q-item-section>
-                <q-item-label caption>{{ $t('Browsers preferred languages') }}</q-item-label>
-                <q-item-label v-for="(language, index) in preferredLanguages" :key="language" :class="{ 'text-italic': index == 0 }">
-                  {{ language }}
-                </q-item-label>
+                <q-item-label caption>{{ $t('On-screen keyboard') }}</q-item-label>
+                <q-item-label>{{ $t('Show when typing') }}</q-item-label>
               </q-item-section>
               <q-item-section side>
-                <q-btn
-                  flat
-                  color="green"
-                  round
-                  icon="sym_o_open_in_new"
-                  href="https://github.com/photobooth-app/photobooth-frontend/tree/main/src/i18n/locales"
-                  target="_blank"
-                >
-                  <q-tooltip class="">{{ $t('Check which languages are supported by the app.') }}</q-tooltip>
-                </q-btn>
+                <q-toggle v-model="onScreenKeyboardEnabled" color="green" />
               </q-item-section>
             </q-item>
           </q-list>
@@ -477,12 +466,17 @@ import { useMainStore } from '@/stores/main-store'
 import { confirm, type ConfirmOptions } from '@/util/confirm'
 import { remoteProcedureCall } from '@/util/fetch_api.js'
 import { useI18n } from 'vue-i18n'
-import { getLanguageName, preferredLanguages } from '@/boot/i18n'
+import { availableLocales, getLanguageName, preferredLanguages, storedLocale } from '@/boot/i18n'
+import { useOnScreenKeyboardEnabled } from '@/util/onScreenKeyboard'
 import DashboardGenericStatsCard from '@/components/DashboardGenericStatsCard.vue'
 
 const { locale, t } = useI18n({ useScope: 'global' })
 const store = useMainStore()
 const mediacollectionStore = useMediacollectionStore()
+const onScreenKeyboardEnabled = useOnScreenKeyboardEnabled()
+const languageLabel = (code: string) => `${getLanguageName(code)}, ${code}`
+const languageOptions = availableLocales.map(code => ({ value: code, label: languageLabel(code) })).sort((a, b) => a.label.localeCompare(b.label))
+const browserLanguages = computed(() => [...new Set(preferredLanguages.value)].join(', '))
 function labeledCounters<T extends { action: string; action_id: string }>(rows: T[]) {
   const labels = uniqueLabels(
     rows.map(row => row.action),
