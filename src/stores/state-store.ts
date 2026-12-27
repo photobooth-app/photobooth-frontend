@@ -1,5 +1,5 @@
 import { defineStore, acceptHMRUpdate } from 'pinia'
-import type { UiJobModel } from '@/dto/generated'
+import type { SseEventProcessStateinfo, UiJobModel } from '@/dto/generated'
 
 export const useStateStore = defineStore('state-store', {
   state: () => ({
@@ -19,7 +19,13 @@ export const useStateStore = defineStore('state-store', {
       records_audio: false,
     } as UiJobModel,
   }),
-  actions: {},
+  actions: {
+    // the backend sends the whole state while a job runs, otherwise an empty object
+    applyStateinfo(stateinfo: SseEventProcessStateinfo | Record<string, never>) {
+      if (Object.keys(stateinfo).length === 0) this.$reset()
+      else Object.assign(this, stateinfo)
+    },
+  },
   getters: {
     isStateIdle: state => (state.source === null && state.target === null) || state.target == 'finished',
     isStateCountdown: state => state.target == 'counting' && state.jobmodel && state.jobmodel.duration > 0,

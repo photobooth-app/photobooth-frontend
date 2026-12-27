@@ -8,7 +8,7 @@ This repository contains the Vue 3 / Quasar frontend for photobooth-app. The Pyt
 
 - `src/pages/`, `src/layouts/`, and `src/components/`: UI pages, layouts, and reusable components. `src/components/schema-form/` renders the configuration UI from the backend's JSON schemas.
 - `src/router/`: routes and the admin navigation guard.
-- `src/stores/`: Pinia stores for configuration, application state, and the media collection. `src/App.vue` initializes stores and handles SSE updates.
+- `src/stores/`: Pinia stores for configuration, application state, and the media collection. `src/App.vue` initializes the stores; `src/util/serverEvents.ts` holds the SSE connection and maps each event to the stores.
 - `src/util/`: API, authentication, and media helpers.
 - `src/i18n/` and `src/boot/i18n.js`: translations and locale setup.
 - `src/dto/generated/`: generated types for the backend's OpenAPI schema.

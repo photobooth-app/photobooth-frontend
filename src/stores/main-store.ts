@@ -1,5 +1,5 @@
 import { defineStore, acceptHMRUpdate } from 'pinia'
-import type { SseEventIntervalInformationRecord, SseEventOnetimeInformationRecord, UiTrigger } from '@/dto/generated'
+import type { SseEventIntervalInformationRecord, SseEventLogRecord, SseEventOnetimeInformationRecord, UiTrigger } from '@/dto/generated'
 
 function defaultOnetimeInformation(): SseEventOnetimeInformationRecord {
   return {
@@ -46,7 +46,12 @@ export const useMainStore = defineStore('main-store', {
     //   plugins: {},
     // },
   }),
-  actions: {},
+  actions: {
+    // newest first, only the last 200 are kept
+    addLogRecord(record: SseEventLogRecord) {
+      this.logrecords = [record, ...this.logrecords.slice(0, 199)]
+    },
+  },
   getters: {},
 })
 
