@@ -5,46 +5,49 @@
       <q-btn flat round dense icon="sym_o_close" :aria-label="$t('Close')" :disable="recording" @click="emit('close')" />
     </q-card-section>
 
-    <q-card-section class="q-pt-none">
-      <div class="q-mb-sm">{{ $t('1. Scan the code with a phone and start the test video there. The phone needs internet.') }}</div>
-      <div v-if="info" class="text-center">
-        <qrcode-vue :value="info.docs_url" :size="160" :margin="2" level="M" render-as="svg" />
-        <div class="text-caption" style="word-break: break-all">
-          <a :href="info.docs_url" target="_blank" rel="noopener" class="text-primary">{{ info.docs_url }}</a>
+    <!-- only this scrolls on a low screen, title and buttons stay visible -->
+    <div class="scroll">
+      <q-card-section class="q-pt-none">
+        <div class="q-mb-sm">{{ $t('1. Scan the code with a phone and start the test video there. The phone needs internet.') }}</div>
+        <div v-if="info" class="text-center">
+          <qrcode-vue :value="info.docs_url" :size="160" :margin="2" level="M" render-as="svg" />
+          <div class="text-caption" style="word-break: break-all">
+            <a :href="info.docs_url" target="_blank" rel="noopener" class="text-primary">{{ info.docs_url }}</a>
+          </div>
         </div>
-      </div>
-    </q-card-section>
+      </q-card-section>
 
-    <q-card-section class="q-pt-none">
-      <div class="q-mb-sm">{{ $t('2. Turn up the volume of the phone and hold its screen in front of the camera.') }}</div>
-      <img
-        ref="preview"
-        src="/api/aquisition/stream.mjpg"
-        :alt="$t('Live preview')"
-        class="full-width rounded-borders audio-delay-calibration-preview"
-      />
-    </q-card-section>
+      <q-card-section class="q-pt-none">
+        <div class="q-mb-sm">{{ $t('2. Turn up the volume of the phone and hold its screen in front of the camera.') }}</div>
+        <img
+          ref="preview"
+          src="/api/aquisition/stream.mjpg"
+          :alt="$t('Live preview')"
+          class="full-width rounded-borders audio-delay-calibration-preview"
+        />
+      </q-card-section>
 
-    <q-card-section class="q-pt-none">
-      <div class="q-mb-sm">{{ $t('3. Record. This takes about ten seconds and nothing is added to the gallery.') }}</div>
-      <div class="text-caption q-mb-sm">{{
-        $t(
-          'The photobooth records with the saved settings. Save changes to the camera settings first. The value is only valid for the camera and microphone in use now.'
-        )
-      }}</div>
+      <q-card-section class="q-pt-none">
+        <div class="q-mb-sm">{{ $t('3. Record. This takes about ten seconds and nothing is added to the gallery.') }}</div>
+        <div class="text-caption q-mb-sm">{{
+          $t(
+            'The photobooth records with the saved settings. Save changes to the camera settings first. The value is only valid for the camera and microphone in use now.'
+          )
+        }}</div>
 
-      <template v-if="recording">
-        <q-linear-progress :value="progress" :indeterminate="progress >= 1" size="8px" class="q-mb-sm" />
-        <div>{{ progress >= 1 ? $t('Analyzing …') : $t('Recording, keep the phone in front of the camera …') }}</div>
-      </template>
+        <template v-if="recording">
+          <q-linear-progress :value="progress" :indeterminate="progress >= 1" size="8px" class="q-mb-sm" />
+          <div>{{ progress >= 1 ? $t('Analyzing …') : $t('Recording, keep the phone in front of the camera …') }}</div>
+        </template>
 
-      <q-banner v-else-if="success" rounded class="bg-positive text-white">
-        <div>{{ success.heard }}</div>
-        <div>{{ $t('Audio Delay should be {value} ms.', { value: success.audioDelay }) }}</div>
-      </q-banner>
+        <q-banner v-else-if="success" rounded class="bg-positive text-white">
+          <div>{{ success.heard }}</div>
+          <div>{{ $t('Audio Delay should be {value} ms.', { value: success.audioDelay }) }}</div>
+        </q-banner>
 
-      <q-banner v-else-if="problem" rounded class="bg-warning text-black">{{ problem }}</q-banner>
-    </q-card-section>
+        <q-banner v-else-if="problem" rounded class="bg-warning text-black">{{ problem }}</q-banner>
+      </q-card-section>
+    </div>
 
     <q-card-actions align="right">
       <q-btn no-caps flat :label="$t('BTN_LABEL_CANCEL')" :disable="recording" @click="emit('close')" />
