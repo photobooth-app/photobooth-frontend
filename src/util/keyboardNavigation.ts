@@ -491,7 +491,7 @@ export function useKeyboardNavigation(getMode: WatchSource<KeyboardNavigationMod
 
   // Remember the last focused element per scope so if a button becomes disabled after activation (e.g. a +/- stepper
   // reaching its limit) and the browser automatically blurs it to <body>, arrow keys still step from its position.
-  let lastFocused: { element: HTMLElement; scope: HTMLElement } | null = null
+  let lastFocused: { element: HTMLElement; scope: HTMLElement; lazyItem: HTMLElement | null } | null = null
 
   const focusInHandler = (e: FocusEvent) => {
     if (!isEnabled()) return
@@ -499,7 +499,7 @@ export function useKeyboardNavigation(getMode: WatchSource<KeyboardNavigationMod
     if (!(target instanceof HTMLElement)) return
     const scope = getNavigationScope()
     if (scope.element.contains(target)) {
-      lastFocused = { element: target, scope: scope.element }
+      lastFocused = { element: target, scope: scope.element, lazyItem: target.closest<HTMLElement>('.q-intersection') }
     }
   }
 
@@ -589,7 +589,13 @@ export function useKeyboardNavigation(getMode: WatchSource<KeyboardNavigationMod
           ? lastFocused.element
           : null
     const disabledAnchor = disabledCandidate
-    const origin = pendingOrigin ?? (activeIsCandidate ? active : disabledAnchor)
+    // The gallery unmounts items scrolled far out of view, which drops the focus to <body>. Continue from the item's place.
+    const removedItem =
+      active === document.body && lastFocused?.scope === scope.element && !lastFocused.element.isConnected && lastFocused.lazyItem?.isConnected
+        ? lastFocused.lazyItem
+        : null
+    const removedAnchor = removedItem && (getNavigableElements(removedItem)[0] ?? removedItem)
+    const origin = pendingOrigin ?? (activeIsCandidate ? active : (disabledAnchor ?? removedAnchor))
 
     if (!origin) {
       const defaultElement = getDefaultElement(scope.element, candidates)
