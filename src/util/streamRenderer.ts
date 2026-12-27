@@ -413,10 +413,11 @@ class StreamRenderer {
           data: drawable as ArrayBuffer,
           type: 'image/jpeg',
         })
-        const result = await decoder.decode()
-        decoder.close()
-
-        bitmap = result.image
+        try {
+          bitmap = (await decoder.decode()).image
+        } finally {
+          decoder.close()
+        }
       } else {
         // Fallback to createImageBitmap
         bitmap = await createImageBitmap(drawable as Blob)

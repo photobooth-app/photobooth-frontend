@@ -28,7 +28,8 @@
 
 <script setup lang="ts">
 import { _fetch } from '@/util/fetch_api'
-import { ref } from 'vue'
+import { onBeforeUnmount, ref, shallowRef } from 'vue'
+import { useObjectUrl } from '@vueuse/core'
 import type { CharucoBoardDefinition } from '@/dto/generated'
 import { Notify } from 'quasar'
 import { useI18n } from 'vue-i18n'
@@ -45,7 +46,10 @@ const props = withDefaults(defineProps<{ charucoBoardDefinition: CharucoBoardDef
 
 // Copy props once into an internal model
 const charucoBoardDefinitionModel = ref<CharucoBoardDefinition>({ ...props.charucoBoardDefinition })
-const imageUrl = ref<string | null>(null)
+const board = shallowRef<Blob>()
+const imageUrl = useObjectUrl(board)
+const controller = new AbortController()
+onBeforeUnmount(() => controller.abort())
 const loading = ref(false)
 
 // GET the image with fetch
@@ -55,6 +59,7 @@ async function postBoardDefinition() {
 
     const response = await _fetch('/api/admin/multicamera/calibration/charuco', {
       method: 'POST',
+      signal: controller.signal,
       headers: {
         'Content-Type': 'application/json',
       },
@@ -66,10 +71,10 @@ async function postBoardDefinition() {
       throw new Error(t('Request failed: {detail}', { detail: err_msg['detail'] }))
     }
 
-    const blob = await response.blob()
-    imageUrl.value = URL.createObjectURL(blob)
+    board.value = await response.blob()
   } catch (err: unknown) {
-    imageUrl.value = null
+    if (controller.signal.aborted) return
+    board.value = undefined
     console.warn(err)
 
     Notify.create({

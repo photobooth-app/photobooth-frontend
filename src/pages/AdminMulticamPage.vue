@@ -216,7 +216,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, shallowRef } from 'vue'
+import { useObjectUrl } from '@vueuse/core'
 import { remoteProcedureCall, _fetch } from '@/util/fetch_api'
 
 import { useConfigurationStore } from '@/stores/configuration-store'
@@ -239,7 +240,10 @@ const images = ref<string[][]>([])
 const imagePreviews = ref<Record<string, string>>({})
 const step = ref(0)
 const loading = ref(false)
-const wigglegramResult = ref<string | null>(null)
+const wigglegram = shallowRef<Blob>()
+const wigglegramResult = useObjectUrl(wigglegram)
+const controller = new AbortController()
+const { signal } = controller
 
 async function loadImagePreview(image: string): Promise<string> {
   const existing = imagePreviews.value[image]
@@ -247,15 +251,15 @@ async function loadImagePreview(image: string): Promise<string> {
     return existing
   }
 
-  const response = await _fetch(`/api/admin/multicamera/file/${image}`)
+  const response = await _fetch(`/api/admin/multicamera/file/${image}`, { signal })
   if (!response.ok) {
     throw new Error(t('Error loading image: {status}', { status: `${response.status} ${response.statusText}` }))
   }
 
   const blob = await response.blob()
-  const objectUrl = URL.createObjectURL(blob)
-  imagePreviews.value[image] = objectUrl
-  return objectUrl
+  signal.throwIfAborted()
+  // Another request for the same image may have finished while loading.
+  return (imagePreviews.value[image] ??= URL.createObjectURL(blob))
 }
 
 function removeImage(nodeIdx: number, imageIdx: number) {
@@ -274,6 +278,7 @@ async function downloadImage(image: string) {
     link.download = image.split('/').pop() || 'multicam.jpg'
     link.click()
   } catch (err) {
+    if (signal.aborted) return
     console.error('Error downloading multicam image:', err)
     Notify.create({
       message: String(err),
@@ -284,16 +289,14 @@ async function downloadImage(image: string) {
 }
 
 onBeforeUnmount(() => {
+  controller.abort()
   Object.values(imagePreviews.value).forEach(url => URL.revokeObjectURL(url))
-  if (wigglegramResult.value) {
-    URL.revokeObjectURL(wigglegramResult.value)
-  }
 })
 
 async function capture() {
   try {
     loading.value = true
-    const res = await _fetch('/api/aquisition/multicam')
+    const res = await _fetch('/api/aquisition/multicam', { signal })
     if (!res.ok) {
       throw new Error(`Error capturing multicam images: ${res.status} ${res.statusText}`)
     }
@@ -304,7 +307,7 @@ async function capture() {
         try {
           await loadImagePreview(img)
         } catch (err) {
-          console.error('Error loading multicam preview:', err)
+          if (!signal.aborted) console.error('Error loading multicam preview:', err)
         }
       })
     )
@@ -315,7 +318,7 @@ async function capture() {
       data.forEach((img, i) => images.value[i].unshift(img)) // add new to the beginning of the array
     }
   } catch (err) {
-    console.error('Error capturing multicam images:', err)
+    if (!signal.aborted) console.error('Error capturing multicam images:', err)
   } finally {
     loading.value = false
   }
@@ -364,6 +367,7 @@ async function captureCreateWigglegram() {
 
     const response = await _fetch('/api/admin/multicamera/result', {
       method: 'GET',
+      signal,
     })
 
     if (!response.ok) {
@@ -371,10 +375,10 @@ async function captureCreateWigglegram() {
       throw new Error(t('Request failed: {detail}', { detail: err_msg['detail'] }))
     }
 
-    const blob = await response.blob()
-    wigglegramResult.value = URL.createObjectURL(blob)
+    wigglegram.value = await response.blob()
   } catch (err: unknown) {
-    wigglegramResult.value = null
+    if (signal.aborted) return
+    wigglegram.value = undefined
     console.warn(err)
 
     Notify.create({
