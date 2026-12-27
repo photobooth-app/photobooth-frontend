@@ -1,66 +1,90 @@
 <template>
-  <q-card flat class="column no-wrap" style="width: 640px; max-width: 95vw">
-    <q-card-section class="row items-center no-wrap">
+  <q-card flat class="audio-delay-calibration column no-wrap">
+    <q-card-section class="row items-center no-wrap q-py-sm">
       <div class="text-h6 col">{{ $t('Calibrate audio delay') }}</div>
       <q-btn flat round dense icon="sym_o_close" :aria-label="$t('Close')" :disable="recording" @click="emit('close')" />
     </q-card-section>
 
     <!-- only this scrolls on a low screen, title and buttons stay visible -->
-    <div class="scroll">
-      <q-card-section class="q-pt-none">
-        <div class="q-mb-sm">{{ $t('1. Scan the code with a phone and start the test video there. The phone needs internet.') }}</div>
-        <div v-if="info" class="text-center">
-          <qrcode-vue :value="info.docs_url" :size="160" :margin="2" level="M" render-as="svg" />
-          <div class="text-caption" style="word-break: break-all">
-            <a :href="info.docs_url" target="_blank" rel="noopener" class="text-primary">{{ info.docs_url }}</a>
+    <div class="col scroll">
+      <q-stepper v-model="step" flat :contracted="$q.screen.lt.sm" class="audio-delay-calibration-stepper">
+        <q-step :name="1" :title="$t('Test video')" icon="sym_o_qr_code_2" active-icon="sym_o_qr_code_2" :done="step > 1">
+          <div class="audio-delay-calibration-scan column no-wrap flex-center text-center">
+            <div class="q-mb-md">{{ $t('Scan the code with a phone and start the test video there. The phone needs internet.') }}</div>
+            <template v-if="info">
+              <qrcode-vue :value="info.docs_url" :size="200" :margin="2" level="M" render-as="svg" />
+              <div class="text-caption full-width q-mt-sm" style="word-break: break-all">
+                <a :href="info.docs_url" target="_blank" rel="noopener" class="text-primary">{{ info.docs_url }}</a>
+              </div>
+            </template>
+            <q-banner v-if="failure" rounded class="bg-warning text-black">{{ failure }}</q-banner>
           </div>
-        </div>
-      </q-card-section>
+        </q-step>
 
-      <q-card-section class="q-pt-none">
-        <div class="q-mb-sm">{{ $t('2. Turn up the volume of the phone and hold its screen in front of the camera.') }}</div>
-        <img
-          ref="preview"
-          src="/api/aquisition/stream.mjpg"
-          :alt="$t('Live preview')"
-          class="full-width rounded-borders audio-delay-calibration-preview"
-        />
-      </q-card-section>
+        <!-- preview and status side by side, the status is in view without scrolling -->
+        <q-step :name="2" :title="$t('Recording')" icon="sym_o_mic" active-icon="sym_o_mic">
+          <div class="row q-col-gutter-md">
+            <div class="col-12 col-sm-6">
+              <div class="q-mb-sm">{{ $t('Turn up the volume of the phone and hold its screen in front of the camera.') }}</div>
+              <img
+                ref="preview"
+                src="/api/aquisition/stream.mjpg"
+                :alt="$t('Live preview')"
+                class="full-width rounded-borders audio-delay-calibration-preview"
+              />
+            </div>
 
-      <q-card-section class="q-pt-none">
-        <div class="q-mb-sm">{{ $t('3. Record. This takes about ten seconds and nothing is added to the gallery.') }}</div>
-        <div class="text-caption q-mb-sm">{{
-          $t(
-            'The photobooth records with the saved settings. Save changes to the camera settings first. The value is only valid for the camera and microphone in use now.'
-          )
-        }}</div>
+            <div class="col-12 col-sm-6">
+              <div class="q-mb-sm">{{ $t('Record. This takes about ten seconds and nothing is added to the gallery.') }}</div>
+              <div class="text-caption q-mb-sm">{{
+                $t(
+                  'The photobooth records with the saved settings. Save changes to the camera settings first. The value is only valid for the camera and microphone in use now.'
+                )
+              }}</div>
 
-        <template v-if="recording">
-          <q-linear-progress :value="progress" :indeterminate="progress >= 1" size="8px" class="q-mb-sm" />
-          <div>{{ progress >= 1 ? $t('Analyzing …') : $t('Recording, keep the phone in front of the camera …') }}</div>
-        </template>
+              <div class="text-center q-my-md">
+                <q-btn
+                  no-caps
+                  :outline="!!success"
+                  color="primary"
+                  icon="sym_o_mic"
+                  :label="measurement || problem ? $t('Record again') : $t('Start recording')"
+                  :loading="recording"
+                  :disable="!info"
+                  @click="record"
+                />
+              </div>
 
-        <q-banner v-else-if="success" rounded class="bg-positive text-white">
-          <div>{{ success.heard }}</div>
-          <div>{{ $t('Audio Delay should be {value} ms.', { value: success.audioDelay }) }}</div>
-        </q-banner>
+              <template v-if="recording">
+                <q-linear-progress :value="progress" :indeterminate="progress >= 1" size="8px" class="q-mb-sm" />
+                <div>{{ progress >= 1 ? $t('Analyzing …') : $t('Recording, keep the phone in front of the camera …') }}</div>
+              </template>
 
-        <q-banner v-else-if="problem" rounded class="bg-warning text-black">{{ problem }}</q-banner>
-      </q-card-section>
+              <q-banner v-else-if="success" rounded class="bg-positive text-white">
+                <div>{{ success.heard }}</div>
+                <div>{{ $t('Audio Delay should be {value} ms.', { value: success.audioDelay }) }}</div>
+              </q-banner>
+
+              <q-banner v-else-if="problem" rounded class="bg-warning text-black">{{ problem }}</q-banner>
+            </div>
+          </div>
+        </q-step>
+      </q-stepper>
     </div>
 
-    <q-card-actions align="right">
-      <q-btn no-caps flat :label="$t('BTN_LABEL_CANCEL')" :disable="recording" @click="emit('close')" />
+    <q-card-actions>
+      <q-btn v-if="step === 2" no-caps flat icon="sym_o_arrow_left" :label="$t('BTN_LABEL_BACK')" :disable="recording" @click="back" />
+      <q-space />
+      <q-btn v-if="step === 1" no-caps color="primary" :label="$t('Continue')" :disable="!info" @click="step = 2" />
       <q-btn
+        v-else
         no-caps
-        :flat="!!success"
-        color="primary"
-        :label="measurement || problem ? $t('Record again') : $t('Start recording')"
-        :loading="recording"
-        :disable="!info"
-        @click="record"
+        :flat="!success"
+        :color="success ? 'primary' : undefined"
+        :label="$t('Apply')"
+        :disable="!success"
+        @click="emit('apply', success!.audioDelay)"
       />
-      <q-btn v-if="success" no-caps color="primary" :label="$t('Apply')" @click="emit('apply', success.audioDelay)" />
     </q-card-actions>
   </q-card>
 </template>
@@ -76,6 +100,7 @@ const emit = defineEmits<{ close: []; apply: [audioDelay: number] }>()
 const { t } = useI18n()
 const URL_API = '/api/admin/audio-delay-calibration'
 
+const step = ref(1)
 const info = ref<AudioDelayInfo>()
 const measurement = ref<AudioDelayMeasurement>()
 const failure = ref('')
@@ -124,6 +149,14 @@ async function request(method: 'GET' | 'POST') {
   return response.json()
 }
 
+// otherwise the browser keeps loading the stream of the removed preview
+const stopPreview = () => preview.value?.removeAttribute('src')
+
+function back() {
+  stopPreview()
+  step.value = 1
+}
+
 async function record() {
   measurement.value = undefined
   failure.value = ''
@@ -153,14 +186,41 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   clearInterval(timer)
-  // otherwise the browser keeps loading the stream
-  preview.value?.removeAttribute('src')
+  stopPreview()
 })
 </script>
 
 <style scoped>
+/* the same size for both steps */
+.audio-delay-calibration {
+  width: 760px;
+  max-width: 95vw;
+  height: 520px; /* the dialog limits it to the screen height */
+}
+
+@media (max-width: 599px) {
+  .audio-delay-calibration {
+    height: 100vh;
+  }
+}
+
+.audio-delay-calibration-scan {
+  min-height: 330px;
+}
+
+/* a lower header and less padding than Quasar's default, for screens of 600px height */
+.audio-delay-calibration-stepper :deep(.q-stepper__tab) {
+  min-height: 56px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.audio-delay-calibration-stepper :deep(.q-stepper__step-inner) {
+  padding: 8px 16px;
+}
+
 .audio-delay-calibration-preview {
-  max-height: 35vh;
+  max-height: 40vh;
   object-fit: contain;
   background: #000;
 }
