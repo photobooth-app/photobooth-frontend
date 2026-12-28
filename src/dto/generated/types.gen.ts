@@ -600,8 +600,6 @@ export type GroupBackend = {
     } & GroupCameraWigglecam) | ({
         backend_type: 'Picamera2';
     } & GroupCameraPicamera2) | ({
-        backend_type: 'WebcamV4l';
-    } & GroupCameraV4L2) | ({
         backend_type: 'Gphoto2';
     } & GroupCameraGphoto2) | ({
         backend_type: 'Olympus';
@@ -763,47 +761,47 @@ export type GroupCameraPicamera2 = {
      *
      * Width of the high-resolution photo.
      */
-    CAPTURE_CAM_RESOLUTION_WIDTH: number;
+    cam_resolution_width: number;
     /**
      * Photo Resolution Height
      *
      * Height of the high-resolution photo.
      */
-    CAPTURE_CAM_RESOLUTION_HEIGHT: number;
+    cam_resolution_height: number;
     /**
      * Video Resolution Width
      *
-     * Camera resolution (width) for live video.
+     * Camera resolution (width) for videos. 0 uses the photo resolution.
      */
-    PREVIEW_CAM_RESOLUTION_WIDTH: number;
+    video_resolution_width: number;
     /**
      * Video Resolution Height
      *
-     * Camera resolution (height) for live video.
+     * Camera resolution (height) for videos. 0 uses the photo resolution.
      */
-    PREVIEW_CAM_RESOLUTION_HEIGHT: number;
+    video_resolution_height: number;
     /**
-     * Live Preview Resolution Width
+     * Preview Resolution Reduce Factor
      *
-     * Width of the live preview stream.
+     * Divide the video resolution by this factor for live preview and recordings. If either video dimension is 0, use the photo resolution as the starting point. Higher values save CPU.
      */
-    LIVEVIEW_RESOLUTION_WIDTH: number;
+    preview_resolution_reduce_factor: 1 | 2 | 4 | 8;
     /**
-     * Live Preview Resolution Height
+     * Resting Mode
      *
-     * Height of the live preview stream.
+     * The resolution the camera runs with between actions. video: it switches when a countdown for a photo starts. photo: it switches when a countdown for a video starts.
      */
-    LIVEVIEW_RESOLUTION_HEIGHT: number;
+    default_mode: 'video' | 'photo';
     /**
-     * Frame Rate (Photo Mode)
+     * Camera Frame Rate (Photo Mode)
      *
-     * Frame rate of the camera when in still capture mode.
+     * Frame rate of the camera in photo mode.
      */
     framerate_still_mode: number;
     /**
-     * Frame Rate (Video Mode)
+     * Camera Frame Rate (Video Mode)
      *
-     * Frame rate of the camera when in video mode or idle.
+     * Frame rate of the camera in video mode.
      */
     framerate_video_mode: number;
     /**
@@ -827,7 +825,7 @@ export type GroupCameraPicamera2 = {
 };
 
 /**
- * PyAV
+ * Webcam
  */
 export type GroupCameraPyav = {
     /**
@@ -859,117 +857,59 @@ export type GroupCameraPyav = {
      */
     device_identifier: string;
     /**
-     * Pixel Format
-     *
-     * MJPEG is usually preferred. Some cameras (especially virtual cameras) or systems (Mac) do not support it, so you can fall back to uncompressed rawvideo types here.
-     */
-    pixel_format: 'auto' | 'mjpeg' | 'yuyv422' | 'uyvy422' | 'nv12';
-    /**
-     * Camera Resolution Width
+     * Photo Resolution Width
      *
      * Width of the high-resolution photo.
      */
     cam_resolution_width: number;
     /**
-     * Camera Resolution Height
+     * Photo Resolution Height
      *
      * Height of the high-resolution photo.
      */
     cam_resolution_height: number;
     /**
-     * Frame Rate
+     * Video Resolution Width
      *
-     * Camera capture frame rate. If 0, the camera's default is used. 25 or 30 are frame rates likely to work.
+     * Camera resolution for videos. 0 uses the photo resolution, so the camera never switches. A lower resolution saves CPU, but switching takes a moment.
      */
-    cam_framerate: number;
+    video_resolution_width: number;
+    /**
+     * Video Resolution Height
+     *
+     * Camera resolution for videos. 0 uses the photo resolution.
+     */
+    video_resolution_height: number;
     /**
      * Preview Resolution Reduce Factor
      *
-     * Scale down the video and live preview resolution by this factor. Higher values save CPU.
+     * Divide the video resolution by this factor for live preview and recordings. If either video dimension is 0, use the photo resolution as the starting point. Higher values save CPU.
      */
     preview_resolution_reduce_factor: 1 | 2 | 4 | 8;
-};
-
-/**
- * V4l2
- */
-export type GroupCameraV4L2 = {
     /**
-     * Orientation
+     * Resting Mode
      *
-     * Choose the orientation of the camera. 0° is the default and changes nothing. The orientation is set in the EXIF data, so transformations are applied losslessly.
+     * The resolution the camera runs with between actions. video: it switches when a countdown for a photo starts. photo: it switches when a countdown for a video starts.
      */
-    orientation: '1: 0°' | '2: 0° mirrored' | '3: 180°' | '4: 180° mirrored' | '5: 90° mirrored' | '6: 90°' | '7: 270° mirrored' | '8: 270°';
+    default_mode: 'video' | 'photo';
     /**
-     * Standby When Inactive
+     * Camera Frame Rate (Photo Mode)
      *
-     * When enabled, the app tries to disable the camera's live preview when none is requested. It helps to avoid sensor overheating on older cameras by setting viewfinder=0.
+     * Frame rate the camera is asked for in photo mode. 0 uses the default of the camera. The camera may ignore it.
      */
-    camera_standby_when_inactive: boolean;
+    framerate_still_mode: number;
     /**
-     * Standby Delay (s)
+     * Camera Frame Rate (Video Mode)
      *
-     * Seconds without a live preview request after which the camera goes into standby.
+     * Frame rate the camera is asked for in video mode. 0 uses the default of the camera. The camera may ignore it.
      */
-    camera_standby_when_inactive_time: number;
+    framerate_video_mode: number;
     /**
-     * Backend Type
-     */
-    backend_type: 'WebcamV4l';
-    /**
-     * Device Identifier
+     * Pixel Format
      *
-     * Device identifier (index 0 or 1 or /dev/xxx) of webcam.
+     * MJPEG is usually preferred. Some cameras (especially virtual cameras) or systems (Mac) do not support it, so you can fall back to uncompressed rawvideo types here.
      */
-    device_identifier: string;
-    /**
-     * Pixel Format (FourCC)
-     *
-     * MJPEG is usually preferred. Some cameras (especially virtual cameras) do not support it, so you can fall back to uncompressed YUYV here.
-     */
-    pixel_format_fourcc: 'MJPG' | 'YUYV' | 'YU12';
-    /**
-     * Camera Resolution Width
-     *
-     * Camera resolution width in normal mode for preview and videos. Low resolution recommended to save resources.
-     */
-    CAM_RESOLUTION_WIDTH: number;
-    /**
-     * Camera Resolution Height
-     *
-     * Camera resolution height in normal mode for preview and videos. Low resolution recommended to save resources.
-     */
-    CAM_RESOLUTION_HEIGHT: number;
-    /**
-     * Frame Rate
-     *
-     * Maximum number of frames per second processed for live preview and video recording. Lower values reduce CPU usage but make motion less smooth.
-     */
-    framerate: number;
-    /**
-     * Switch To High Resolution For Stills
-     *
-     * For photos, reopen the camera at the higher resolution below and grab a single frame.
-     */
-    switch_to_high_resolution_for_stills: boolean;
-    /**
-     * High-Res Resolution Width
-     *
-     * Width of the high-resolution photo.
-     */
-    HIRES_CAM_RESOLUTION_WIDTH: number;
-    /**
-     * High-Res Resolution Height
-     *
-     * Height of the high-resolution photo.
-     */
-    HIRES_CAM_RESOLUTION_HEIGHT: number;
-    /**
-     * Flush Number Frames After Switch
-     *
-     * After switching the format to high resolution, the camera might need some frames to adjust to the light again. Use the lowest number of frames that gives the same image as before in preview mode. If too low, images might appear darker or lighter than expected.
-     */
-    flush_number_frames_after_switch: number;
+    pixel_format: 'auto' | 'mjpeg' | 'yuyv422' | 'uyvy422' | 'nv12' | 'yuv420p';
 };
 
 /**
@@ -1078,6 +1018,12 @@ export type GroupCameras = {
      * Enable live preview (if possible)
      */
     enable_livestream: boolean;
+    /**
+     * Live Preview Frame Rate
+     *
+     * Pictures per second of the live preview at most, lower values save CPU and bandwidth. Videos have a frame rate of their own.
+     */
+    livestream_framerate: number;
     /**
      * Capture Attempts
      *
@@ -3367,10 +3313,6 @@ export type ApiPostConfigCurrentApiAdminConfigConfigurablePatchData = {
         configurable: string;
     };
     query?: {
-        /**
-         * Reload
-         */
-        reload?: boolean;
         /**
          * Lang
          */
