@@ -1139,9 +1139,9 @@ export type GroupMediaprocessing = {
     /**
      * Display Resampling Method
      *
-     * Resize method for previews and thumbnails. Fast uses JPEG decoder scaling or bilinear interpolation. Clear the cache to update existing images.
+     * Resize method for previews and thumbnails. Clear the cache to update existing images.
      */
-    display_resampling_method: 'fast' | 'bilinear' | 'bicubic' | 'lanczos';
+    display_resampling_method: 'bilinear' | 'bicubic' | 'lanczos';
     /**
      * Video Bitrate
      *
